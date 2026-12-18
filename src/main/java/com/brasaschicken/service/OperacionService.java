@@ -1,4 +1,4 @@
-package com.brasaschicken.salon;
+package com.brasaschicken.service;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -10,3 +10,4 @@ public interface OperacionService {
     OperacionDTO consultar(int sede,int operacion);
     int registrarMovimiento(int sede,Integer empleado,int producto,int cantidad,String tipo,String motivo);
 }
+

@@ -148,7 +148,7 @@
             </a>
             <a href="javascript:void(0)" id="navConfig" onclick="verSec('config')" style="display:flex; align-items:center; gap:10px;">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                <span class="nav-label">Configuraci&oacute;n y Auditor&iacute;a</span>
+                <span class="nav-label">Configuraci&oacute;n</span>
             </a>
         </nav>
 
@@ -199,7 +199,7 @@
 
                 <div class="panel" style="padding:20px;">
                     <b style="display:block; font-size:14px;">Configuraci&oacute;n de mesas y registro de actividad</b>
-                    <small style="display:block; color:#777; margin-bottom:12px;">Auditor&iacute;a t&eacute;cnica global</small>
+                    <small style="display:block; color:#777; margin-bottom:12px;">Mesas por sede y actividad reciente</small>
                     <div class="ti-mesas-row" id="dashMesasRow"></div>
                     <div class="table-wrap">
                         <table>
@@ -334,7 +334,7 @@
                     </div>
                     <div class="table-wrap">
                         <table>
-                            <thead><tr><th>#Op</th><th>Fecha y hora</th><th>Sede</th><th>Tipo</th><th>Qui&eacute;n lo movi&oacute;</th><th>Detalle / Producto</th><th>Monto</th><th>Estado</th></tr></thead>
+                            <thead><tr><th>#Op</th><th>Fecha y hora</th><th>Sede</th><th>Tipo</th><th>Qui&eacute;n lo movi&oacute;</th><th>Detalle</th><th>Monto</th><th>Estado</th></tr></thead>
                             <tbody id="tbOperaciones"></tbody>
                         </table>
                     </div>
@@ -351,16 +351,6 @@
                             <div class="campo"><label>Serie de facturas</label><input type="text" id="serieFactura" maxlength="4" required placeholder="F001"></div>
                             <div><button type="submit" class="btn btn-primary btn-sm" style="height:38px; padding:0 18px;">Guardar par&aacute;metros</button></div>
                         </form>
-                    </div>
-                </div>
-                <div class="panel" style="padding:20px;">
-                    <b style="display:block; font-size:14px; margin-bottom:12px;">Registro global de auditor&iacute;a</b>
-                    <div class="ti-mesas-row" id="confMesasRow"></div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Sede</th><th>Evento t&eacute;cnico</th></tr></thead>
-                            <tbody id="tbConfEventos"></tbody>
-                        </table>
                     </div>
                 </div>
             </div>
@@ -613,7 +603,7 @@ function verSec(sec) {
         catalogo: { el: 'secCatalogo', nav: 'navCat', t: 'PRODUCTOS Y CATEGOR\u00cdAS' },
         promociones: { el: 'secPromociones', nav: 'navPromos', t: 'GESTI\u00d3N DE PROMOCIONES' },
         operaciones: { el: 'secOperaciones', nav: 'navOps', t: 'OPERACIONES' },
-        config: { el: 'secConfig', nav: 'navConfig', t: 'CONFIGURACI\u00d3N Y AUDITOR\u00cdA' }
+        config: { el: 'secConfig', nav: 'navConfig', t: 'CONFIGURACI\u00d3N' }
     };
     Object.keys(cfg).forEach(k => {
         document.getElementById(cfg[k].el).style.display = (k === sec) ? '' : 'none';
@@ -653,11 +643,9 @@ async function cargarDashboard() {
     document.getElementById('kpiOps').textContent = d.totalOperaciones || 0;
     const mesasHtml = (d.mesasPorSede || []).map(m => `<div class="ti-mesa-chip"><strong>${m.mesas}</strong><span>mesas &middot; ${m.nombre}</span></div>`).join('');
     document.getElementById('dashMesasRow').innerHTML = mesasHtml;
-    document.getElementById('confMesasRow').innerHTML = mesasHtml;
     const evHtml = (d.eventos || []).map(e => `<tr><td class="nowrap">${e.fechaFmt}</td><td>${e.usuario}</td><td class="nowrap">${e.nombreSede}</td><td>${e.evento}</td></tr>`).join('')
         || `<tr><td colspan="4">Sin actividad registrada a&uacute;n.</td></tr>`;
     document.getElementById('tbDashEventos').innerHTML = evHtml;
-    document.getElementById('tbConfEventos').innerHTML = evHtml;
 }
 
 async function cargarUsuarios() {
@@ -943,7 +931,9 @@ function renderOperaciones() {
     document.getElementById('tbOperaciones').innerHTML = rows.map(o => {
         const esKx = o.tipoOperacion === 'INGRESO_TIENDA' || o.tipoOperacion === 'AJUSTE_ENCARGADO';
         const cls = esKx ? 'kardex' : (o.tipoOperacion === 'DELIVERY' ? 'del' : 'venta');
-        const detalle = esKx ? `${o.producto} (${o.cantidad > 0 ? '+' : ''}${o.cantidad}) Â· ${o.observacion || ''}` : `M\u00e9todo: ${o.metodoPago}`;
+        const detalle = esKx
+            ? `${o.producto} (${o.cantidad > 0 ? '+' : ''}${o.cantidad}) \u00b7 ${o.observacion || ''}`
+            : (o.detalleItems ? `${o.nombreCliente ? o.nombreCliente + ' \u00b7 ' : ''}${o.detalleItems}` : (o.nombreCliente || 'Operaci\u00f3n registrada'));
         return `<tr>
             <td class="nowrap"><b>#${o.idOperacion}</b></td>
             <td class="nowrap">${o.fechaFmt}</td>

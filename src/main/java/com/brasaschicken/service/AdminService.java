@@ -192,6 +192,10 @@ public class AdminService {
         sql.append("s.nombre AS nombreSede, o.tipoOperacion, o.estadoOperacion, ");
         sql.append("COALESCE(CONCAT(pe.nombre, ' ', pe.apellido, ' (', r.nombre, ')'), o.nombreCliente, 'Sistema') AS responsable, ");
         sql.append("COALESCE(pr.nombre, '-') AS producto, o.cantidad, o.observacion, ");
+        sql.append("COALESCE(o.nombreCliente, '') AS nombreCliente, ");
+        sql.append("COALESCE((SELECT GROUP_CONCAT(CONCAT(dp.cantidad, 'x ', p2.nombre) SEPARATOR ', ') ");
+        sql.append("FROM pedido ped JOIN detalle_pedido dp ON dp.idPedido = ped.idPedido ");
+        sql.append("JOIN producto p2 ON p2.idProducto = dp.idProducto WHERE ped.idOperacion = o.idOperacion), '') AS detalleItems, ");
         sql.append("COALESCE(o.metodoPago, '-') AS metodoPago, o.total ");
         sql.append("FROM operacion o ");
         sql.append("INNER JOIN sede s ON s.idSede = o.idSede ");

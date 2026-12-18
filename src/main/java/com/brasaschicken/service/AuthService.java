@@ -70,7 +70,7 @@ public class AuthService {
         return switch (rolCodigo.toUpperCase()) {
             case "ADMIN", "ADMINISTRADOR", "SUPERADMIN" -> "admin.html";
             case "GERENTE", "CAJERO" -> "inventario.html";
-            case "MESERO", "COCINA" -> "salon/index.html";
+            case "MESERO", "COCINA" -> "salon.html";
             case "REPARTIDOR" -> "repartidor.html";
             default -> "index.html";
         };
@@ -161,5 +161,26 @@ public class AuthService {
         per.setRolCodigo("CLIENTE");
         per.setRolNombre("Cliente");
         return per;
+    }
+
+    public List<Map<String, Object>> listarDireccionesCliente(int idCliente) {
+        String sql = "SELECT d.idDireccion, d.alias, d.direccion, d.referencia, d.esPredeterminado, p.telefono "
+                + "FROM direccion d "
+                + "INNER JOIN cliente c ON c.idCliente = d.idCliente "
+                + "INNER JOIN persona p ON p.idPersona = c.idPersona "
+                + "WHERE d.idCliente = ? AND d.estado = 1 "
+                + "ORDER BY d.esPredeterminado DESC, d.idDireccion";
+        return jdbc.queryForList(sql, idCliente);
+    }
+
+    public void crearDireccionCliente(int idCliente, String alias, String direccion, String referencia) {
+        if (direccion == null || direccion.trim().isEmpty()) {
+            throw new IllegalArgumentException("La direccion es obligatoria.");
+        }
+        String al = (alias == null || alias.trim().isEmpty()) ? "Otra direccion" : alias.trim();
+        String ref = (referencia == null) ? "" : referencia.trim();
+        jdbc.update("INSERT INTO direccion (idCliente, alias, direccion, referencia, esPredeterminado, estado) "
+                + "VALUES (?, ?, ?, ?, 0, 1)",
+                idCliente, al, direccion.trim(), ref);
     }
 }

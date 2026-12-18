@@ -1,4 +1,6 @@
-package com.brasaschicken.salon;
+package com.brasaschicken.controller;
+
+import com.brasaschicken.service.OperacionService;
 
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -214,3 +216,4 @@ public class Operaciones implements OperacionService {
             """,estado,estado.equals("ENTREGADO"),estado.equals("ENTREGADO"),id,anterior,sede)>0,"El pedido cambió. Revisa su estado");
     }
 }
+

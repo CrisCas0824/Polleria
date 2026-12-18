@@ -107,7 +107,7 @@ dialog input,dialog select{display:block;width:100%;padding:12px;border-radius:7
 .legend button:focus-visible{outline:2px solid #343438;outline-offset:3px}
 #buscar,#nombreRecojo,#dia{font:inherit;border:1px solid #d7d7dd;border-radius:9px;background:white;padding:11px 14px}
 #buscar,#nombreRecojo{display:block;width:100%;margin:14px 0}
-.fotoExtra{display:block;width:100%;aspect-ratio:2.08;background-image:url(carta.png);background-size:100% auto;border-radius:6px}
+.fotoExtra{display:block;width:100%;aspect-ratio:2.08;background-image:url(../images/carta.png);background-size:100% auto;border-radius:6px}
 .line .fotoExtra{width:60px;flex:none}
 .product img{aspect-ratio:2.08;height:auto}
 fieldset{margin:10px 0;border:1px solid #ddd;border-radius:9px;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px}
@@ -136,3 +136,4 @@ body,html,#terminal{background:white!important;color:black}
 #accion::backdrop{background:white;backdrop-filter:none}
 .pre .row{break-inside:avoid}
 }
+

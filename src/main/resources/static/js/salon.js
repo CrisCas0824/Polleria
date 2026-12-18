@@ -18,9 +18,9 @@ const productos = () => datos.productos.filter(p=>borrador().productos[p.idProdu
 const boton = (accion,texto,clase='') => `<button class="${clase}" data-act="${accion}">${texto}</button>`;
 function foto(p){
     const ruta = (p.imagen||'').split('/').pop();
-    if (/^[\w-]+\.(png|jpg|webp|jpeg)$/i.test(ruta)) return '../images/'+ruta;
-    if (/chicha/i.test(p.nombre)) return '../images/drink.jpg';
-    if (/pollo/i.test(p.nombre)) return '../images/'+(/entero/i.test(p.nombre)?'chicken.jpg':'original-half.jpg');
+    if (/^[\w-]+\.(png|jpg|webp|jpeg)$/i.test(ruta)) return 'images/'+ruta;
+    if (/chicha/i.test(p.nombre)) return 'images/drink.jpg';
+    if (/pollo/i.test(p.nombre)) return 'images/'+(/entero/i.test(p.nombre)?'chicken.jpg':'original-half.jpg');
     return '';
 }
 function imagen(p){
@@ -294,7 +294,7 @@ function cerrar(){
     sonidoActivo=false;
     if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
     sessionStorage.removeItem('salon.token');
-    location.href='../index.html';
+    location.href='index.html';
 }
 function abrir(u){
     estadoMesas=-1;
@@ -322,10 +322,10 @@ window.addEventListener('DOMContentLoaded',()=>{
                 abrir(u);
             } else {
                 sessionStorage.removeItem('salon.token');
-                location.href='../index.html';
+                location.href='index.html';
             }
         })
-        .catch(()=>{location.href='../index.html';});
+        .catch(()=>{location.href='index.html';});
 });
 setInterval(()=>{if(usuario && !ocupado && (!document.hidden||vista==='cocina')) cargar()},4000);
 function abrirReserva(editar=false){
@@ -362,3 +362,4 @@ $('#reservar').onsubmit=async e=>{
     }catch(err){$('#problema').textContent=err.message}
     finally{ocupado=false}
 };
+
