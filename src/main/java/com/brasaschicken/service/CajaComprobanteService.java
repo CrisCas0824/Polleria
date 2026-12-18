@@ -112,6 +112,7 @@ public class CajaComprobanteService {
                 + "FROM operacion o "
                 + "WHERE o.idSede = ? AND o.estadoOperacion = 'ABIERTA' "
                 + "AND o.tipoOperacion IN ('SALON','DELIVERY','RECOJO') "
+                + "AND (o.tipoOperacion='DELIVERY' OR o.idEmpleado IS NULL OR o.cuentaSolicitada=1) "
                 + "AND NOT EXISTS (SELECT 1 FROM pago p WHERE p.idOperacion = o.idOperacion AND p.estado = 'COBRADO') "
                 + "ORDER BY o.fechaCreacion DESC LIMIT 50";
         return jdbc.queryForList(sql, idSede);
@@ -146,16 +147,17 @@ public class CajaComprobanteService {
     public void registrarPagoCaja(int idOperacion, int idSesionCaja, String metodo,
             BigDecimal montoRecibido, String codigoTransaccion) {
         List<Map<String, Object>> cajaRows = jdbc.queryForList(
-                "SELECT idSede, abierta FROM sesion_caja WHERE idSesionCaja = ?", idSesionCaja);
+                "SELECT idSede, CAST(abierta AS UNSIGNED) AS abierta FROM sesion_caja WHERE idSesionCaja = ? FOR UPDATE", idSesionCaja);
         if (cajaRows.isEmpty() || ((Number) cajaRows.get(0).get("abierta")).intValue() != 1) {
             throw new IllegalArgumentException("Debe abrir una caja primero.");
         }
         int idSedeCaja = ((Number) cajaRows.get(0).get("idSede")).intValue();
 
         List<Map<String, Object>> opRows = jdbc.queryForList(
-                "SELECT idSede, tipoOperacion, estadoOperacion, total FROM operacion WHERE idOperacion = ?", idOperacion);
+                "SELECT idSede, tipoOperacion, estadoOperacion, total FROM operacion WHERE idOperacion = ? "
+                + "AND (tipoOperacion='DELIVERY' OR idEmpleado IS NULL OR cuentaSolicitada=1) FOR UPDATE", idOperacion);
         if (opRows.isEmpty()) {
-            throw new IllegalArgumentException("Operacion no encontrada.");
+            throw new IllegalArgumentException("Operación inexistente o pendiente de solicitud de cuenta.");
         }
         Map<String, Object> op = opRows.get(0);
         if (((Number) op.get("idSede")).intValue() != idSedeCaja) {

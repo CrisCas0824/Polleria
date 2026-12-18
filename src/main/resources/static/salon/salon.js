@@ -87,7 +87,7 @@ async function cargar(forzar=false){
             mesa=recojo(actual);
         }else mesa=datos.mesas.find(m=>m.idMesa===mesa?.idMesa)||datos.mesas.find(m=>tipo(m)===0)||datos.mesas[0];
         if(mesa && vista==='carta' && (tipo(mesa)===2 || mesa.cuentaSolicitada)) vista='mesas';
-        $('#sede').innerHTML=datos.sedes.map(s=>`<option value="${s.idSede}">${esc(s.nombre==='Salón de práctica'?'Sede Lima':s.nombre)}</option>`).join('');
+        $('#sede').innerHTML=datos.sedes.map(s=>`<option value="${s.idSede}">${esc(s.nombre==='Salón de práctica'?'Sede La Victoria':s.nombre)}</option>`).join('');
         $('#sede').value=sede;
         pintar();
     }catch(e){if(turno===secuencia) fallo(e)}
@@ -290,11 +290,23 @@ document.onclick=async e=>{
     }catch(err){await cargar(true);fallo(err)}
     finally{ocupado=false;btn.disabled=false}
 };
-function cerrar(){
+let practica=false;
+function cerrar(mensaje=''){
+    if(!practica && !token){location.replace('../index.html');return}
     sonidoActivo=false;
     if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    $('#accion').close();$('#accion form').reset();$('#contenido').replaceChildren();$('#reserva').close();busqueda='';
+    secuencia++;
     sessionStorage.removeItem('salon.token');
-    location.href='../index.html';
+    datos=mesa=pedidos=usuario=token=null;
+    borradores={};filtro='';
+    panel.replaceChildren();side.replaceChildren();
+    $('#login').reset();
+    $('#terminal').hidden=true;
+    $('#entrada').hidden=false;
+    $('#mensaje').textContent=mensaje;
+    $('#error').hidden=$('#aviso').hidden=true;
+    history.replaceState(null,'',location.pathname);
 }
 function abrir(u){
     estadoMesas=-1;
@@ -303,29 +315,63 @@ function abrir(u){
     vista=cocina?'cocina':'mesas';
     document.querySelectorAll('[data-tab]').forEach(b=>b.hidden=(b.dataset.tab==='cocina')!==cocina);
     $('#sede').disabled=true;
+    $('#entrada').hidden=true;
     $('#terminal').hidden=false;
+    $('#clave').value='';
     history.replaceState(null,'','#'+vista);
     cargar(true);
 }
+async function mostrarAccesos(){
+    try{
+        const res=await fetch('/api/salon/sesion/demostracion',{cache:'no-store'});
+        if(!res.ok) return;
+        practica=true;
+        const cuentas=await res.json();
+        for(const {correo,clave} of cuentas){
+            const btn=document.createElement('button');
+            btn.type='button';
+            const perfil=correo.startsWith('mesero@')?'Mesero':'Cocinero';
+            btn.innerHTML='<b>'+perfil+' ↗</b><span>'+esc(correo)+'</span><code>'+esc(clave)+'</code>';
+            btn.onclick=()=>{
+                $('#correo').value=correo;
+                $('#clave').value=clave;
+                $('#mensaje').textContent='';
+                $('#login .primary').focus();
+            };
+            $('#perfiles').append(btn);
+        }
+        $('#accesos').hidden=!cuentas.length;
+    }catch{ /* El formulario manual sigue disponible sin accesos de prueba. */ }
+}
+$('#login').onsubmit=async e=>{
+    e.preventDefault();
+    $('#login button').disabled=true;
+    try{
+        const r=await api('/sesion','POST',{correo:$('#correo').value,clave:$('#clave').value});
+        token=r.token||null;
+        if(token) sessionStorage.setItem('salon.token',token);
+        abrir(r.usuario);
+    }catch(err){$('#mensaje').textContent=err.message}
+    finally{$('#login button').disabled=false}
+};
 $('#salir').onclick=async ()=>{
     if(ocupado) return;
-    try{await api('/sesion','DELETE');}catch(_){}
-    cerrar();
+    try{await api('/sesion','DELETE');cerrar()}
+    catch(err){cerrar('Sesión local cerrada. No se pudo confirmar el cierre con el servidor.')}
 };
-window.addEventListener('DOMContentLoaded',()=>{
-    fetch('/api/salon/sesion',{cache:'no-store'})
-        .then(r=>r.ok?r.json():null)
-        .then(u=>{
-            if(u && u.rol){
-                token=null;
-                sessionStorage.removeItem('salon.token');
-                abrir(u);
-            } else {
-                sessionStorage.removeItem('salon.token');
-                location.href='../index.html';
-            }
-        })
-        .catch(()=>{location.href='../index.html';});
+window.addEventListener('DOMContentLoaded',async()=>{
+    await mostrarAccesos();
+    if(!practica){token=null;sessionStorage.removeItem('salon.token')}
+    try{
+        const headers=token?{Authorization:'Bearer '+token}:{};
+        const r=await fetch('/api/salon/sesion',{cache:'no-store',headers});
+        if(r.ok) return abrir(await r.json());
+        if(r.status!==401) throw Error('No se pudo comprobar la sesión');
+        cerrar();
+    }catch(e){
+        $('#entrada').hidden=false;
+        $('#mensaje').textContent='No se pudo comprobar la sesión. Actualiza la página.';
+    }
 });
 setInterval(()=>{if(usuario && !ocupado && (!document.hidden||vista==='cocina')) cargar()},4000);
 function abrirReserva(editar=false){

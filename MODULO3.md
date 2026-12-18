@@ -11,13 +11,14 @@
 spring.profiles.active=salon-demo
 salon.demo.mesero=TU_CLAVE_PARA_MESERO
 salon.demo.cocina=TU_CLAVE_PARA_COCINA
+salon.demo.mostrar-accesos=true
 ```
 
-5. En NetBeans ejecuta ProyectoPolleriaApplication o usa `mvn spring-boot:run` desde la carpeta principal con JAVA_HOME apuntando al JDK. Abre http://127.0.0.1:8080/salon/index.html en dos pestañas nuevas. En una ingresa como mesero@prueba.com y en la otra como cocina@prueba.com. Cada cuenta usa su propia clave. Si duplicas una pestaña con sesión abierta, el navegador puede copiar esa sesión.
+5. En NetBeans ejecuta ProyectoPolleriaApplication o usa `mvn spring-boot:run` desde la carpeta principal con JAVA_HOME apuntando al JDK. Abre http://127.0.0.1:8080/salon/index.html en dos pestañas nuevas. Elige Mesero o Cocinero y pulsa Iniciar sesión. La opción mostrar-accesos expone las dos claves de demostración a cualquiera que abra la aplicación local. Utiliza claves exclusivas de práctica. Ponla en false para ocultarlas y deshabilitar su consulta. Si duplicas una pestaña con sesión abierta, el navegador puede copiar esa sesión.
 
 El perfil salon-demo limita el servidor al equipo local y ejecuta salon-demo.sql al arrancar. Usa una copia de desarrollo de brasas_chicken con al menos una sede activa y las tablas de practica.sql. El script agrega los roles y empleados de prueba que falten, sin reemplazar personas existentes. Las claves de prueba solo se validan en la configuración local. La columna contrasena contiene una marca de cuenta provisional. No importes estas cuentas en producción.
 
-La sesión dura dos horas y se invalida al cerrar sesión o reiniciar Java. Para desactivar el acceso de prueba, quita el perfil y las claves y reinicia la aplicación. Las rutas de salón quedan bloqueadas hasta conectar la autenticación del módulo 1.
+La sesión dura dos horas y se invalida al cerrar sesión o reiniciar Java. Para desactivar el acceso de prueba, quita el perfil y las claves y reinicia la aplicación. Sin el perfil de práctica se usa el inicio de sesión general de login.html con empleados activos de la sede. Para preparar una base del equipo que ya tiene las tablas principales, ejecuta solo src/main/resources/salon-v2.sql en ese esquema antes del primer uso. No importa los usuarios de demostración.
 
 ## Probar el flujo
 
@@ -42,13 +43,13 @@ Los dos empleados de prueba se asignan a la primera sede activa. Java comprueba 
 
 El perfil salon-demo ejecuta salon-demo.sql y salon-v2.sql. Las tablas auxiliares son salon_reserva, salon_agenda, salon_atencion y salon_pedido. Para la entrega grupal se deben incorporar a las migraciones compartidas. No hay que cargar los usuarios demo en producción. La interfaz sigue la estructura HTML, CSS y JavaScript de la raíz del repositorio.
 
-El proyecto raíz expone la interfaz OperacionService para consultar una venta y registrar el movimiento de inventario dentro de la transacción del módulo 2. El módulo 4 es otro proyecto Maven. En Modulo4/src/main/resources/META-INF/persistence.xml configura el mismo servidor, puerto, esquema y credenciales MySQL. Compila de nuevo los dos proyectos tras integrar la rama. El servidor de práctica de esta computadora usa MySQL 33863 y HTTP 18083. En otra instalación, por defecto son 3306 y 8080. Reiniciar el equipo detiene los procesos de práctica.
+El proyecto raíz expone la interfaz OperacionService para consultar una venta y registrar el movimiento de inventario dentro de la transacción del módulo 2. Caja y comprobantes están integrados en la misma aplicación Spring Boot mediante CajaComprobanteService. Se utiliza el mismo servidor y la misma conexión MySQL para todos los módulos. El servidor de práctica de esta computadora usa MySQL 33863 y HTTP 18083. En otra instalación, por defecto son 3306 y 8080. Reiniciar el equipo detiene los procesos de práctica.
 
-Caja admite las operaciones de salón y recojo creadas por un empleado al recibir cuentaSolicitada. El esquema requiere EFECTIVO provisional al crear la venta. El método real se confirma al cobrar. Los pedidos del portal web y delivery conservan su flujo. El código de prueba no reemplaza el inicio de sesión definitivo del módulo 1. La aplicación usa un token por pestaña y bloquea las rutas de salón fuera del perfil de práctica.
+Caja admite las operaciones de salón y recojo creadas por un empleado al recibir cuentaSolicitada. El esquema requiere EFECTIVO provisional al crear la venta. El método real se confirma al cobrar. Los pedidos del portal web y delivery conservan su flujo. La sesión general utiliza la cookie de la aplicación. El formulario local de práctica permite probar simultáneamente dos roles con un token por pestaña.
 
 ## Contrato para desarrollo
 
-Todas las solicitudes protegidas llevan Authorization Bearer con el token obtenido por POST /api/salon/sesion. Usa la sede del usuario. Los precios enviados desde el navegador no determinan el importe.
+Las solicitudes protegidas admiten la sesión general de POST /api/sesion/login o, en práctica local, Authorization Bearer con el token de POST /api/salon/sesion. Usa la sede del usuario. Los precios enviados desde el navegador no determinan el importe.
 
 | Método y ruta | Uso |
 |---|---|

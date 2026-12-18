@@ -134,11 +134,15 @@ public class CatalogoController {
             if (!rolSel.isEmpty() && !rolDemo.equals(rolSel)) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "El usuario no pertenece al rol seleccionado."));
             }
-            session.setAttribute(SESION_ROL, "GERENTE");
+            Integer empleado=authService.empleadoDePractica(rolDemo,idSede);
+            if(empleado==null) return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error","Ingresa con la cuenta de empleado de tu sede."));
+            session.setAttribute(SESION_EMPLEADO,empleado);
+            session.setAttribute(SESION_ROL, rolDemo);
             session.setAttribute(SESION_NOMBRE, rolDemo);
             session.setAttribute(SESION_CORREO, usuario);
             session.setAttribute(SESION_SEDE, idSede);
-            return ResponseEntity.ok(Map.of("rol", rolDemo, "nombre", rolDemo, "idSede", idSede, "destino", "inventario.html"));
+            return ResponseEntity.ok(Map.of("rol", rolDemo, "nombre", rolDemo, "idSede", idSede, "destino", "salon/index.html"));
         }
         if ("repartidor@brasas.pe".equals(usuario) && "repartidor123".equals(clave)) {
             if (!rolSel.isEmpty() && !"REPARTIDOR".equals(rolSel)) {

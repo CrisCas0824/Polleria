@@ -24,6 +24,18 @@ public class AuthService {
         this.jdbc = jdbc;
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.core.env.Environment entorno;
+
+    public Integer empleadoDePractica(String rol,int sede) {
+        if(!entorno.matchesProfiles("salon-demo")) return null;
+        return jdbc.queryForList("""
+            SELECT e.idEmpleado FROM empleado e JOIN persona p USING(idPersona) JOIN rol r USING(idRol)
+            WHERE r.codigo=? AND e.idSede=? AND p.estado=1 AND p.contrasena='SIN_ACCESO_SALON_DEMO'
+            AND p.correo=? LIMIT 1
+            """,Integer.class,rol,sede,rol.toLowerCase(java.util.Locale.ROOT)+"@prueba.com").stream().findFirst().orElse(null);
+    }
+
     public Persona autenticarDesdeBD(String correo, String clave) {
         if (correo == null || clave == null || correo.trim().isEmpty() || clave.isEmpty()) {
             return null;
@@ -42,7 +54,7 @@ public class AuthService {
         }
         Map<String, Object> r = rows.get(0);
         String claveBd = r.get("contrasena") != null ? r.get("contrasena").toString() : "";
-        if (!clave.equals(claveBd)) {
+        if ("SIN_ACCESO_SALON_DEMO".equals(claveBd) || "SIN_ACCESO".equals(claveBd) || !clave.equals(claveBd)) {
             return null;
         }
         Object estObj = r.get("estado");
