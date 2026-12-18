@@ -13,7 +13,6 @@
                         <div class="campo" id="wrapLoginSede" style="display:none;"><label>Sede asignada (Gerente)</label><select id="loginSede"></select></div>
                         <div style="background:#f7f7f7; padding:10px 12px; border-radius:8px; font-size:12px; color:#555; line-height:1.5;">
                             <b>Accesos de prueba:</b><br>
-                            <a href="javascript:void(0)" onclick="rellenarLogin('admin@brasas.pe','admin123',false)" style="color:#E50914; font-weight:600;">Administrador</a> (admin@brasas.pe / admin123)<br>
                             <a href="javascript:void(0)" onclick="rellenarLogin('gerente@brasas.pe','gerente123',true)" style="color:#E50914; font-weight:600;">Gerente</a> (gerente@brasas.pe / gerente123)<br>
                             <a href="javascript:void(0)" onclick="rellenarLogin('cliente@brasas.pe','cliente123',false)" style="color:#E50914; font-weight:600;">Cliente</a> (cliente@brasas.pe / cliente123)
                         </div>
@@ -40,6 +39,12 @@
                 const data = await res.json();
                 if (!res.ok) {
                     document.getElementById('alertaLogin').innerHTML = `<div class="alerta-error">${data.error}</div>`;
+                    return;
+                }
+                const nextUrl = sessionStorage.getItem('postLoginRedirect');
+                if (nextUrl && data.rol === 'CLIENTE') {
+                    sessionStorage.removeItem('postLoginRedirect');
+                    window.location.href = nextUrl;
                     return;
                 }
                 window.location.href = data.destino || 'index.html';
@@ -356,5 +361,151 @@
         }
     });
 
+    if (!document.getElementById('drawerNotif')) {
+        const nDiv = document.createElement('div');
+        nDiv.innerHTML = `
+        <div class="drawer-backdrop" id="drawerNotif" onclick="if(event.target===this)cerrarNotificaciones()">
+            <aside class="pedido-drawer">
+                <div class="drawer-head">
+                    <h2>NOTIFICACIONES</h2>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="marcarTodasLeidas()">Marcar le&iacute;das</button>
+                        <button type="button" class="modal-close" onclick="cerrarNotificaciones()">&times;</button>
+                    </div>
+                </div>
+                <div class="drawer-items" id="notifLista"></div>
+            </aside>
+        </div>`;
+        document.body.appendChild(nDiv.firstElementChild);
+    }
+
+    window.obtenerNotificaciones = function () {
+        let base = JSON.parse(localStorage.getItem('notifBros') || 'null');
+        if (!base) {
+            base = [
+                { id: 1, titulo: 'Promocion vigente', texto: 'Aprovecha Martes de Mostrito con 10% de descuento hoy.', fecha: 'Hoy', leida: false },
+                { id: 2, titulo: 'Bienvenido a BROS Chicken', texto: 'Ya puedes hacer tus pedidos para delivery o recojo en nuestras 3 sedes.', fecha: 'Hoy', leida: false }
+            ];
+            localStorage.setItem('notifBros', JSON.stringify(base));
+        }
+        const pedidos = JSON.parse(localStorage.getItem('historialPedidosBros') || '[]');
+        const leidasPedidos = JSON.parse(localStorage.getItem('notifPedidosLeidas') || '[]');
+        const dePedidos = pedidos.slice(0, 5).map(p => ({
+            id: 'ped-' + p.codigo,
+            titulo: `Pedido ${p.codigo} confirmado`,
+            texto: `${p.sede} · ${p.modalidad} · S/ ${Number(p.total).toFixed(2)}`,
+            fecha: p.fecha || 'Reciente',
+            leida: leidasPedidos.includes('ped-' + p.codigo)
+        }));
+        return [...dePedidos, ...base];
+    };
+
+    window.renderNotificaciones = function () {
+        const lista = window.obtenerNotificaciones();
+        const noLeidas = lista.filter(n => !n.leida).length;
+        const badgeAvatar = document.getElementById('avatarNotifBadge');
+        const badgeMenu = document.getElementById('menuNotifBadge');
+        if (badgeAvatar) {
+            badgeAvatar.textContent = noLeidas;
+            badgeAvatar.style.display = noLeidas > 0 ? 'inline-flex' : 'none';
+        }
+        if (badgeMenu) {
+            badgeMenu.textContent = noLeidas;
+            badgeMenu.style.display = noLeidas > 0 ? 'inline-flex' : 'none';
+        }
+        const box = document.getElementById('notifLista');
+        if (!box) return;
+        box.innerHTML = lista.length ? lista.map(n => `
+            <div onclick="marcarNotifLeida('${n.id}')" style="padding:14px; border:1px solid ${n.leida ? '#eeeeee' : '#fecaca'}; background:${n.leida ? '#ffffff' : '#fffafa'}; border-radius:10px; cursor:pointer;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <b style="font-size:13px;">${n.titulo}</b>
+                    ${n.leida ? '' : '<span style="width:8px; height:8px; border-radius:50%; background:var(--red); flex-shrink:0;"></span>'}
+                </div>
+                <p style="margin:4px 0 6px; font-size:12px; color:#555; line-height:1.45;">${n.texto}</p>
+                <small style="font-size:11px; color:#888;">${n.fecha}</small>
+            </div>`).join('') : `<p style="color:#777; font-size:13px; text-align:center;">No tienes notificaciones.</p>`;
+    };
+
+    window.marcarNotifLeida = function (id) {
+        if (String(id).startsWith('ped-')) {
+            const lp = JSON.parse(localStorage.getItem('notifPedidosLeidas') || '[]');
+            if (!lp.includes(id)) { lp.push(id); localStorage.setItem('notifPedidosLeidas', JSON.stringify(lp)); }
+        } else {
+            const base = JSON.parse(localStorage.getItem('notifBros') || '[]');
+            base.forEach(n => { if (String(n.id) === String(id)) n.leida = true; });
+            localStorage.setItem('notifBros', JSON.stringify(base));
+        }
+        window.renderNotificaciones();
+    };
+
+    window.marcarTodasLeidas = function () {
+        const base = JSON.parse(localStorage.getItem('notifBros') || '[]');
+        base.forEach(n => n.leida = true);
+        localStorage.setItem('notifBros', JSON.stringify(base));
+        const pedidos = JSON.parse(localStorage.getItem('historialPedidosBros') || '[]');
+        localStorage.setItem('notifPedidosLeidas', JSON.stringify(pedidos.map(p => 'ped-' + p.codigo)));
+        window.renderNotificaciones();
+    };
+
+    window.abrirNotificaciones = function () {
+        const dd = document.getElementById('avatarDropdown');
+        if (dd) dd.classList.remove('open');
+        window.renderNotificaciones();
+        document.getElementById('drawerNotif').classList.add('open');
+    };
+
+    window.cerrarNotificaciones = function () {
+        document.getElementById('drawerNotif').classList.remove('open');
+    };
+
+    window.toggleAvatarMenu = function (e) {
+        e.stopPropagation();
+        const dd = document.getElementById('avatarDropdown');
+        if (dd) dd.classList.toggle('open');
+    };
+    document.addEventListener('click', () => {
+        const dd = document.getElementById('avatarDropdown');
+        if (dd) dd.classList.remove('open');
+    });
+
+    window.renderHeaderSesion = async function () {
+        try {
+            const s = await fetch('/api/sesion/actual').then(r => r.json());
+            const box = document.getElementById('headerActions');
+            if (!box) return;
+            if (s.autenticado && s.rol === 'GERENTE') {
+                box.innerHTML = `<a href="inventario.html" class="btn btn-outline btn-sm">Mi Inventario</a><button type="button" class="btn btn-primary btn-sm" onclick="fetch('/api/sesion/logout',{method:'POST'}).then(()=>location.reload())">Cerrar sesi&oacute;n</button>`;
+            } else if (s.autenticado && s.rol === 'CLIENTE') {
+                const ini = (s.nombre || 'CL').trim().slice(0, 2).toUpperCase();
+                box.innerHTML = `
+                    <div class="avatar-menu-wrap">
+                        <button type="button" class="avatar-circle-btn" onclick="toggleAvatarMenu(event)" title="${s.nombre || 'Cliente'}" style="position:relative;">
+                            ${ini}
+                            <span id="avatarNotifBadge" class="cart-badge" style="position:absolute; top:-5px; right:-6px; border:2px solid #111; display:none;">0</span>
+                        </button>
+                        <div class="avatar-dropdown" id="avatarDropdown" style="min-width:210px;">
+                            <a href="cliente.html" style="padding:8px 10px; font-size:13px; font-weight:600; color:#222; display:flex; align-items:center; gap:8px; border-radius:6px;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                Ver mi perfil
+                            </a>
+                            <button type="button" onclick="abrirNotificaciones()" style="color:#222; display:flex; align-items:center; justify-content:space-between; width:100%;">
+                                <span style="display:flex; align-items:center; gap:8px;">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                    Notificaciones
+                                </span>
+                                <span id="menuNotifBadge" class="cart-badge" style="display:none;">0</span>
+                            </button>
+                            <div style="border-top:1px solid #eee; margin:4px 0;"></div>
+                            <button type="button" onclick="fetch('/api/sesion/logout',{method:'POST'}).then(()=>location.reload())">Cerrar sesi&oacute;n</button>
+                        </div>
+                    </div>
+                    <a href="menu.html" id="btnPedidoHeader" class="btn btn-primary btn-sm" style="gap:6px;">Mi pedido</a>`;
+                window.actualizarBotonCarrito();
+                window.renderNotificaciones();
+            }
+        } catch (e) {}
+    };
+
     window.actualizarBotonCarrito();
+    window.renderHeaderSesion();
 })();

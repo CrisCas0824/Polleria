@@ -269,9 +269,10 @@ public class CatalogoService {
     public List<Map<String, Object>> listarStockPorSede(int idSede) {
         String sql = "SELECT s.idSede, s.nombre AS nombreSede, p.idProducto, "
                 + "CONCAT('P', LPAD(p.idProducto, 3, '0')) AS codigo, "
-                + "p.nombre AS nombreProducto, p.idCategoria, c.nombre AS nombreCategoria, "
+                + "p.nombre AS nombreProducto, p.descripcion, p.imagen, p.idCategoria, c.nombre AS nombreCategoria, p.precio, "
                 + "COALESCE(ss.stockActual, 0) AS stockActual, p.stockMinimo, "
                 + "COALESCE(ss.disponible, 0) AS disponible, "
+                + "(SELECT COUNT(*) FROM detalle_pedido dp WHERE dp.idProducto = p.idProducto) AS totalVendidos, "
                 + "(COALESCE(ss.stockActual, 0) = 0) AS agotado, "
                 + "(COALESCE(ss.stockActual, 0) > 0 AND COALESCE(ss.stockActual, 0) <= p.stockMinimo) AS bajoStock, "
                 + "CASE WHEN COALESCE(ss.stockActual, 0) = 0 THEN 'Agotado' "
@@ -284,5 +285,61 @@ public class CatalogoService {
                 + "WHERE p.estado = 1 "
                 + "ORDER BY p.idProducto";
         return jdbc.queryForList(sql, idSede);
+    }
+
+    // ===== DIRECCIONES DEL CLIENTE =====
+    public List<Map<String, Object>> listarDireccionesCliente(int idCliente) {
+        String sql = "SELECT d.idDireccion, d.alias, d.direccion, d.referencia, d.esPredeterminado, p.telefono "
+                + "FROM direccion d "
+                + "INNER JOIN cliente c ON c.idCliente = d.idCliente "
+                + "INNER JOIN persona p ON p.idPersona = c.idPersona "
+                + "WHERE d.idCliente = ? AND d.estado = 1 "
+                + "ORDER BY d.esPredeterminado DESC, d.idDireccion";
+        return jdbc.queryForList(sql, idCliente);
+    }
+
+    public void crearDireccionCliente(int idCliente, String alias, String direccion, String referencia) {
+        if (direccion == null || direccion.trim().isEmpty()) {
+            throw new IllegalArgumentException("La direccion es obligatoria.");
+        }
+        String al = (alias == null || alias.trim().isEmpty()) ? "Otra direccion" : alias.trim();
+        String ref = (referencia == null) ? "" : referencia.trim();
+        jdbc.update("INSERT INTO direccion (idCliente, alias, direccion, referencia, esPredeterminado, estado) "
+                + "VALUES (?, ?, ?, ?, 0, 1)",
+                idCliente, al, direccion.trim(), ref);
+    }
+
+    public void actualizarStockSede(int idSede, int idProducto, int stockActual, boolean disponible) {
+        if (stockActual < 0) {
+            throw new IllegalArgumentException("El stock no puede ser negativo.");
+        }
+        Integer existe = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM stock_sede WHERE idSede = ? AND idProducto = ?",
+                Integer.class, idSede, idProducto);
+        if (existe != null && existe > 0) {
+            jdbc.update("UPDATE stock_sede SET stockActual = ?, disponible = ? WHERE idSede = ? AND idProducto = ?",
+                    stockActual, disponible ? 1 : 0, idSede, idProducto);
+        } else {
+            jdbc.update("INSERT INTO stock_sede (idSede, idProducto, stockActual, disponible) VALUES (?, ?, ?, ?)",
+                    idSede, idProducto, stockActual, disponible ? 1 : 0);
+        }
+    }
+
+    public void cambiarDisponibleSede(int idSede, int idProducto, boolean disponible) {
+        jdbc.update("UPDATE stock_sede SET disponible = ? WHERE idSede = ? AND idProducto = ?",
+                disponible ? 1 : 0, idSede, idProducto);
+    }
+
+    @Transactional
+    public void eliminarProductoSiSinVentas(int idProducto) {
+        Integer vendidos = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM detalle_pedido WHERE idProducto = ?",
+                Integer.class, idProducto);
+        if (vendidos != null && vendidos > 0) {
+            throw new IllegalArgumentException("No se puede eliminar: el producto ya registra ventas.");
+        }
+        jdbc.update("DELETE FROM stock_sede WHERE idProducto = ?", idProducto);
+        jdbc.update("DELETE FROM promocion WHERE idProducto = ?", idProducto);
+        jdbc.update("DELETE FROM producto WHERE idProducto = ?", idProducto);
     }
 }

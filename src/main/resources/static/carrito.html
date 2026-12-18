@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>BROS Chicken | Carrito de Compras</title>
-    <link rel="stylesheet" href="css/estilos.css?v=12">
+    <link rel="stylesheet" href="css/estilos.css?v=15">
 </head>
 <body>
 <div class="top-strip">
@@ -111,7 +111,7 @@
     <small>&copy; 2025 BROS Chicken. Todos los derechos reservados.</small>
 </footer>
 
-<script src="js/portal-header.js?v=8"></script>
+<script src="js/portal-header.js?v=14"></script>
 <script>
 function renderPaginaCarrito() {
     const items = window.obtenerCarrito ? window.obtenerCarrito() : [];
@@ -169,15 +169,34 @@ function eliminarItem(i) {
     window.quitarDelCarrito(i);
     renderPaginaCarrito();
 }
-function continuarPedido() {
+async function continuarPedido() {
     const items = window.obtenerCarrito();
     if (!items.length) {
         document.getElementById('alertaCarrito').innerHTML = `<div class="alerta-error">Agrega al menos un producto antes de continuar.</div>`;
         return;
     }
-    document.getElementById('alertaCarrito').innerHTML = `<div class="alerta-ok">Pedido listo para pasar al flujo de pago / comanda (M&oacute;dulo 3).</div>`;
+    try {
+        const s = await fetch('/api/sesion/actual').then(r => r.json());
+        if (!s.autenticado) {
+            sessionStorage.setItem('postLoginRedirect', 'checkout.html');
+            if (window.abrirLogin) {
+                window.abrirLogin();
+                document.getElementById('alertaLogin').innerHTML = `<div class="alerta-error" style="margin-bottom:0;">Inicia sesi&oacute;n para continuar con tu pedido y cargar tus direcciones.</div>`;
+            }
+            return;
+        }
+    } catch (e) {}
+    window.location.href = 'checkout.html';
 }
 renderPaginaCarrito();
+if (sessionStorage.getItem('postLoginRedirect') === 'checkout.html') {
+    fetch('/api/sesion/actual').then(r => r.json()).then(s => {
+        if (!s.autenticado && window.abrirLogin) {
+            window.abrirLogin();
+            document.getElementById('alertaLogin').innerHTML = `<div class="alerta-error" style="margin-bottom:0;">Inicia sesi&oacute;n para continuar con tu pedido.</div>`;
+        }
+    });
+}
 </script>
 </body>
 </html>

@@ -2,6 +2,7 @@ target/
 build/
 nbproject/private/
 sql/
+src/main/resources/application-local.properties
 *.class
 *.log
 .DS_Store
