@@ -69,6 +69,7 @@ public class AuthService {
         return switch (rolCodigo.toUpperCase()) {
             case "ADMIN", "ADMINISTRADOR", "SUPERADMIN" -> "admin.html";
             case "GERENTE", "CAJERO" -> "inventario.html";
+            case "MESERO", "COCINA" -> "salon/index.html";
             case "REPARTIDOR" -> "repartidor.html";
             default -> "index.html";
         };
@@ -80,6 +81,8 @@ public class AuthService {
             case "ADMIN", "ADMINISTRADOR", "SUPERADMIN", "DUENO" -> "ADMINISTRADOR";
             case "GERENTE" -> "GERENTE";
             case "CAJERO" -> "CAJERO";
+            case "MESERO" -> "MESERO";
+            case "COCINA" -> "COCINA";
             case "REPARTIDOR" -> "REPARTIDOR";
             default -> "CLIENTE";
         };

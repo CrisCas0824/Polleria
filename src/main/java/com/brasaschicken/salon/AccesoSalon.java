@@ -1,13 +1,12 @@
 package com.brasaschicken.salon;
 
+import com.brasaschicken.core.SesionHelper;
 import jakarta.servlet.http.HttpServletRequest;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
+import jakarta.servlet.http.HttpSession;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
@@ -21,51 +20,53 @@ public class AccesoSalon {
     private record Sesion(Usuario usuario, Instant vence) {}
     private final Map<String,Sesion> sesiones = new ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
-    private final Environment env;
     private final JdbcTemplate db;
     private final HttpServletRequest request;
 
-    public AccesoSalon(Environment env, JdbcTemplate db, HttpServletRequest request) {
-        this.env=env;
+    public AccesoSalon(JdbcTemplate db, HttpServletRequest request) {
         this.db=db;
         this.request=request;
-    }
-
-    private void verificarModo() {
-        if (!env.matchesProfiles("salon-demo") || !Set.of("127.0.0.1","::1","0:0:0:0:0:0:0:1").contains(request.getRemoteAddr()))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
     }
 
     private ResponseStatusException denegado() {
         return new ResponseStatusException(HttpStatus.UNAUTHORIZED);
     }
 
-    private Usuario buscar(String correo, String rol) {
+    private Usuario buscarActivo(int idEmpleado, String rol) {
         return db.query("""
             SELECT e.idEmpleado,e.idSede,r.codigo
             FROM persona p JOIN rol r USING(idRol) JOIN empleado e USING(idPersona)
             JOIN sede s ON s.idSede=e.idSede
-            WHERE p.correo=? AND r.codigo=? AND p.estado=1 AND s.estado=1
-            AND p.contrasena='SIN_ACCESO_SALON_DEMO'
-            """,(rs,i)->new Usuario(rs.getInt(1),rs.getInt(2),rs.getString(3)),correo,rol)
+            WHERE e.idEmpleado=? AND r.codigo=? AND p.estado=1 AND s.estado=1
+            """,(rs,i)->new Usuario(rs.getInt(1),rs.getInt(2),rs.getString(3)),idEmpleado,rol)
             .stream().findFirst().orElseThrow(this::denegado);
     }
 
     @PostMapping
     public ResponseEntity<Map<String,Object>> entrar(@RequestBody Credenciales datos) {
-        verificarModo();
         String correo=Objects.toString(datos.correo(),"").strip().toLowerCase(Locale.ROOT);
-        String rol=switch(correo) {
-            case "mesero@prueba.com" -> "MESERO";
-            case "cocina@prueba.com" -> "COCINA";
-            default -> throw denegado();
-        };
-        String clave=env.getProperty("salon.demo."+rol.toLowerCase(Locale.ROOT),"");
-        if (clave.length()<10 || clave.equals(env.getProperty("salon.demo."+(rol.equals("MESERO")?"cocina":"mesero"))))
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
-        if (!MessageDigest.isEqual(clave.getBytes(StandardCharsets.UTF_8),
-                Objects.toString(datos.clave(),"").getBytes(StandardCharsets.UTF_8))) throw denegado();
-        Usuario usuario=buscar(correo,rol);
+        String clave=Objects.toString(datos.clave(),"");
+        if (correo.isEmpty() || clave.isEmpty()) throw denegado();
+        List<Map<String,Object>> filas = db.queryForList("""
+            SELECT e.idEmpleado,e.idSede,r.codigo AS rol,CONCAT(p.nombre,' ',p.apellido) AS nombre
+            FROM persona p JOIN rol r USING(idRol) JOIN empleado e USING(idPersona)
+            JOIN sede s ON s.idSede=e.idSede
+            WHERE LOWER(p.correo)=? AND p.contrasena=? AND r.codigo IN ('MESERO','COCINA')
+            AND p.estado=1 AND s.estado=1
+            """, correo, clave);
+        if (filas.isEmpty()) throw denegado();
+        Map<String,Object> fila = filas.get(0);
+        Usuario usuario = new Usuario(
+            ((Number) fila.get("idEmpleado")).intValue(),
+            ((Number) fila.get("idSede")).intValue(),
+            String.valueOf(fila.get("rol"))
+        );
+        HttpSession httpSession = request.getSession(true);
+        httpSession.setAttribute(SesionHelper.SESION_ROL, usuario.rol());
+        httpSession.setAttribute(SesionHelper.SESION_NOMBRE, String.valueOf(fila.get("nombre")));
+        httpSession.setAttribute(SesionHelper.SESION_SEDE, usuario.sede());
+        httpSession.setAttribute(SesionHelper.SESION_EMPLEADO, usuario.empleado());
+
         sesiones.values().removeIf(s->!s.vence().isAfter(Instant.now()));
         byte[] bytes=new byte[32];
         random.nextBytes(bytes);
@@ -74,25 +75,35 @@ public class AccesoSalon {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("token",token,"usuario",usuario));
     }
 
-    private String token() {
+    private String tokenOpcional() {
         String valor=request.getHeader("Authorization");
-        if (valor==null || !valor.startsWith("Bearer ")) throw denegado();
+        if (valor==null || !valor.startsWith("Bearer ")) return null;
         return valor.substring(7);
     }
 
     @GetMapping
     public Usuario actual() {
-        verificarModo();
-        String llave=token();
-        Sesion sesion=sesiones.get(llave);
-        if (sesion==null || !sesion.vence().isAfter(Instant.now())) {
+        String llave=tokenOpcional();
+        if (llave!=null) {
+            Sesion sesion=sesiones.get(llave);
+            if (sesion!=null && sesion.vence().isAfter(Instant.now())) {
+                Usuario u=sesion.usuario();
+                return buscarActivo(u.empleado(), u.rol());
+            }
             sesiones.remove(llave);
-            throw denegado();
         }
-        Usuario u=sesion.usuario();
-        String correo=u.rol().equals("MESERO")?"mesero@prueba.com":"cocina@prueba.com";
-        if (!u.equals(buscar(correo,u.rol()))) throw denegado();
-        return u;
+        HttpSession httpSession = request.getSession(false);
+        if (httpSession != null) {
+            Object rolObj = httpSession.getAttribute(SesionHelper.SESION_ROL);
+            Object empObj = httpSession.getAttribute(SesionHelper.SESION_EMPLEADO);
+            if (rolObj != null && empObj instanceof Number empNum) {
+                String rol = rolObj.toString().toUpperCase(Locale.ROOT);
+                if ("MESERO".equals(rol) || "COCINA".equals(rol)) {
+                    return buscarActivo(empNum.intValue(), rol);
+                }
+            }
+        }
+        throw denegado();
     }
 
     public Usuario exigir(int sede,String rol) {
@@ -104,6 +115,9 @@ public class AccesoSalon {
 
     @DeleteMapping
     public void salir() {
-        sesiones.remove(token());
+        String llave=tokenOpcional();
+        if (llave!=null) sesiones.remove(llave);
+        HttpSession httpSession = request.getSession(false);
+        if (httpSession != null) httpSession.invalidate();
     }
 }

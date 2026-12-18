@@ -145,6 +145,36 @@ public class AdminController {
         }
     }
 
+    @GetMapping("/sedes/{idSede}/mesas")
+    public ResponseEntity<?> listarMesasSede(@PathVariable int idSede, HttpSession session) {
+        if (!SesionHelper.esAdmin(session)) return SesionHelper.denegado("No autorizado.");
+        return ResponseEntity.ok(service.listarMesasSede(idSede));
+    }
+
+    @PostMapping("/sedes/{idSede}/mesas")
+    public ResponseEntity<?> crearMesaSede(@PathVariable int idSede, @RequestBody Map<String, Object> body, HttpSession session) {
+        if (!SesionHelper.esAdmin(session)) return SesionHelper.denegado("No autorizado.");
+        try {
+            int numero = body.get("numero") != null ? ((Number) body.get("numero")).intValue() : 0;
+            int capacidad = body.get("capacidad") != null ? ((Number) body.get("capacidad")).intValue() : 4;
+            service.crearMesaSede(idSede, numero, capacidad);
+            return ResponseEntity.ok(Map.of("ok", "Mesa agregada correctamente."));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/mesas/{idMesa}")
+    public ResponseEntity<?> eliminarMesaSede(@PathVariable int idMesa, HttpSession session) {
+        if (!SesionHelper.esAdmin(session)) return SesionHelper.denegado("No autorizado.");
+        try {
+            service.eliminarMesaSede(idMesa);
+            return ResponseEntity.ok(Map.of("ok", "Mesa eliminada."));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
     @GetMapping("/operaciones")
     public ResponseEntity<?> operaciones(
             @RequestParam(required = false) Integer idSede,

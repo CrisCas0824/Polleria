@@ -155,6 +155,36 @@ public class AdminService {
                 nombre.trim(), ubicacion.trim(), telefono.trim(), horario.trim(), estado ? 1 : 0, idSede);
     }
 
+    public List<Map<String, Object>> listarMesasSede(int idSede) {
+        return jdbc.queryForList(
+                "SELECT idMesa, idSede, numero, capacidad, estado, comensales FROM mesa WHERE idSede = ? ORDER BY numero",
+                idSede);
+    }
+
+    public void crearMesaSede(int idSede, int numero, int capacidad) {
+        if (numero <= 0 || capacidad <= 0) {
+            throw new IllegalArgumentException("El numero de mesa y la capacidad deben ser mayores a 0.");
+        }
+        Integer existe = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM mesa WHERE idSede = ? AND numero = ?", Integer.class, idSede, numero);
+        if (existe != null && existe > 0) {
+            throw new IllegalArgumentException("Ya existe la mesa #" + numero + " en esta sede.");
+        }
+        jdbc.update("INSERT INTO mesa (idSede, numero, capacidad, estado, comensales) VALUES (?, ?, ?, 'LIBRE', 0)",
+                idSede, numero, capacidad);
+    }
+
+    public void eliminarMesaSede(int idMesa) {
+        Integer ops = jdbc.queryForObject("SELECT COUNT(*) FROM operacion_mesa WHERE idMesa = ?", Integer.class, idMesa);
+        if (ops != null && ops > 0) {
+            throw new IllegalArgumentException("No se puede eliminar: la mesa ya tiene historial de operaciones.");
+        }
+        int rows = jdbc.update("DELETE FROM mesa WHERE idMesa = ? AND estado = 'LIBRE'", idMesa);
+        if (rows == 0) {
+            throw new IllegalArgumentException("Solo se puede eliminar una mesa en estado LIBRE.");
+        }
+    }
+
     public List<Map<String, Object>> listarOperacionesGlobal(Integer idSede, String tipo) {
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT o.idOperacion, DATE_FORMAT(o.fechaCreacion, '%d/%m/%Y %H:%i') AS fechaFmt, ");

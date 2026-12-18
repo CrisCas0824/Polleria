@@ -126,15 +126,16 @@ function carta(){
 function ticket(p,kds){
     const i=estados.indexOf(p.estadoPedido);
     const numero=String(p.idPedido).padStart(3,'0');
-    return `<div class="row"><h2>${kds?(p.numero?'Mesa '+num(p.numero):'Recojo · '+esc(p.nombreCliente)):'Pedido #'+numero+(p.numero?' · Mesa '+num(p.numero):'')}</h2>
+    const origen=p.numero?'Mesa '+num(p.numero):'Recojo · '+esc(p.nombreCliente);
+    return `<div class="row"><h2>${kds?'#'+numero:'Pedido #'+numero+(p.numero?' · Mesa '+num(p.numero):'')}</h2>
     ${kds?'<span class="reloj" data-inicio="'+Number(p.inicio)+'">'+tiempo(p.inicio)+'</span>':'<small>'+esc(p.hora)+'</small>'}</div>
-    ${kds?'<small>Pedido #'+numero+' &nbsp; · &nbsp; Recibido a las '+esc(p.hora)+'</small>':''}
-    <ul>${p.lineas.map(l=>`<li><b>${l.cantidad} ×</b> ${esc(l.nombre)}${!kds && i===0 && p.lineas.length>1 && !mesa.cuentaSolicitada?boton('anular:'+p.idPedido+':'+l.idDetallePedido,'Retirar','link'):''}</li>`).join('')}</ul>
+    ${kds?'<span class="kds-origen">'+origen+'</span>':''}
+    <ul>${p.lineas.map(l=>`<li><b>${l.cantidad}×</b> ${esc(l.nombre)}${!kds && i===0 && p.lineas.length>1 && !mesa.cuentaSolicitada?boton('anular:'+p.idPedido+':'+l.idDetallePedido,'Retirar','link'):''}</li>`).join('')}</ul>
     ${p.lineas.some(l=>l.cremasSeleccionadas)?'<p class="salsas">Cremas · '+esc(p.lineas.find(l=>l.cremasSeleccionadas).cremasSeleccionadas)+'</p>':''}
     ${!kds && i<3 && !mesa.cuentaSolicitada?boton('anular:'+p.idPedido,'Anular pedido','link'):''}
-    ${p.notaCocina?'<div class="note">'+esc(p.notaCocina)+'</div>':''}
+    ${p.notaCocina?'<div class="note"><b>Nota:</b> '+esc(p.notaCocina)+'</div>':''}
     ${!kds?'<span class="badge">'+['Nuevo','En preparación','Listo','Entregado'][i]+'</span>':''}
-    ${(kds?i<2:i===2)?boton('paso:'+p.idPedido+':'+estados[i+1],['Iniciar preparación →','✓ Marcar listo','Marcar entregado'][i],kds?'':'primary'):kds?'<div class="recoger">✓ Listo para recoger</div>':''}`;
+    ${(kds?i<2:i===2)?boton('paso:'+p.idPedido+':'+estados[i+1],['Iniciar preparación →','Marcar como listo →','Marcar entregado'][i],kds?'':'primary'):kds?'<div class="recoger">Listo para entregar</div>':''}`;
 }
 function tiempo(inicio){
     const minutos=Math.max(0,Math.floor((Date.now()/1000-inicio)/60));
@@ -145,14 +146,12 @@ function cocina(){
     const activos=pedidos.filter(p=>p.estadoPedido!=='ENTREGADO');
     const filtros=tabs(activos.flatMap(p=>p.lineas.map(l=>l.categoria)));
     const visibles=activos.filter(p=>!filtro||p.lineas.some(l=>l.categoria===filtro));
-    const iconos=['M5 4h14v17l-3-2-4 2-4-2-3 2z M9 9h6 M9 13h4','M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M2 11h20 M8 8c-3-3 2-3 0-6 M15 8c-3-3 2-3 0-6','M4 12l5 5L20 6'];
-    return `<div class="khead"><div><small>COCINA &nbsp; / &nbsp; SALÓN</small><h1>Pedidos de cocina</h1></div>
-    <b>${visibles.length} ${visibles.length===1?'pedido activo':'pedidos activos'}</b></div>${barraCocina()}${filtros}
+    return `<div class="khead"><div><small>COCINA · SALÓN</small><h1>KDS COCINA</h1><p style="margin:2px 0 0;font-size:13px">Pedidos ordenados por hora de ingreso</p></div>
+    <b>${visibles.length} ${visibles.length===1?'activo':'activos'}</b></div>${barraCocina()}${filtros}
     <div class="columns">${estados.slice(0,3).map((e,i)=>{
         const lista=visibles.filter(p=>p.estadoPedido===e);
-        const icono='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+iconos[i]+'"/></svg>';
-        return `<div class="lane"><div class="row">${icono}${['Por preparar','En preparación','Listos para servir'][i]}<span class="count">${lista.length}</span></div>
-        ${lista.map(p=>'<article>'+ticket(p,true)+'</article>').join('')||'<div class="empty">'+icono+['Sin pedidos nuevos','Sin pedidos en preparación','Sin pedidos para recoger'][i]+'</div>'}</div>`;
+        return `<div class="lane"><div class="row"><span class="dot"></span>${['NUEVOS','EN PREPARACIÓN','LISTOS'][i]}<span class="count">${lista.length}</span></div>
+        ${lista.map(p=>'<article>'+ticket(p,true)+'</article>').join('')||'<div class="empty">'+['Sin pedidos nuevos','Sin pedidos en preparación','Sin pedidos listos'][i]+'</div>'}</div>`;
     }).join('')}</div>`;
 }
 
@@ -291,21 +290,11 @@ document.onclick=async e=>{
     }catch(err){await cargar(true);fallo(err)}
     finally{ocupado=false;btn.disabled=false}
 };
-function cerrar(mensaje=''){
+function cerrar(){
     sonidoActivo=false;
     if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-    $('#accion').close();$('#accion form').reset();$('#contenido').replaceChildren();$('#reserva').close();busqueda='';
-    secuencia++;
     sessionStorage.removeItem('salon.token');
-    datos=mesa=pedidos=usuario=token=null;
-    borradores={};filtro='';
-    panel.replaceChildren();side.replaceChildren();
-    $('#login').reset();
-    $('#terminal').hidden=true;
-    $('#entrada').hidden=false;
-    $('#mensaje').textContent=mensaje;
-    $('#error').hidden=$('#aviso').hidden=true;
-    history.replaceState(null,'',location.pathname);
+    location.href='../index.html';
 }
 function abrir(u){
     estadoMesas=-1;
@@ -314,29 +303,30 @@ function abrir(u){
     vista=cocina?'cocina':'mesas';
     document.querySelectorAll('[data-tab]').forEach(b=>b.hidden=(b.dataset.tab==='cocina')!==cocina);
     $('#sede').disabled=true;
-    $('#entrada').hidden=true;
     $('#terminal').hidden=false;
-    $('#clave').value='';
     history.replaceState(null,'','#'+vista);
     cargar(true);
 }
-$('#login').onsubmit=async e=>{
-    e.preventDefault();
-    $('#login button').disabled=true;
-    try{
-        const r=await api('/sesion','POST',{correo:$('#correo').value,clave:$('#clave').value});
-        token=r.token;
-        sessionStorage.setItem('salon.token',token);
-        abrir(r.usuario);
-    }catch(err){$('#mensaje').textContent=err.message}
-    finally{$('#login button').disabled=false}
-};
 $('#salir').onclick=async ()=>{
     if(ocupado) return;
-    try{await api('/sesion','DELETE');cerrar()}
-    catch(err){cerrar('Sesión local cerrada. No se pudo confirmar el cierre con el servidor.')}
+    try{await api('/sesion','DELETE');}catch(_){}
+    cerrar();
 };
-window.addEventListener('DOMContentLoaded',()=>{if(token) api('/sesion').then(abrir).catch(e=>cerrar(e.message));});
+window.addEventListener('DOMContentLoaded',()=>{
+    fetch('/api/salon/sesion',{cache:'no-store'})
+        .then(r=>r.ok?r.json():null)
+        .then(u=>{
+            if(u && u.rol){
+                token=null;
+                sessionStorage.removeItem('salon.token');
+                abrir(u);
+            } else {
+                sessionStorage.removeItem('salon.token');
+                location.href='../index.html';
+            }
+        })
+        .catch(()=>{location.href='../index.html';});
+});
 setInterval(()=>{if(usuario && !ocupado && (!document.hidden||vista==='cocina')) cargar()},4000);
 function abrirReserva(editar=false){
     editandoReserva=editar;

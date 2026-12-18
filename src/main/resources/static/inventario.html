@@ -152,7 +152,7 @@
 
         <div class="gerente-bottom-bar">
             <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                <div style="width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font:700 12px 'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; flex-shrink:0;">GE</div>
+                <div id="bottomAvatar" style="width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font:700 12px 'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; flex-shrink:0;">GE</div>
                 <div class="gerente-user-text" style="min-width:0;">
                     <b id="bottomRolNombre" style="display:block; color:#fff; font-size:12px;">Gerente</b>
                     <small id="bottomSedeNombre" style="color:#888; font-size:11px;">Sede</small>
@@ -738,7 +738,7 @@ function mostrarSeccion(sec) {
         document.getElementById(map[k].el).style.display = (k === sec) ? '' : 'none';
         document.getElementById(map[k].nav).classList.toggle('active', k === sec);
     });
-    const prefijo = rolActual === 'ADMINISTRADOR' ? 'ADMINISTRADOR' : 'GERENTE';
+    const prefijo = rolActual === 'ADMINISTRADOR' ? 'ADMINISTRADOR' : (rolActual === 'CAJERO' ? 'CAJERO' : 'GERENTE');
     document.getElementById('headerBreadcrumb').textContent = `${prefijo} / ${map[sec].titulo}`;
     document.getElementById('headerTitulo').textContent = map[sec].titulo;
 
@@ -759,8 +759,16 @@ async function init() {
     if (sesion.rol === 'ADMINISTRADOR') {
         document.getElementById('selectorAdminWrap').style.display = '';
         document.getElementById('bottomRolNombre').textContent = 'Administrador';
+        document.getElementById('bottomAvatar').textContent = 'AD';
     } else if (sesion.rol === 'CAJERO') {
         document.getElementById('bottomRolNombre').textContent = 'Cajero';
+        document.getElementById('bottomAvatar').textContent = 'CA';
+        ['navInventario', 'navDespachos', 'navAuditoria'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+        document.getElementById('seccionInventario').style.display = 'none';
+        document.getElementById('seccionCaja').style.display = '';
     }
 
     const [sedes, cats] = await Promise.all([
@@ -772,7 +780,7 @@ async function init() {
 
     const sel = document.getElementById('selectSede');
     sel.innerHTML = sedes.map(s => `<option value="${s.idSede}">${s.nombre}</option>`).join('');
-    sedeActivaId = (sesion.rol === 'GERENTE' && sesion.idSede) ? sesion.idSede : (sedes[0]?.idSede || 1);
+    sedeActivaId = ((sesion.rol === 'GERENTE' || sesion.rol === 'CAJERO') && sesion.idSede) ? sesion.idSede : (sedes[0]?.idSede || 1);
     sel.value = String(sedeActivaId);
     sel.addEventListener('change', () => {
         sedeActivaId = Number(sel.value);

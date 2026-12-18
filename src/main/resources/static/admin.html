@@ -532,6 +532,32 @@
     </div>
 </div>
 
+<div class="modal-backdrop" id="modalMesasSede" onclick="if(event.target===this)cerrarModalMesas()">
+    <div class="modal-card" style="max-width:560px;">
+        <div class="modal-head">
+            <h3 id="tituloMesasSede">Mesas de sede</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalMesas()">&times;</button>
+        </div>
+        <div class="modal-body" style="display:grid; gap:14px;">
+            <form id="formNuevaMesa" style="display:grid; grid-template-columns:1fr 1fr auto; gap:10px; align-items:end;">
+                <input type="hidden" id="msSedeId">
+                <div class="campo"><label>N&uacute;mero de mesa</label><input type="number" id="msNumero" min="1" required placeholder="Ej: 7"></div>
+                <div class="campo"><label>Capacidad (pers.)</label><input type="number" id="msCapacidad" min="1" max="20" value="4" required></div>
+                <button type="submit" class="btn btn-primary" style="height:38px;">+ Agregar</button>
+            </form>
+            <div class="table-wrap" style="max-height:260px; overflow:auto;">
+                <table>
+                    <thead><tr><th>Mesa</th><th>Capacidad</th><th>Estado</th><th>Acci&oacute;n</th></tr></thead>
+                    <tbody id="tbMesasSede"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn btn-outline" onclick="cerrarModalMesas()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
 <script>
 let usuariosLista = [];
 let rolesLista = [];
@@ -825,7 +851,10 @@ function renderSedes() {
             <td class="nowrap">${s.horario}</td>
             <td>${s.mesas}</td>
             <td><span class="badge-op ${s.estado ? 'venta' : ''}">${s.estado ? 'Activo' : 'Inactivo'}</span></td>
-            <td><button type="button" class="icon-btn" onclick="abrirModalSede(${s.idSede})" title="Editar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button></td>
+            <td style="display:flex; gap:6px; align-items:center;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalMesas(${s.idSede}, '${s.nombre.replace(/'/g, "\\'")}')">Mesas</button>
+                <button type="button" class="icon-btn" onclick="abrirModalSede(${s.idSede})" title="Editar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+            </td>
         </tr>`).join('');
 }
 function abrirModalSede(id) {
@@ -856,6 +885,48 @@ document.getElementById('formSede').addEventListener('submit', async e => {
     const d = await res.json();
     cerrarModalSede(); mostrarMsg(d.ok || d.error, !res.ok); cargarSedes();
 });
+
+async function abrirModalMesas(idSede, nombre) {
+    document.getElementById('msSedeId').value = idSede;
+    document.getElementById('tituloMesasSede').textContent = `Mesas · ${nombre}`;
+    document.getElementById('modalMesasSede').classList.add('open');
+    await cargarMesasSede(idSede);
+}
+function cerrarModalMesas() { document.getElementById('modalMesasSede').classList.remove('open'); }
+async function cargarMesasSede(idSede) {
+    const res = await fetch(`/api/admin/sedes/${idSede}/mesas`);
+    if (!res.ok) return;
+    const rows = await res.json();
+    const maxNum = rows.reduce((m, r) => Math.max(m, Number(r.numero || 0)), 0);
+    document.getElementById('msNumero').value = maxNum + 1;
+    document.getElementById('tbMesasSede').innerHTML = rows.length ? rows.map(m => `
+        <tr>
+            <td><b>Mesa ${String(m.numero).padStart(2, '0')}</b></td>
+            <td>${m.capacidad} personas</td>
+            <td><span class="badge-op ${m.estado === 'LIBRE' ? 'venta' : ''}">${m.estado}</span></td>
+            <td><button type="button" class="btn btn-outline btn-sm" onclick="eliminarMesaSede(${m.idMesa}, ${idSede})">Eliminar</button></td>
+        </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:#777;">Sin mesas registradas.</td></tr>';
+}
+document.getElementById('formNuevaMesa').addEventListener('submit', async e => {
+    e.preventDefault();
+    const idSede = Number(document.getElementById('msSedeId').value);
+    const res = await fetch(`/api/admin/sedes/${idSede}/mesas`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            numero: Number(document.getElementById('msNumero').value),
+            capacidad: Number(document.getElementById('msCapacidad').value)
+        })
+    });
+    const d = await res.json();
+    mostrarMsg(d.ok || d.error, !res.ok);
+    if (res.ok) { await cargarMesasSede(idSede); cargarSedes(); }
+});
+async function eliminarMesaSede(idMesa, idSede) {
+    const res = await fetch(`/api/admin/mesas/${idMesa}`, { method: 'DELETE' });
+    const d = await res.json();
+    mostrarMsg(d.ok || d.error, !res.ok);
+    if (res.ok) { await cargarMesasSede(idSede); cargarSedes(); }
+}
 
 async function cargarOperaciones() {
     const sede = document.getElementById('filtroSedeOp').value;
