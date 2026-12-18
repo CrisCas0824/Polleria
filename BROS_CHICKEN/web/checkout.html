@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>BROS Chicken | Completa tu pedido</title>
+    <link rel="stylesheet" href="css/estilos.css?v=15">
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+</head>
+<body>
+<div class="top-strip">
+    <span>Delivery: (01) 680-2025</span>
+    <span>Abierto hoy · 12:00 a 23:00</span>
+</div>
+
+<header class="public-header">
+    <div class="header-left">
+        <a href="index.html" class="brand"><img src="images/logo-bros-chicken.jpg" alt="BROS Chicken"></a>
+        <select id="selectSede" class="header-sede-select" aria-label="Seleccionar sede"></select>
+    </div>
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="ofertas.html">Promociones</a>
+        <a href="menu.html">Men&uacute;</a>
+        <a href="sedes.html">Nuestras sedes</a>
+        <a href="nosotros.html">Nosotros</a>
+    </nav>
+    <div class="header-actions" id="headerActions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="abrirLogin()" style="gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Iniciar sesi&oacute;n
+        </button>
+        <a href="menu.html" id="btnPedidoHeader" class="btn btn-primary btn-sm" style="gap:6px;">Mi pedido</a>
+    </div>
+</header>
+
+<section class="section" style="min-height:68vh;">
+    <a href="carrito.html" style="display:inline-block; font-size:12px; color:#666; margin-bottom:10px;">&larr; Volver</a>
+    <div>
+        <span class="kicker">REALIZAR PEDIDO</span>
+        <h1 style="font:700 40px/1 'Oswald',sans-serif; margin:6px 0 6px; text-transform:uppercase;">COMPLETA TU PEDIDO</h1>
+        <p style="color:#696969; font-size:13px; margin:0;">Sigue los pasos para confirmar tu compra.</p>
+    </div>
+
+    <div class="stepper" id="stepper"></div>
+    <div class="checkout-card" id="checkoutBody"></div>
+</section>
+
+<footer class="figma-footer">
+    <div>
+        <img src="images/logo-bros-chicken.jpg" alt="BROS Chicken" style="width:104px; margin-bottom:8px;">
+        <p style="max-width:260px; margin:0; line-height:1.6; color:#999;">El aut&eacute;ntico sabor peruano para compartir en familia, preparado al momento.</p>
+    </div>
+    <div>
+        <strong>Explora</strong>
+        <a href="menu.html">Nuestro men&uacute;</a>
+        <a href="ofertas.html">Promociones</a>
+        <a href="sedes.html">Nuestras sedes</a>
+        <a href="nosotros.html">Nosotros</a>
+    </div>
+    <div>
+        <strong>Atenci&oacute;n</strong>
+        <span>(01) 680-2025</span>
+        <span>pedidos@broschicken.pe</span>
+        <span>Lun-Dom &middot; 12:00 - 23:00</span>
+    </div>
+    <div>
+        <strong>S&iacute;guenos</strong>
+        <div class="footer-social">
+            <a href="nosotros.html#contacto-seccion" aria-label="Facebook"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+            <a href="nosotros.html#contacto-seccion" aria-label="Instagram"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+            <a href="nosotros.html#contacto-seccion" aria-label="WhatsApp"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+        </div>
+    </div>
+    <small>&copy; 2025 BROS Chicken. Todos los derechos reservados.</small>
+</footer>
+
+<script src="js/portal-header.js?v=14"></script>
+<script>
+let pasoActual = 1;
+let sedesLista = [];
+let sedeElegidaId = Number(localStorage.getItem('sedeSeleccionada') || 1);
+let modalidad = (localStorage.getItem('modoEntregaBros') === 'RECOJO') ? 'PARA_LLEVAR' : 'DELIVERY';
+let direcciones = [];
+let dirElegidaId = 0;
+let telefonoCliente = '';
+let metodoPago = 'EFECTIVO';
+let mpInstance = null;
+
+fetch('/api/pagos/config').then(r => r.json()).then(cfg => {
+    if (cfg && cfg.publicKey && window.MercadoPago) {
+        mpInstance = new window.MercadoPago(cfg.publicKey, { locale: 'es-PE' });
+    }
+}).catch(() => {});
+
+function renderStepper() {
+    const pasos = [
+        { n: 1, label: 'SEDE' },
+        { n: 2, label: 'MODALIDAD' },
+        { n: 3, label: 'RESUMEN' },
+        { n: 4, label: 'PAGO' }
+    ];
+    let html = '';
+    pasos.forEach((p, idx) => {
+        const cls = pasoActual > p.n ? 'done' : (pasoActual === p.n ? 'active' : '');
+        const ico = pasoActual > p.n ? '&#10003;' : p.n;
+        html += `<div class="step-item ${cls}"><div class="step-circle">${ico}</div><span class="step-label">${p.label}</span></div>`;
+        if (idx < pasos.length - 1) html += `<div class="step-line ${pasoActual > p.n ? 'done' : ''}"></div>`;
+    });
+    document.getElementById('stepper').innerHTML = html;
+}
+
+function getSedeObj() {
+    return sedesLista.find(s => Number(s.idSede) === Number(sedeElegidaId)) || sedesLista[0] || { idSede: 1, nombre: 'La Victoria', ubicacion: 'Av. Los Incas 840, La Victoria' };
+}
+
+function calcularTotales() {
+    const items = window.obtenerCarrito ? window.obtenerCarrito() : [];
+    const subtotal = items.reduce((acc, it) => acc + Number(it.precio || 0) * (it.cantidad || 1), 0);
+    const delivery = modalidad === 'DELIVERY' ? 5.00 : 0.00;
+    return { items, subtotal, delivery, total: subtotal + delivery };
+}
+
+function renderPaso() {
+    renderStepper();
+    const box = document.getElementById('checkoutBody');
+    const sede = getSedeObj();
+    const { items, subtotal, delivery, total } = calcularTotales();
+
+    if (pasoActual === 1) {
+        box.innerHTML = `
+            <div class="step-heading">
+                <span class="step-num-badge">01</span>
+                <div><h2 style="margin:0; font:700 22px/1 'Oswald',sans-serif;">SELECCIONA UNA SEDE</h2><small style="color:#777;">Tu pedido ser&aacute; preparado en la sede que elijas.</small></div>
+            </div>
+            <div class="sedes-grid" style="margin-bottom:18px;">
+                ${sedesLista.map(s => {
+                    const sel = Number(s.idSede) === Number(sede.idSede);
+                    return `<article class="opt-card ${sel ? 'selected' : ''}" onclick="elegirSedeCheckout(${s.idSede})">
+                        <div class="sede-card-top">
+                            <span class="sede-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5 11v9h14v-9"/></svg></span>
+                            <span class="detail-status-pill" style="font-size:10px;">&#9679; Abierto</span>
+                        </div>
+                        <h3 style="margin:0 0 10px; font:700 18px 'Oswald',sans-serif;">${s.nombre.toUpperCase()}</h3>
+                        <p style="margin:0 0 6px; font-size:12px; color:#666; display:flex; align-items:center; gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${s.ubicacion || ''}</p>
+                        <p style="margin:0 0 6px; font-size:12px; color:#666; display:flex; align-items:center; gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${s.telefono || ''}</p>
+                        <p style="margin:0 0 14px; font-size:12px; color:#666; display:flex; align-items:center; gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Lun-Dom &middot; ${s.horario || '12:00 - 23:00'}</p>
+                        <button type="button" class="btn ${sel ? 'btn-primary' : ''} btn-sm" style="width:100%; ${sel ? '' : 'background:#f7f7f7; color:var(--red); border:1px solid #eeeeee;'}">${sel ? '&#10003; Sede seleccionada' : 'Seleccionar'}</button>
+                    </article>`;
+                }).join('')}
+            </div>
+            <div style="background:#eef9f2; color:#1f3d2b; padding:12px 16px; border-radius:8px; font-size:13px; display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>
+                <span>Sede seleccionada: <b>${sede.nombre}</b></span>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid #eee; padding-top:18px;">
+                <a href="carrito.html" class="btn btn-outline">Volver al carrito</a>
+                <button type="button" class="btn btn-primary" onclick="irPaso(2)">Continuar &rarr;</button>
+            </div>`;
+        return;
+    }
+
+    if (pasoActual === 2) {
+        box.innerHTML = `
+            <div class="step-heading">
+                <span class="step-num-badge">02</span>
+                <div><h2 style="margin:0; font:700 22px/1 'Oswald',sans-serif;">TIPO DE PEDIDO</h2><small style="color:#777;">Elige c&oacute;mo deseas recibir tu pedido.</small></div>
+            </div>
+            <div class="alert-banner-row" style="max-width:660px; margin:0 auto 22px; gap:18px;">
+                <div class="opt-card ${modalidad === 'DELIVERY' ? 'selected' : ''}" onclick="elegirModalidad('DELIVERY')" style="text-align:center; padding:26px 18px; position:relative; background:#fff;">
+                    ${modalidad === 'DELIVERY' ? '<span style="position:absolute; top:10px; right:12px; color:var(--red); font-weight:700;">&#9711;</span><span style="position:absolute; top:10px; right:14px; color:var(--red); font-size:11px; font-weight:700;">&#10003;</span>' : ''}
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" style="margin:0 auto 8px; display:block;"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    <div style="font:700 15px 'Oswald',sans-serif;">DELIVERY</div><small style="color:#888; font-size:11px;">Lo llevamos a tu direcci&oacute;n</small>
+                </div>
+                <div class="opt-card ${modalidad === 'PARA_LLEVAR' ? 'selected' : ''}" onclick="elegirModalidad('PARA_LLEVAR')" style="text-align:center; padding:26px 18px; position:relative; background:#fff;">
+                    ${modalidad === 'PARA_LLEVAR' ? '<span style="position:absolute; top:10px; right:12px; color:var(--red); font-weight:700;">&#9711;</span><span style="position:absolute; top:10px; right:14px; color:var(--red); font-size:11px; font-weight:700;">&#10003;</span>' : ''}
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" style="margin:0 auto 8px; display:block;"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    <div style="font:700 15px 'Oswald',sans-serif;">PARA LLEVAR</div><small style="color:#888; font-size:11px;">Rec&oacute;gelo en la sede</small>
+                </div>
+            </div>
+            ${modalidad === 'DELIVERY' ? `
+                <div style="background:#f5f5f5; padding:18px; border-radius:10px; display:grid; gap:10px; margin-bottom:20px;">
+                    <b style="font-size:12px; color:#555;">Mis direcciones</b>
+                    ${direcciones.map(d => `
+                        <div class="addr-item ${d.id === dirElegidaId ? 'selected' : ''}" onclick="dirElegidaId=${d.id}; renderPaso();">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" style="flex-shrink:0;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <div>
+                                    <b style="font-size:13px;">${d.alias}</b> ${d.principal ? '<span class="pill pill-rojo" style="font-size:10px; padding:2px 7px;">Principal</span>' : ''}
+                                    <div style="font-size:12px; color:#555; margin-top:2px;">${d.dir}</div>
+                                    <div style="font-size:11px; color:#888;">Ref: ${d.ref}</div>
+                                </div>
+                            </div>
+                            ${d.id === dirElegidaId ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>' : ''}
+                        </div>`).join('')}
+                    <div style="display:flex; gap:28px; padding:6px 4px; font-size:12px;">
+                        <div><small style="display:block; color:#777;">Tel&eacute;fono</small><b>${telefonoCliente || '987541220'}</b></div>
+                        <div><small style="display:block; color:#777;">Costo de delivery</small><b>S/ 5.00</b></div>
+                    </div>
+                    <button type="button" onclick="agregarNuevaDir()" style="width:100%; padding:11px 16px; background:#fff; border:1px solid #e5e5e5; border-radius:8px; text-align:right; font:600 13px 'DM Sans',sans-serif; cursor:pointer;"><span style="color:var(--red);">+</span> Agregar direcci&oacute;n</button>
+                </div>
+            ` : `
+                <div style="background:#f5f5f5; padding:18px 20px; border-radius:10px; display:flex; align-items:center; gap:14px; margin-bottom:20px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    <div>
+                        <b style="font-size:13px; display:block;">Sede donde recoger&aacute;s tu pedido</b>
+                        <small style="color:#666; font-size:12px;">${sede.nombre} &middot; Te avisaremos cuando est&eacute; listo.</small>
+                    </div>
+                </div>
+            `}
+            <div style="display:flex; justify-content:space-between; border-top:1px solid #eee; padding-top:18px;">
+                <button type="button" class="btn btn-outline" onclick="irPaso(1)">Atr&aacute;s</button>
+                <button type="button" class="btn btn-primary" onclick="irPaso(3)">Continuar &rarr;</button>
+            </div>`;
+        return;
+    }
+
+    if (pasoActual === 3) {
+        const dirObj = direcciones.find(d => d.id === dirElegidaId) || direcciones[0];
+        box.innerHTML = `
+            <div class="step-heading">
+                <span class="step-num-badge">03</span>
+                <div><h2 style="margin:0; font:700 22px/1 'Oswald',sans-serif;">RESUMEN DEL PEDIDO</h2><small style="color:#777;">Confirma que todos los datos sean correctos.</small></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:24px; margin-bottom:20px;" class="carrito-layout">
+                <div>
+                    ${items.map(it => {
+                        const c = it.cantidad || 1;
+                        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f0f0f0;">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <img src="${it.imagen || 'images/chicken.jpg'}" alt="${it.nombre}" style="width:46px; height:46px; object-fit:cover; border-radius:6px;" onerror="this.src='images/chicken.jpg'">
+                                <div>
+                                    <b style="font-size:13px;">${c}x ${it.nombre}</b>
+                                    <div style="font-size:11px; color:#777;">S/ ${Number(it.precio || 0).toFixed(2)} c/u</div>
+                                </div>
+                            </div>
+                            <b style="font-size:13px;">S/ ${(Number(it.precio || 0) * c).toFixed(2)}</b>
+                        </div>`;
+                    }).join('')}
+                </div>
+                <div style="background:#f8f8f8; padding:18px; border-radius:10px; display:grid; gap:8px; font-size:12px;">
+                    <div class="drawer-summary-row"><span>Sede</span><b>${sede.nombre}</b></div>
+                    <div class="drawer-summary-row"><span>Tipo de pedido</span><b>${modalidad === 'DELIVERY' ? 'Delivery' : 'Para llevar'}</b></div>
+                    ${modalidad === 'DELIVERY' ? `<div class="drawer-summary-row"><span>Direcci&oacute;n</span><b>${dirObj.dir}</b></div>` : ''}
+                    <div class="drawer-summary-row"><span>Costo de delivery</span><b>S/ ${delivery.toFixed(2)}</b></div>
+                    <div class="drawer-total-row"><span>Total</span><strong>S/ ${total.toFixed(2)}</strong></div>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid #eee; padding-top:18px;">
+                <button type="button" class="btn btn-outline" onclick="irPaso(2)">Atr&aacute;s</button>
+                <button type="button" class="btn btn-primary" onclick="irPaso(4)">Continuar al pago &rarr;</button>
+            </div>`;
+        return;
+    }
+
+    if (pasoActual === 4) {
+        box.innerHTML = `
+            <div class="step-heading">
+                <span class="step-num-badge">04</span>
+                <div><h2 style="margin:0; font:700 22px/1 'Oswald',sans-serif;">M&Eacute;TODO DE PAGO</h2><small style="color:#777;">Selecciona c&oacute;mo deseas pagar S/ ${total.toFixed(2)}.</small></div>
+            </div>
+            <div class="sedes-grid" style="margin-bottom:18px;">
+                ${[
+                    { id: 'EFECTIVO', nom: 'Efectivo' },
+                    { id: 'YAPE', nom: 'Yape' },
+                    { id: 'TARJETA', nom: 'Tarjeta' }
+                ].map(m => `
+                    <div class="opt-card ${metodoPago === m.id ? 'selected' : ''}" onclick="metodoPago='${m.id}'; renderPaso();" style="text-align:center;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" style="margin-bottom:6px;"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        <div><b>${m.nom}</b></div>
+                    </div>`).join('')}
+            </div>
+            <div id="alertaPago"></div>
+            <div style="background:#f8f8f8; padding:18px; border-radius:10px; margin-bottom:20px;">
+                ${metodoPago === 'EFECTIVO' ? `
+                    <b style="font-size:13px;">Pago contra entrega</b>
+                    <div class="campo" style="margin-top:8px;">
+                        <label>&iquest;Con cu&aacute;nto pagar&aacute;s?</label>
+                        <input type="text" id="montoEfectivo" placeholder="Exacto: S/ ${total.toFixed(2)}">
+                    </div>
+                ` : (metodoPago === 'YAPE' ? `
+                    <b style="font-size:13px;">Pago con Yape</b>
+                    <p style="font-size:12px; color:#555; margin:6px 0 10px;">Ingresa tu celular vinculado a Yape y el c&oacute;digo de aprobaci&oacute;n de 6 d&iacute;gitos:</p>
+                    <div style="display:grid; gap:12px;">
+                        <div class="campo"><label>Celular Yape</label><input type="tel" id="yapePhone" maxlength="9" inputmode="numeric" placeholder="987654321" oninput="this.value=this.value.replace(/\\D/g,'')"></div>
+                        <div class="campo"><label>C&oacute;digo de aprobaci&oacute;n (OTP)</label><input type="text" id="yapeOtp" maxlength="6" inputmode="numeric" placeholder="123456" oninput="this.value=this.value.replace(/\\D/g,'')"></div>
+                    </div>
+                ` : `
+                    <b style="font-size:13px;">Pago con Tarjeta</b>
+                    <div style="display:grid; gap:10px; margin-top:10px;">
+                        <div class="campo"><label>N&uacute;mero de tarjeta</label><input type="text" id="cardNumber" maxlength="19" inputmode="numeric" placeholder="4509 9535 6623 3741" oninput="this.value=this.value.replace(/\\D/g,'')"></div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="campo"><label>Vencimiento</label><input type="text" id="cardExpiry" maxlength="5" inputmode="numeric" placeholder="MM/AA" oninput="formatearMMAA(this)"></div>
+                            <div class="campo"><label>CVV</label><input type="password" id="cardCvv" maxlength="4" inputmode="numeric" placeholder="123" oninput="this.value=this.value.replace(/\\D/g,'')"></div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px;">
+                            <div class="campo"><label>Nombre del titular</label><input type="text" id="cardHolder" placeholder="Nombre y apellido" oninput="this.value=this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\\s]/g,'')"></div>
+                            <div class="campo"><label>DNI</label><input type="text" id="cardDni" maxlength="8" inputmode="numeric" placeholder="12345678" oninput="this.value=this.value.replace(/\\D/g,'')"></div>
+                        </div>
+                    </div>
+                `)}
+            </div>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid #eee; padding-top:18px;">
+                <button type="button" class="btn btn-outline" onclick="irPaso(3)">Atr&aacute;s</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmarPago" onclick="confirmarPago()">Confirmar pago</button>
+            </div>`;
+        return;
+    }
+}
+
+function irPaso(n) { pasoActual = n; renderPaso(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function elegirSedeCheckout(id) {
+    sedeElegidaId = id;
+    localStorage.setItem('sedeSeleccionada', String(id));
+    const sel = document.getElementById('selectSede'); if (sel) sel.value = String(id);
+    renderPaso();
+}
+function elegirModalidad(m) {
+    modalidad = m;
+    localStorage.setItem('modoEntregaBros', m === 'PARA_LLEVAR' ? 'RECOJO' : 'DELIVERY');
+    renderPaso();
+}
+async function cargarDireccionesBD() {
+    const res = await fetch('/api/direcciones');
+    if (res.status === 401) {
+        sessionStorage.setItem('postLoginRedirect', 'checkout.html');
+        if (window.abrirLogin) {
+            window.abrirLogin();
+            document.getElementById('alertaLogin').innerHTML = `<div class="alerta-error" style="margin-bottom:0;">Inicia sesi&oacute;n para ver tus direcciones y continuar con tu pedido.</div>`;
+        }
+        return;
+    }
+    const rows = await res.json();
+    direcciones = rows.map(r => ({
+        id: r.idDireccion,
+        alias: r.alias,
+        principal: Boolean(r.esPredeterminado),
+        dir: r.direccion,
+        ref: r.referencia || 'Sin referencia'
+    }));
+    if (rows.length && rows[0].telefono) telefonoCliente = rows[0].telefono;
+    if (direcciones.length && !direcciones.some(d => d.id === dirElegidaId)) {
+        dirElegidaId = direcciones[0].id;
+    }
+}
+
+async function agregarNuevaDir() {
+    const alias = prompt('Alias (ej: Casa, Trabajo, Oficina):') || 'Otra direccion';
+    const dir = prompt('Ingresa tu direccion completa:');
+    if (!dir || !dir.trim()) return;
+    const ref = prompt('Referencia (opcional):') || '';
+    const res = await fetch('/api/direcciones', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ alias: alias.trim(), direccion: dir.trim(), referencia: ref.trim() })
+    });
+    if (res.ok) {
+        await cargarDireccionesBD();
+        if (direcciones.length) dirElegidaId = direcciones[direcciones.length - 1].id;
+        renderPaso();
+    }
+}
+function formatearMMAA(el) {
+    let v = el.value.replace(/\D/g, '').slice(0, 4);
+    if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2);
+    el.value = v;
+}
+
+async function confirmarPago() {
+    const { total } = calcularTotales();
+    const sede = getSedeObj();
+    const alerta = document.getElementById('alertaPago');
+    const btn = document.getElementById('btnConfirmarPago');
+    alerta.innerHTML = '';
+
+    let mpId = null;
+    let mpStatus = 'confirmado';
+
+    if (metodoPago !== 'EFECTIVO') {
+        if (!mpInstance) {
+            alerta.innerHTML = `<div class="alerta-error">No se pudo inicializar el SDK de Mercado Pago.</div>`;
+            return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Procesando pago...';
+        try {
+            let token = '';
+            let paymentMethodId = 'yape';
+            let dni = '';
+
+            if (metodoPago === 'YAPE') {
+                const phoneNumber = document.getElementById('yapePhone').value.trim();
+                const otp = document.getElementById('yapeOtp').value.trim();
+                if (!/^9\d{8}$/.test(phoneNumber)) throw new Error('El celular Yape debe tener 9 digitos y empezar en 9.');
+                if (!/^\d{6}$/.test(otp)) throw new Error('El codigo de aprobacion OTP debe tener exactamente 6 digitos.');
+                const yapeRes = await mpInstance.yape({ otp, phoneNumber }).create();
+                token = yapeRes.id;
+            } else {
+                const cardNumber = document.getElementById('cardNumber').value.replace(/\D/g, '');
+                const expiry = document.getElementById('cardExpiry').value.trim();
+                const parts = expiry.split('/');
+                const cardExpirationMonth = (parts[0] || '').trim();
+                const rawYear = (parts[1] || '').trim();
+                const cardExpirationYear = rawYear.length === 2 ? '20' + rawYear : rawYear;
+                const securityCode = document.getElementById('cardCvv').value.trim();
+                const cardholderName = document.getElementById('cardHolder').value.trim();
+                dni = document.getElementById('cardDni').value.trim();
+                if (!/^\d{13,19}$/.test(cardNumber)) throw new Error('Numero de tarjeta invalido.');
+                const mesNum = Number(cardExpirationMonth);
+                if (!/^\d{2}$/.test(cardExpirationMonth) || mesNum < 1 || mesNum > 12 || !/^\d{4}$/.test(cardExpirationYear)) {
+                    throw new Error('Fecha de vencimiento invalida (usa MM/AA).');
+                }
+                if (!/^\d{3,4}$/.test(securityCode)) throw new Error('El CVV debe tener 3 o 4 digitos.');
+                if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{2,}$/.test(cardholderName)) {
+                    throw new Error('El nombre del titular solo debe contener letras.');
+                }
+                if (!/^\d{8}$/.test(dni)) throw new Error('El DNI debe tener exactamente 8 digitos.');
+                const pmRes = await mpInstance.getPaymentMethods({ bin: cardNumber.slice(0, 6) });
+                paymentMethodId = pmRes?.results?.[0]?.id || 'visa';
+                const cardToken = await mpInstance.createCardToken({
+                    cardNumber,
+                    cardholderName,
+                    cardExpirationMonth,
+                    cardExpirationYear,
+                    securityCode,
+                    identificationType: 'DNI',
+                    identificationNumber: dni || '12345678'
+                });
+                token = cardToken.id;
+            }
+
+            const res = await fetch('/api/pagos/procesar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    token,
+                    paymentMethodId,
+                    installments: 1,
+                    amount: Number(total.toFixed(2)),
+                    description: `Pedido BROS Chicken - ${sede.nombre}`,
+                    email: 'cliente@broschicken.pe',
+                    identificationType: 'DNI',
+                    identificationNumber: dni
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Pago rechazado por Mercado Pago.');
+            mpId = data.id;
+            mpStatus = data.status;
+        } catch (err) {
+            alerta.innerHTML = `<div class="alerta-error">${err.message || 'No se pudo procesar el pago.'}</div>`;
+            btn.disabled = false;
+            btn.textContent = 'Confirmar pago';
+            return;
+        }
+    }
+
+    const carrito = window.getCarrito ? window.getCarrito() : [];
+    const dirObj = direcciones.find(d => d.id === dirElegidaId) || direcciones[0] || {};
+    let codigo = 'BC-' + Math.floor(100000 + Math.random() * 900000);
+    try {
+        const resPed = await fetch('/api/pedidos', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                idSede: sede.idSede,
+                modalidad,
+                metodoPago,
+                direccion: dirObj.dir || '',
+                referencia: dirObj.ref || '',
+                telefono: telefonoCliente || '999999999',
+                codigoOperacion: mpId ? String(mpId) : '',
+                items: carrito.map(i => ({
+                    idProducto: i.idProducto,
+                    cantidad: i.cantidad,
+                    precio: i.precio,
+                    cremas: (i.cremas || []).join(', '),
+                    bebida: i.bebida || ''
+                }))
+            })
+        });
+        if (resPed.ok) {
+            const pedData = await resPed.json();
+            if (pedData.codigo) codigo = pedData.codigo;
+        }
+    } catch (_) {}
+
+    const hist = JSON.parse(localStorage.getItem('historialPedidosBros') || '[]');
+    hist.unshift({ codigo, sede: sede.nombre, modalidad: modalidad === 'DELIVERY' ? 'Delivery' : 'Para llevar', metodo: metodoPago, total: total.toFixed(2), fecha: new Date().toLocaleString('es-PE') });
+    localStorage.setItem('historialPedidosBros', JSON.stringify(hist));
+    if (window.guardarCarrito) window.guardarCarrito([]);
+    document.getElementById('stepper').style.display = 'none';
+    document.getElementById('checkoutBody').innerHTML = `
+        <div style="text-align:center; padding:24px 12px;">
+            <div style="width:56px; height:56px; border-radius:50%; background:#dcfce7; color:#166534; font-size:26px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px;">&#10003;</div>
+            <h2 style="font:700 30px/1 'Oswald',sans-serif; margin:0 0 8px;">&iexcl;PEDIDO CONFIRMADO!</h2>
+            <p style="color:#555; font-size:14px; margin:0 0 18px;">
+                C&oacute;digo <b>${codigo}</b> &middot; Sede <b>${sede.nombre}</b> &middot; M&eacute;todo: <b>${metodoPago}</b> &middot; Total: <b style="color:var(--red);">S/ ${total.toFixed(2)}</b>
+                ${mpId ? `<br><small style="color:#166534;">Nro. de operaci&oacute;n: <b>${mpId}</b> (${mpStatus})</small>` : ''}
+            </p>
+            <a href="index.html" class="btn btn-primary">Volver al inicio</a>
+        </div>`;
+}
+
+Promise.all([
+    fetch('/api/sesion/actual').then(r => r.json()),
+    fetch('/api/sedes').then(r => r.json())
+]).then(async ([sesion, sedes]) => {
+    if (!sesion.autenticado) {
+        sessionStorage.setItem('postLoginRedirect', 'checkout.html');
+        window.location.href = 'carrito.html';
+        return;
+    }
+    sedesLista = sedes;
+    if (!localStorage.getItem('sedeSeleccionada') && sedes.length) sedeElegidaId = sedes[0].idSede;
+    await cargarDireccionesBD();
+    renderPaso();
+});
+</script>
+</body>
+</html>

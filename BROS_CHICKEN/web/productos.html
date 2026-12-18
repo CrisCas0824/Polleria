@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Bros Chicken | Productos y Categorias</title>
+    <link rel="stylesheet" href="css/estilos.css?v=15">
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <div class="aside-brand">
+            <img src="images/logo-bros-chicken.jpg" alt="Bros Chicken">
+            <span>Bros Chicken</span>
+        </div>
+        <nav>
+            <a href="productos.html" class="active">Productos y Categorias</a>
+            <a href="promociones.html">Promociones</a>
+            <a href="inventario.html">Inventario por Sede</a>
+        </nav>
+        <div class="aside-bottom">
+            <a href="index.html">Ver Catalogo Cliente</a>
+            <a href="javascript:void(0)" onclick="cerrarSesion()" style="margin-top:6px; background:#2b1515; color:#fca5a5;">Cerrar sesion</a>
+        </div>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-header">
+            <div>
+                <p>MODULO 2 · TODAS LAS SEDES</p>
+                <h1>Gestion de Productos y Categorias</h1>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div id="alerta"></div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                <div class="tabs-bar" style="margin-bottom:0; border-bottom:0; padding-bottom:0;">
+                    <button type="button" class="tab-btn active" id="tabBtnProd" onclick="cambiarTab('productos')">Productos</button>
+                    <button type="button" class="tab-btn" id="tabBtnCat" onclick="cambiarTab('categorias')">Categorias</button>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" class="btn btn-outline" onclick="abrirModalCat()">+ Nueva categoria</button>
+                    <button type="button" class="btn btn-primary" onclick="abrirModalProd()">+ Nuevo producto</button>
+                </div>
+            </div>
+
+            <!-- PESTAÑA PRODUCTOS (Captura 3) -->
+            <div id="vistaProductos" class="panel">
+                <div class="panel-head" style="flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h3>Productos</h3>
+                        <p>Carta oficial valida para todas las sedes. El precio mostrado es sin promocion.</p>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <input type="text" id="buscarProd" placeholder="Buscar producto..." oninput="renderProductos()"
+                            style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px;">
+                        <select id="filtroCatProd" onchange="renderProductos()"
+                            style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px;"></select>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Categoria</th>
+                                <th>Precio oficial</th>
+                                <th>Estado global</th>
+                                <th>Accion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbProductos"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PESTAÑA CATEGORIAS (Captura 5) -->
+            <div id="vistaCategorias" class="panel" style="display:none;">
+                <div class="panel-head" style="flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h3>Categorias</h3>
+                        <p>Si una categoria se desactiva, deja de ofrecerse como filtro en el catalogo.</p>
+                    </div>
+                    <div>
+                        <input type="text" id="buscarCat" placeholder="Buscar categoria..." oninput="renderCategorias()"
+                            style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px;">
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Categoria</th>
+                                <th>Productos en carta</th>
+                                <th>Activa</th>
+                                <th>Accion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbCategorias"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL NUEVO / EDITAR PRODUCTO (Captura 4) -->
+<div class="modal-backdrop" id="modalProd" onclick="if(event.target===this)cerrarModalProd()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="tituloModalProd">Nuevo producto</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalProd()">&times;</button>
+        </div>
+        <form id="formProd">
+            <div class="modal-body" style="display:grid; gap:14px;">
+                <div id="alertaModalProd"></div>
+                <input type="hidden" id="prodId">
+                <div class="campo">
+                    <label>Nombre</label>
+                    <input type="text" id="prodNombre" required placeholder="Ej: 1/4 de Pollo a la Brasa">
+                </div>
+                <div class="campo">
+                    <label>Descripcion</label>
+                    <input type="text" id="prodDesc" placeholder="Descripcion corta del producto">
+                </div>
+                <div class="campo">
+                    <label>Categoria</label>
+                    <select id="prodCat" required></select>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="campo">
+                        <label>Precio oficial (S/)</label>
+                        <input type="number" step="0.01" min="0.01" id="prodPrecio" required placeholder="0.00">
+                    </div>
+                    <div class="campo">
+                        <label>Imagen</label>
+                        <select id="prodImg">
+                            <option value="images/chicken.jpg">Pollo a la Brasa</option>
+                            <option value="images/original-half.jpg">1/2 Pollo</option>
+                            <option value="images/original-hero.jpg">1/4 de Pollo</option>
+                            <option value="images/original-mostrito.jpg">Mostrito</option>
+                            <option value="images/original-broaster.jpg">Pollo Broaster</option>
+                            <option value="images/saltado.jpg">Lomo Saltado</option>
+                            <option value="images/chaufa.jpg">Arroz Chaufa</option>
+                            <option value="images/noodles.jpg">Tallarin Saltado</option>
+                            <option value="images/broaster.jpg">Mollejitas / Parrilla</option>
+                            <option value="images/yellow-soda.jpg">Inca Kola</option>
+                            <option value="images/soda.jpg">Coca Cola</option>
+                            <option value="images/drink.jpg">Chicha / Limonada</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalProd()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar y confirmar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL NUEVA / EDITAR CATEGORIA (Captura 6) -->
+<div class="modal-backdrop" id="modalCat" onclick="if(event.target===this)cerrarModalCat()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="tituloModalCat">Nueva categoria</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalCat()">&times;</button>
+        </div>
+        <form id="formCat">
+            <div class="modal-body" style="display:grid; gap:14px;">
+                <div id="alertaModalCat"></div>
+                <input type="hidden" id="catId">
+                <div class="campo">
+                    <label>Nombre de categoria</label>
+                    <input type="text" id="catNombre" required placeholder="Ej: Pollos a la Brasa">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalCat()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar y confirmar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let categorias = [];
+let productos = [];
+
+function msg(texto, esError = false) {
+    document.getElementById('alerta').innerHTML = `<div class="${esError ? 'alerta-error' : 'alerta-ok'}">${texto}</div>`;
+}
+
+function cambiarTab(tab) {
+    const esProd = tab === 'productos';
+    document.getElementById('vistaProductos').style.display = esProd ? '' : 'none';
+    document.getElementById('vistaCategorias').style.display = esProd ? 'none' : '';
+    document.getElementById('tabBtnProd').classList.toggle('active', esProd);
+    document.getElementById('tabBtnCat').classList.toggle('active', !esProd);
+}
+
+async function cargarTodo() {
+    categorias = await fetch('/api/categorias').then(r => r.json());
+    productos = await fetch('/api/productos/admin').then(r => r.json());
+
+    const selFiltro = document.getElementById('filtroCatProd');
+    const valorActual = selFiltro.value;
+    selFiltro.innerHTML = `<option value="">Todas las categorias</option>` +
+        categorias.map(c => `<option value="${c.idCategoria}">${c.nombre}</option>`).join('');
+    selFiltro.value = valorActual;
+
+    document.getElementById('prodCat').innerHTML = categorias
+        .map(c => `<option value="${c.idCategoria}">${c.nombre}</option>`).join('');
+
+    renderProductos();
+    renderCategorias();
+}
+
+function renderProductos() {
+    const q = document.getElementById('buscarProd').value.trim().toLowerCase();
+    const idCat = document.getElementById('filtroCatProd').value;
+    const filtrados = productos.filter(p => {
+        const okCat = !idCat || String(p.idCategoria) === idCat;
+        const okQ = !q || p.nombre.toLowerCase().includes(q) || (p.descripcion || '').toLowerCase().includes(q);
+        return okCat && okQ;
+    });
+
+    document.getElementById('tbProductos').innerHTML = filtrados.map(p => `
+        <tr>
+            <td><b>${p.nombre}</b><br><small style="color:#777;">${p.descripcion || ''}</small></td>
+            <td>${p.nombreCategoria}</td>
+            <td><b>S/ ${Number(p.precio).toFixed(2)}</b></td>
+            <td>
+                <label class="switch" title="Estado global">
+                    <input type="checkbox" ${p.estado ? 'checked' : ''} onchange="toggleProd(${p.idProducto}, this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </td>
+            <td>
+                <button type="button" class="btn btn-sm btn-outline" onclick="abrirModalProd(${p.idProducto})">&#9998; Editar</button>
+            </td>
+        </tr>`).join('') || `<tr><td colspan="5">No se encontraron productos.</td></tr>`;
+}
+
+function renderCategorias() {
+    const q = document.getElementById('buscarCat').value.trim().toLowerCase();
+    const filtradas = categorias.filter(c => !q || c.nombre.toLowerCase().includes(q));
+
+    document.getElementById('tbCategorias').innerHTML = filtradas.map(c => `
+        <tr>
+            <td><b>${c.nombre}</b></td>
+            <td>${c.cantidadProductos} producto(s)</td>
+            <td>
+                <label class="switch">
+                    <input type="checkbox" ${c.estado ? 'checked' : ''} onchange="toggleCat(${c.idCategoria}, this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </td>
+            <td>
+                <button type="button" class="btn btn-sm btn-outline" onclick="abrirModalCat(${c.idCategoria})">&#9998; Editar</button>
+            </td>
+        </tr>`).join('') || `<tr><td colspan="4">No se encontraron categorias.</td></tr>`;
+}
+
+function abrirModalProd(id = null) {
+    document.getElementById('alertaModalProd').innerHTML = '';
+    if (id) {
+        const p = productos.find(x => x.idProducto === id);
+        if (!p) return;
+        document.getElementById('tituloModalProd').textContent = 'Editar producto';
+        document.getElementById('prodId').value = p.idProducto;
+        document.getElementById('prodNombre').value = p.nombre;
+        document.getElementById('prodDesc').value = p.descripcion || '';
+        document.getElementById('prodCat').value = p.idCategoria;
+        document.getElementById('prodPrecio').value = Number(p.precio).toFixed(2);
+        document.getElementById('prodImg').value = p.imagen || 'images/chicken.jpg';
+    } else {
+        document.getElementById('tituloModalProd').textContent = 'Nuevo producto';
+        document.getElementById('formProd').reset();
+        document.getElementById('prodId').value = '';
+    }
+    document.getElementById('modalProd').classList.add('open');
+}
+
+function cerrarModalProd() { document.getElementById('modalProd').classList.remove('open'); }
+
+document.getElementById('formProd').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('prodId').value;
+    const nombre = document.getElementById('prodNombre').value.trim();
+    const precio = Number(document.getElementById('prodPrecio').value);
+
+    const duplicado = productos.some(p => p.nombre.trim().toLowerCase() === nombre.toLowerCase() && String(p.idProducto) !== String(id));
+    if (duplicado) {
+        document.getElementById('alertaModalProd').innerHTML = `<div class="alerta-error">Ya existe un producto con el nombre "${nombre}".</div>`;
+        return;
+    }
+    if (precio <= 0) {
+        document.getElementById('alertaModalProd').innerHTML = `<div class="alerta-error">El precio oficial debe ser mayor que 0.</div>`;
+        return;
+    }
+
+    const payload = {
+        idCategoria: Number(document.getElementById('prodCat').value),
+        nombre,
+        descripcion: document.getElementById('prodDesc').value.trim(),
+        precio,
+        imagen: document.getElementById('prodImg').value
+    };
+    const res = await fetch(id ? `/api/productos/${id}` : '/api/productos', {
+        method: id ? 'PUT' : 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+        document.getElementById('alertaModalProd').innerHTML = `<div class="alerta-error">${data.error}</div>`;
+        return;
+    }
+    cerrarModalProd();
+    msg(data.ok);
+    cargarTodo();
+});
+
+function abrirModalCat(id = null) {
+    document.getElementById('alertaModalCat').innerHTML = '';
+    if (id) {
+        const c = categorias.find(x => x.idCategoria === id);
+        if (!c) return;
+        document.getElementById('tituloModalCat').textContent = 'Editar categoria';
+        document.getElementById('catId').value = c.idCategoria;
+        document.getElementById('catNombre').value = c.nombre;
+    } else {
+        document.getElementById('tituloModalCat').textContent = 'Nueva categoria';
+        document.getElementById('formCat').reset();
+        document.getElementById('catId').value = '';
+    }
+    document.getElementById('modalCat').classList.add('open');
+}
+
+function cerrarModalCat() { document.getElementById('modalCat').classList.remove('open'); }
+
+document.getElementById('formCat').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('catId').value;
+    const nombre = document.getElementById('catNombre').value.trim();
+
+    const duplicada = categorias.some(c => c.nombre.trim().toLowerCase() === nombre.toLowerCase() && String(c.idCategoria) !== String(id));
+    if (duplicada) {
+        document.getElementById('alertaModalCat').innerHTML = `<div class="alerta-error">Ya existe una categoria con el nombre "${nombre}".</div>`;
+        return;
+    }
+
+    const res = await fetch(id ? `/api/categorias/${id}` : '/api/categorias', {
+        method: id ? 'PUT' : 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ nombre })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+        document.getElementById('alertaModalCat').innerHTML = `<div class="alerta-error">${data.error}</div>`;
+        return;
+    }
+    cerrarModalCat();
+    msg(data.ok);
+    cargarTodo();
+});
+
+async function toggleProd(id, estado) {
+    await fetch(`/api/productos/${id}/estado`, { method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ estado }) });
+    cargarTodo();
+}
+
+async function toggleCat(id, estado) {
+    await fetch(`/api/categorias/${id}/estado`, { method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ estado }) });
+    cargarTodo();
+}
+
+async function iniciarAdmin() {
+    const s = await fetch('/api/sesion/actual').then(r => r.json());
+    if (!s.autenticado || s.rol !== 'ADMINISTRADOR') {
+        window.location.href = 'index.html';
+        return;
+    }
+    cargarTodo();
+}
+
+async function cerrarSesion() {
+    await fetch('/api/sesion/logout', { method: 'POST' });
+    window.location.href = 'index.html';
+}
+
+iniciarAdmin();
+</script>
+</body>
+</html>
