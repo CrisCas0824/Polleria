@@ -1,6 +1,7 @@
-package com.brasaschicken.catalogo.controller;
+package com.brasaschicken.controller;
 
-import com.brasaschicken.catalogo.service.CatalogoService;
+import com.brasaschicken.core.SesionHelper;
+import com.brasaschicken.service.CatalogoService;
 import jakarta.servlet.http.HttpSession;
 import java.math.BigDecimal;
 import java.util.List;
@@ -29,11 +30,11 @@ import org.springframework.web.bind.annotation.RestController;
 @CrossOrigin(origins = "*")
 public class CatalogoController {
 
-    private static final String SESION_ROL = "M2_ROL";
-    private static final String SESION_NOMBRE = "M2_NOMBRE";
-    private static final String SESION_SEDE = "M2_ID_SEDE";
-    private static final String SESION_CLIENTE = "M2_ID_CLIENTE";
-    private static final String SESION_EMPLEADO = "M2_ID_EMPLEADO";
+    private static final String SESION_ROL = SesionHelper.SESION_ROL;
+    private static final String SESION_NOMBRE = SesionHelper.SESION_NOMBRE;
+    private static final String SESION_SEDE = SesionHelper.SESION_SEDE;
+    private static final String SESION_CLIENTE = SesionHelper.SESION_CLIENTE;
+    private static final String SESION_EMPLEADO = SesionHelper.SESION_EMPLEADO;
 
     private final CatalogoService service;
 
@@ -106,17 +107,12 @@ public class CatalogoController {
         return ResponseEntity.ok(Map.of("ok", "Sesion cerrada."));
     }
 
-    private boolean esAdmin(HttpSession session) {
-        return "ADMINISTRADOR".equals(session.getAttribute(SESION_ROL));
-    }
-
     private boolean esAdminOGerente(HttpSession session) {
-        Object rol = session.getAttribute(SESION_ROL);
-        return "ADMINISTRADOR".equals(rol) || "GERENTE".equals(rol);
+        return SesionHelper.esAdminOGerente(session);
     }
 
     private ResponseEntity<?> denegado(String msg) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", msg));
+        return SesionHelper.denegado(msg);
     }
 
     @GetMapping("/sedes")

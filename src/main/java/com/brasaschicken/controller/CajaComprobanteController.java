@@ -1,6 +1,7 @@
-package com.brasaschicken.modulo4.controller;
+package com.brasaschicken.controller;
 
-import com.brasaschicken.modulo4.service.CajaComprobanteService;
+import com.brasaschicken.core.SesionHelper;
+import com.brasaschicken.service.CajaComprobanteService;
 import jakarta.servlet.http.HttpSession;
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -25,8 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 @CrossOrigin(origins = "*")
 public class CajaComprobanteController {
 
-    private static final String SESION_ROL = "M2_ROL";
-
     private final CajaComprobanteService service;
 
     public CajaComprobanteController(CajaComprobanteService service) {
@@ -34,12 +33,11 @@ public class CajaComprobanteController {
     }
 
     private boolean autorizado(HttpSession session) {
-        Object rol = session.getAttribute(SESION_ROL);
-        return "ADMINISTRADOR".equals(rol) || "GERENTE".equals(rol) || "CAJERO".equals(rol);
+        return SesionHelper.esCajaAutorizado(session);
     }
 
     private ResponseEntity<?> denegado() {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "No autorizado."));
+        return SesionHelper.denegado("No autorizado.");
     }
 
     @GetMapping("/caja/estado")

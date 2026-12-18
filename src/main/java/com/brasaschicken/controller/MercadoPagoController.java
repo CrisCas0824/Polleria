@@ -1,4 +1,4 @@
-package com.brasaschicken.catalogo.controller;
+package com.brasaschicken.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
