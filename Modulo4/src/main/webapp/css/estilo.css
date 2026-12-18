@@ -1,0 +1,218 @@
+﻿/* ============================================================
+   BRASAS CHICKEN — Módulo 4 (design tokens del Figma oficial)
+   Rojo #E50914 · Negro #111111 · Oswald + DM Sans
+   ============================================================ */
+
+@font-face { font-family: "DM Sans"; src: url("../fonts/DM-Sans-400.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../fonts/DM-Sans-500.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../fonts/DM-Sans-600.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../fonts/DM-Sans-700.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("../fonts/Oswald-500.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("../fonts/Oswald-600.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("../fonts/Oswald-700.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+:root {
+  --red: #E50914;
+  --red-dark: #B20710;
+  --black: #111111;
+  --white: #FFFFFF;
+  --gray: #F5F5F5;
+  --gray-2: #e7e7e7;
+  --muted: #696969;
+  --wood: #6b3e26;
+  --gold: #F5B700;
+  --line: #e8e8e8;
+  --shadow: 0 14px 42px rgba(17, 17, 17, 0.09);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--black); background: var(--gray);
+       font-family: "DM Sans", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+/* ---------- Botones (Figma: .btn) ---------- */
+.btn { min-height: 42px; border: 0; border-radius: 6px; padding: 0 18px;
+       display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+       font-size: 13px; font-weight: 700; transition: .2s ease; white-space: nowrap; }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--red); color: var(--white); box-shadow: 0 7px 18px rgba(229,26,36,.2); }
+.btn-primary:hover { background: var(--red-dark); }
+.btn-dark { background: var(--black); color: var(--white); }
+.btn-outline { background: transparent; color: var(--black); border: 1px solid #d8d8d8; box-shadow: none; }
+.btn-outline:hover { border-color: var(--black); }
+.btn.full { width: 100%; }
+
+/* ---------- Shell admin (Figma: .admin-shell) ---------- */
+.admin-shell { min-height: 100vh; background: var(--gray); display: flex; }
+.admin-shell aside { width: 232px; flex-shrink: 0; background: var(--black);
+                     display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+.aside-brand { min-height: 77px; display: flex; align-items: center; padding: 0 18px;
+               border-bottom: 1px solid #282828; }
+.aside-brand img { height: 52px; object-fit: contain; }
+.branch-select { margin: 14px 12px; padding: 10px; display: flex; align-items: center; gap: 9px;
+                 border: 1px solid #333; border-radius: 5px; white-space: nowrap; }
+.branch-select svg { color: var(--red); flex-shrink: 0; }
+.branch-select div { display: flex; flex-direction: column; flex: 1; }
+.branch-select small { color: #777; font-size: 8px; letter-spacing: .12em; text-transform: uppercase; }
+.branch-select b { font-size: 11px; color: var(--white); font-weight: 600; }
+
+.admin-shell aside nav { display: flex; flex-direction: column; gap: 3px; padding: 0 10px; flex: 1; }
+.admin-shell aside nav a, .aside-bottom button {
+  height: 39px; width: 100%; color: #999; background: none; border: 0; border-radius: 5px;
+  display: flex; align-items: center; gap: 12px; padding: 0 12px; font-size: 11px;
+  text-align: left; white-space: nowrap; font-weight: 500; }
+.admin-shell aside nav a:hover, .aside-bottom button:hover { color: var(--white); background: #222; }
+.admin-shell aside nav a.active { color: var(--white); background: var(--red); font-weight: 700; }
+.admin-shell aside nav a i { margin-left: auto; font-style: normal;
+  background: rgba(255,255,255,.16); min-width: 20px; height: 18px; display: grid;
+  place-items: center; border-radius: 9px; font-size: 9px; }
+.aside-bottom { padding: 10px; border-top: 1px solid #292929; }
+.aside-bottom button { color: #777; }
+.aside-bottom .who { display: flex; align-items: center; gap: 9px; padding: 8px 12px; color: #ddd; font-size: 11px; }
+.aside-bottom .who b { display: block; font-size: 11px; }
+.aside-bottom .who small { color: #777; font-size: 9px; letter-spacing: .08em; }
+
+/* ---------- Main + header (Figma: .admin-main / .admin-header) ---------- */
+.admin-main { width: calc(100% - 232px); }
+.admin-header { height: 77px; background: var(--white); border-bottom: 1px solid #e9e9e9;
+                display: flex; align-items: center; justify-content: space-between;
+                padding: 0 28px; position: sticky; top: 0; z-index: 10; }
+.admin-header p { color: #999; font-size: 8px; letter-spacing: .13em; text-transform: uppercase; margin: 0 0 3px; }
+.admin-header h1 { margin: 0; font: 600 20px "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+.admin-actions { display: flex; align-items: center; gap: 9px; }
+.live { display: flex; align-items: center; gap: 6px; color: #aaa; font-size: 8px;
+        letter-spacing: .1em; font-weight: 700; text-transform: uppercase; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--red);
+          animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
+.admin-content { padding: 25px 28px 42px; max-width: 1600px; margin: auto; }
+
+/* ---------- KPIs (Figma: .metric-grid / .metric-card) ---------- */
+.metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 13px; }
+.metric-card { background: var(--white); border: 1px solid var(--line); padding: 17px;
+               border-radius: 6px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; }
+.metric-icon { grid-row: 1 / 4; width: 48px; height: 48px; background: var(--gray);
+               color: var(--red); border-radius: 6px; display: grid; place-items: center;
+               font-size: 25px; }
+.metric-card > .metric-icon { font-size: 25px; }
+.metric-card > span { color: #777; font-size: 8px; letter-spacing: .1em; text-transform: uppercase; }
+.metric-card > strong { font: 600 23px "Oswald", sans-serif; }
+.metric-card > small { color: #888; font-size: 9px; }
+.metric-card > small.alerta { color: var(--red); font-weight: 700; }
+
+/* ---------- Paneles (Figma: .panel / .panel-head) ---------- */
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 13px; }
+.panel-head { min-height: 61px; padding: 14px 17px; display: flex; justify-content: space-between;
+              align-items: center; border-bottom: 1px solid #eee; gap: 10px; flex-wrap: wrap; }
+.panel-head h2 { font: 600 15px "Oswald", sans-serif; text-transform: uppercase; }
+.panel-head small { color: var(--muted); font-size: 10px; display: block; margin-top: 2px; }
+.panel-body { padding: 17px; }
+
+/* ---------- Tablas (Figma: .table-wrap / table) ---------- */
+.table-wrap { width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+thead th { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #999;
+           font-weight: 700; padding: 12px 14px; border-bottom: 1px solid #eee; background: var(--white); }
+tbody td { padding: 13px 14px; font-size: 12px; border-bottom: 1px solid #f2f2f2; vertical-align: middle; }
+tbody tr:hover td { background: #fffafa; }
+td strong, td b { font-weight: 700; }
+.precio { color: var(--red); font: 600 15px "Oswald", sans-serif; }
+.theadfix { position: sticky; top: 0; }
+
+/* ---------- Chips de estado (Figma: .status) ---------- */
+.status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+          border-radius: 15px; font-size: 9px; font-weight: 700; letter-spacing: .06em;
+          text-transform: uppercase; }
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status.success { color: #15803d; background: #ecfdf5; }
+.status.warning { color: #b45309; background: #fffbeb; }
+.status.danger  { color: var(--red); background: #fff1f1; }
+.status.neutral { color: #555; background: #eee; }
+.status.info    { color: #1d4ed8; background: #eff6ff; }
+
+/* ---------- Formularios (Figma: input/select) ---------- */
+input, select, textarea { font: inherit; }
+input, select, textarea { border: 1px solid #dedede; border-radius: 5px; height: 42px;
+       padding: 0 12px; outline: none; background: var(--white); color: var(--black); }
+textarea { height: auto; padding: 10px 12px; }
+input:focus, select:focus, textarea:focus { border-color: var(--red);
+       box-shadow: 0 0 0 3px rgba(229,9,20,.08); }
+label { font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: #999;
+        display: block; margin-bottom: 5px; font-weight: 700; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+             gap: 12px; align-items: end; }
+
+/* ---------- Mensajes ---------- */
+.msg { padding: 11px 15px; border-radius: 6px; margin-bottom: 13px; font-size: 12px;
+       font-weight: 600; border: 1px solid transparent; }
+.msg.ok  { background: #ecfdf5; color: #14532d; border-color: #bbe7cb; }
+.msg.err { background: #fff1f1; color: #7f1d1d; border-color: #f3c1c1; }
+
+/* ---------- Alertas de stock (Figma: .stock-alerts) ---------- */
+.stock-alerts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.module-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.module-links > a { display: block; min-width: 0; }
+.module-links .alert-item { height: 100%; }
+.alert-item { display: flex; align-items: center; gap: 12px; padding: 13px 15px;
+              background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--red);
+              border-radius: 6px; }
+.alert-item.ok { border-left-color: #15803d; }
+.alert-item b { font-size: 12px; }
+.alert-item small { color: var(--muted); font-size: 10px; display: block; }
+.alert-item .n { margin-left: auto; font: 600 21px "Oswald", sans-serif; color: var(--red); }
+
+/* ---------- Formularios inline ---------- */
+form.inline { display: inline-flex; gap: 6px; align-items: center; }
+form.inline select { height: 32px; font-size: 11px; }
+
+/* ---------- Utilidades ---------- */
+.direc { white-space: normal; max-width: 260px; font-size: 11px; color: #555; }
+.direc small { color: #999; }
+.muted { color: var(--muted); }
+.kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--red);
+          font-weight: 700; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+.empty { padding: 26px 17px; text-align: center; color: var(--muted); font-size: 12px; }
+.actions-cell { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.btn-mini { min-height: 32px; padding: 0 12px; font-size: 10px; }
+
+.caja-form { margin-top: 18px; }
+.caja-activa { margin-top: 18px; padding: 14px; border: 1px solid var(--line);
+               border-radius: 6px; display: flex; align-items: center;
+               justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.caja-activa small { display: block; color: var(--muted); margin-top: 3px; }
+.cobro-form, .comprobante-form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.cobro-form select, .comprobante-form select { height: 32px; min-width: 120px; font-size: 10px; }
+.cobro-form input, .comprobante-form input { height: 32px; min-width: 120px; font-size: 10px; }
+.captura-pago { display: none; font-size: 9px; margin: 0; }
+.captura-pago input { height: auto; min-width: 150px; padding: 4px; }
+.captura-pago.visible { display: inline-flex; flex-direction: column; gap: 3px; }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 6px;
+              padding: 14px 17px; border-top: 1px solid #eee; flex-wrap: wrap; }
+.pagination a { min-width: 32px; height: 32px; padding: 0 10px; display: inline-flex;
+                 align-items: center; justify-content: center; border: 1px solid #ddd;
+                 border-radius: 5px; font-size: 11px; font-weight: 700; }
+.pagination a.active { background: var(--red); color: var(--white); border-color: var(--red); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .admin-shell aside { display: none; }
+  .admin-main { width: 100%; }
+  .metric-grid { grid-template-columns: 1fr 1fr; }
+  .stock-alerts { grid-template-columns: 1fr; }
+  .module-links { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .admin-header { height: auto; min-height: 77px; padding: 14px 16px; }
+  .admin-header h1 { font-size: 18px; }
+  .admin-actions .live { display: none; }
+  .admin-content { padding: 18px 16px 32px; }
+  .metric-grid { grid-template-columns: 1fr; }
+  .panel-head { align-items: flex-start; }
+  .panel-head small { line-height: 1.45; }
+}
