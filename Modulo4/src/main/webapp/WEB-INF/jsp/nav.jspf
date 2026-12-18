@@ -1,0 +1,43 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%-- Fragmento compartido: shell admin segun el diseno Figma.
+     Requiere: String titulo, String etiqueta, String activo definidos antes del include. --%>
+<div class="admin-shell">
+
+  <aside>
+    <div class="aside-brand">
+      <img src="${pageContext.request.contextPath}/images/bros-chicken-logo.png" alt="Bros Chicken">
+    </div>
+
+    <div class="branch-select">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <div><small>Sede activa</small><b>La Victoria</b></div>
+    </div>
+
+    <nav>
+      <a href="${pageContext.request.contextPath}/" class="${'inicio' == activo ? 'active' : ''}"><span>🏠 Inicio</span></a>
+      <a href="${pageContext.request.contextPath}/delivery" class="${'delivery' == activo ? 'active' : ''}"><span>🛵 Despachos</span><i>${empty nDespachos ? 0 : nDespachos}</i></a>
+      <a href="${pageContext.request.contextPath}/caja" class="${'caja' == activo ? 'active' : ''}"><span>💵 Caja y pagos</span></a>
+      <a href="${pageContext.request.contextPath}/comprobantes" class="${'comprobantes' == activo ? 'active' : ''}"><span>🧾 Comprobantes</span></a>
+    </nav>
+
+    <div class="aside-bottom">
+      <div class="who">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E50914" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <div><b>Persona 4</b><small>DELIVERY · CAJA · PAGOS</small></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-header">
+      <div>
+        <p>${etiqueta}</p>
+        <h1>${titulo}</h1>
+      </div>
+      <div class="admin-actions">
+        <span class="live"><i></i> Sistema en línea</span>
+        <a href="${pageContext.request.contextPath}/" class="btn btn-outline">Ver módulos</a>
+      </div>
+    </header>
+
+    <div class="admin-content">

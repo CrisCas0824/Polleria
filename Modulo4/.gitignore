@@ -1,0 +1,4 @@
+target/
+*.log
+src/main/webapp/uploads/*
+!src/main/webapp/uploads/.gitkeep

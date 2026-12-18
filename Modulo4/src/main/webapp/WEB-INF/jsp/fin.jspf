@@ -1,0 +1,4 @@
+<%-- Cierre del shell admin (se incluye al final de cada pagina) --%>
+    </div><!-- /admin-content -->
+  </div><!-- /admin-main -->
+</div><!-- /admin-shell -->
