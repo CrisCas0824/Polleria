@@ -87,7 +87,7 @@ async function cargar(forzar=false){
             mesa=recojo(actual);
         }else mesa=datos.mesas.find(m=>m.idMesa===mesa?.idMesa)||datos.mesas.find(m=>tipo(m)===0)||datos.mesas[0];
         if(mesa && vista==='carta' && (tipo(mesa)===2 || mesa.cuentaSolicitada)) vista='mesas';
-        $('#sede').innerHTML=datos.sedes.map(s=>`<option value="${s.idSede}">${esc(s.nombre==='Salón de práctica'?'Sede Lima':s.nombre)}</option>`).join('');
+        $('#sede').innerHTML=datos.sedes.map(s=>`<option value="${s.idSede}">${esc(s.nombre==='Salón de práctica'?'Sede La Victoria':s.nombre)}</option>`).join('');
         $('#sede').value=sede;
         pintar();
     }catch(e){if(turno===secuencia) fallo(e)}
@@ -320,6 +320,28 @@ function abrir(u){
     history.replaceState(null,'','#'+vista);
     cargar(true);
 }
+async function mostrarAccesos(){
+    try{
+        const res=await fetch('/api/salon/sesion/demostracion',{cache:'no-store'});
+        if(!res.ok) return;
+        const cuentas=await res.json();
+        for(const {correo,clave} of cuentas){
+            const btn=document.createElement('button');
+            btn.type='button';
+            const perfil=correo.startsWith('mesero@')?'Mesero':'Cocinero';
+            btn.innerHTML='<b>'+perfil+' ↗</b><span>'+esc(correo)+'</span><code>'+esc(clave)+'</code>';
+            btn.onclick=()=>{
+                $('#correo').value=correo;
+                $('#clave').value=clave;
+                $('#mensaje').textContent='';
+                $('#login .primary').focus();
+            };
+            $('#perfiles').append(btn);
+        }
+        $('#accesos').hidden=!cuentas.length;
+    }catch{ /* El formulario manual sigue disponible sin accesos de prueba. */ }
+}
+mostrarAccesos();
 $('#login').onsubmit=async e=>{
     e.preventDefault();
     $('#login button').disabled=true;

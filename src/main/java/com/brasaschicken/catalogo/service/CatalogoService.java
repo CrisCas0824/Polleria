@@ -24,7 +24,10 @@ public class CatalogoService {
 
     private final JdbcTemplate jdbc;
 
-    public CatalogoService(JdbcTemplate jdbc) {
+    private final com.brasaschicken.salon.OperacionService operaciones;
+
+    public CatalogoService(JdbcTemplate jdbc, com.brasaschicken.salon.OperacionService operaciones) {
+        this.operaciones = operaciones;
         this.jdbc = jdbc;
     }
 
@@ -339,7 +342,7 @@ public class CatalogoService {
             throw new IllegalArgumentException("El stock no puede ser negativo.");
         }
         List<Map<String, Object>> prev = jdbc.queryForList(
-                "SELECT stockActual FROM stock_sede WHERE idSede = ? AND idProducto = ?",
+                "SELECT stockActual FROM stock_sede WHERE idSede = ? AND idProducto = ? FOR UPDATE",
                 idSede, idProducto);
         int anterior = prev.isEmpty() ? 0 : ((Number) prev.get(0).get("stockActual")).intValue();
         if (!prev.isEmpty()) {
@@ -353,9 +356,7 @@ public class CatalogoService {
         if (delta != 0) {
             String tipo = delta > 0 ? "INGRESO_TIENDA" : "AJUSTE_ENCARGADO";
             String obs = delta > 0 ? "Ingreso / reposicion desde inventario" : "Ajuste / merma desde inventario";
-            jdbc.update("INSERT INTO operacion (idSede, idEmpleado, tipoOperacion, estadoOperacion, idProducto, cantidad, observacion, cuentaSolicitada, total) "
-                    + "VALUES (?, 3, ?, 'REGISTRADA', ?, ?, ?, 0, 0)",
-                    idSede, tipo, idProducto, delta, obs);
+            operaciones.registrarMovimiento(idSede, null, idProducto, delta, tipo, obs);
         }
     }
 
@@ -407,7 +408,7 @@ public class CatalogoService {
                 + "INNER JOIN sede s ON s.idSede = o.idSede "
                 + "INNER JOIN producto p ON p.idProducto = dp.idProducto "
                 + "LEFT JOIN stock_sede ss ON ss.idSede = o.idSede AND ss.idProducto = dp.idProducto "
-                + "WHERE o.idSede = ? AND o.estadoOperacion <> 'ANULADA' " + filtroProd2
+                + "WHERE o.idSede = ? AND o.estadoOperacion <> 'ANULADA' AND pd.estadoPedido <> 'ANULADO' " + filtroProd2
                 + ") k ORDER BY k.fechaOrd DESC, k.idMovimiento DESC LIMIT 100";
 
         List<Object> params = new ArrayList<>();
@@ -428,7 +429,7 @@ public class CatalogoService {
         }
         int delta = "INGRESO_TIENDA".equals(tipo) ? cantidad : -cantidad;
         List<Map<String, Object>> prev = jdbc.queryForList(
-                "SELECT stockActual FROM stock_sede WHERE idSede = ? AND idProducto = ?",
+                "SELECT stockActual FROM stock_sede WHERE idSede = ? AND idProducto = ? FOR UPDATE",
                 idSede, idProducto);
         int anterior = prev.isEmpty() ? 0 : ((Number) prev.get(0).get("stockActual")).intValue();
         int resultante = anterior + delta;
@@ -442,9 +443,7 @@ public class CatalogoService {
             jdbc.update("UPDATE stock_sede SET stockActual = ? WHERE idSede = ? AND idProducto = ?",
                     resultante, idSede, idProducto);
         }
-        jdbc.update("INSERT INTO operacion (idSede, idEmpleado, tipoOperacion, estadoOperacion, idProducto, cantidad, observacion, cuentaSolicitada, total) "
-                + "VALUES (?, 3, ?, 'REGISTRADA', ?, ?, ?, 0, 0)",
-                idSede, tipo, idProducto, delta, observacion.trim());
+        operaciones.registrarMovimiento(idSede, null, idProducto, delta, tipo, observacion.trim());
     }
 
     // ===== DESPACHOS DELIVERY (OPERACION_DELIVERY) =====

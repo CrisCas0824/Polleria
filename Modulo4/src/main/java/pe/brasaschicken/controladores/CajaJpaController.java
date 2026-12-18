@@ -53,6 +53,7 @@ public class CajaJpaController {
                 "SELECT o FROM Operacion o WHERE o.sede.idSede = :sede " +
                 "AND o.estadoOperacion = :abierta " +
                 "AND o.tipoOperacion IN (:salon, :delivery, :recojo) " +
+                "AND (o.tipoOperacion = :delivery OR o.idEmpleado IS NULL OR o.cuentaSolicitada = TRUE) " +
                 "AND NOT EXISTS (SELECT p FROM Pago p WHERE p.operacion = o) " +
                 "ORDER BY o.fechaCreacion DESC, o.idOperacion DESC",
                 Operacion.class)
@@ -74,6 +75,7 @@ public class CajaJpaController {
                 "SELECT COUNT(o) FROM Operacion o WHERE o.sede.idSede = :sede " +
                 "AND o.estadoOperacion = :abierta " +
                 "AND o.tipoOperacion IN (:salon, :delivery, :recojo) " +
+                "AND (o.tipoOperacion = :delivery OR o.idEmpleado IS NULL OR o.cuentaSolicitada = TRUE) " +
                 "AND NOT EXISTS (SELECT p FROM Pago p WHERE p.operacion = o)",
                 Long.class)
                 .setParameter("sede", idSede)
@@ -249,10 +251,12 @@ public class CajaJpaController {
         EntityManager em = ConnectionDriver.getEmf().createEntityManager();
         try {
             em.getTransaction().begin();
-            Operacion operacion = em.find(Operacion.class, idOperacion);
+            Operacion operacion = em.find(Operacion.class, idOperacion, LockModeType.PESSIMISTIC_WRITE);
             SesionCaja sesion = em.find(SesionCaja.class, idSesionCaja);
             if (operacion == null || sesion == null)
                 throw new IllegalArgumentException("Operación o caja no encontrada");
+            if (operacion.requiereSolicitud())
+                throw new IllegalArgumentException("El mesero todavía no ha solicitado la cuenta");
             if (!Boolean.TRUE.equals(sesion.getAbierta()))
                 throw new IllegalArgumentException("La caja seleccionada está cerrada");
             if (!operacion.getSede().getIdSede().equals(sesion.getSede().getIdSede()))

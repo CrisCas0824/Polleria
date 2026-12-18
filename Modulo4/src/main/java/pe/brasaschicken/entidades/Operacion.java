@@ -26,6 +26,13 @@ public class Operacion implements Serializable {
     @Column(name = "idEmpleado")
     private Integer idEmpleado;
 
+    @Column(name = "cuentaSolicitada", insertable=false, updatable=false)
+    private Boolean cuentaSolicitada;
+
+    public boolean requiereSolicitud() {
+        return tipoOperacion != TipoOperacion.DELIVERY && idEmpleado != null && !Boolean.TRUE.equals(cuentaSolicitada);
+    }
+
     @Column(name = "nombreCliente", length = 100)
     private String nombreCliente;
 

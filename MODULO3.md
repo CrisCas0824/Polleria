@@ -11,9 +11,10 @@
 spring.profiles.active=salon-demo
 salon.demo.mesero=TU_CLAVE_PARA_MESERO
 salon.demo.cocina=TU_CLAVE_PARA_COCINA
+salon.demo.mostrar-accesos=true
 ```
 
-5. En NetBeans ejecuta ProyectoPolleriaApplication o usa `mvn spring-boot:run` desde la carpeta principal con JAVA_HOME apuntando al JDK. Abre http://127.0.0.1:8080/salon/index.html en dos pestañas nuevas. En una ingresa como mesero@prueba.com y en la otra como cocina@prueba.com. Cada cuenta usa su propia clave. Si duplicas una pestaña con sesión abierta, el navegador puede copiar esa sesión.
+5. En NetBeans ejecuta ProyectoPolleriaApplication o usa `mvn spring-boot:run` desde la carpeta principal con JAVA_HOME apuntando al JDK. Abre http://127.0.0.1:8080/salon/index.html en dos pestañas nuevas. Elige Mesero o Cocinero y pulsa Iniciar sesión. La opción mostrar-accesos expone las dos claves de demostración a cualquiera que abra la aplicación local. Utiliza claves exclusivas de práctica. Ponla en false para ocultarlas y deshabilitar su consulta. Si duplicas una pestaña con sesión abierta, el navegador puede copiar esa sesión.
 
 El perfil salon-demo limita el servidor al equipo local y ejecuta salon-demo.sql al arrancar. Usa una copia de desarrollo de brasas_chicken con al menos una sede activa y las tablas de practica.sql. El script agrega los roles y empleados de prueba que falten, sin reemplazar personas existentes. Las claves de prueba solo se validan en la configuración local. La columna contrasena contiene una marca de cuenta provisional. No importes estas cuentas en producción.
 

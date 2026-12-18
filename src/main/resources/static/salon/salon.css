@@ -70,6 +70,15 @@ ul{padding:0;margin:0}
 #login input{display:block;width:100%;font:inherit;font-weight:400;padding:13px;border-radius:8px;border:1px solid #ccc;margin-top:6px}
 #login input:focus{outline:2px solid #f25222}
 #login button{width:100%;padding:14px;margin:5px 0 18px}
+#login{width:min(100%,450px);padding:20px 28px}
+#login img{width:84px;margin-bottom:8px}
+#login label{margin:12px 0}
+#accesos{border-top:1px solid #eee;padding-top:13px;text-align:left}
+#accesos p{font-size:13px;margin-bottom:10px}
+#perfiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:10px}
+#perfiles button{display:grid;gap:4px;margin:0;padding:11px;text-align:left;background:#fff8f3;font-size:13px;font-weight:400}
+#perfiles b{color:#af2a0b}
+#perfiles code{font-size:13px;color:#39343c}
 #mensaje{color:#ae170d}
 #salir{background:transparent;color:white;border-color:#666}
 #sede{appearance:none;cursor:default;opacity:1}

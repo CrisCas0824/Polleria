@@ -51,6 +51,20 @@ public class AccesoSalon {
             .stream().findFirst().orElseThrow(this::denegado);
     }
 
+    // Solo para la demostración local. Nunca se leen contraseñas de persona ni de MySQL.
+    @GetMapping("/demostracion")
+    public ResponseEntity<List<Credenciales>> demostracion() {
+        verificarModo();
+        var cuentas=new ArrayList<Credenciales>();
+        if (env.getProperty("salon.demo.mostrar-accesos",Boolean.class,false)) {
+            for (String perfil : List.of("mesero","cocina")) {
+                String clave=env.getProperty("salon.demo."+perfil,"");
+                if (clave.length()>=10) cuentas.add(new Credenciales(perfil+"@prueba.com",clave));
+            }
+        }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(cuentas);
+    }
+
     @PostMapping
     public ResponseEntity<Map<String,Object>> entrar(@RequestBody Credenciales datos) {
         verificarModo();
