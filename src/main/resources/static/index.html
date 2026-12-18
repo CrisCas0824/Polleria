@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <!-- Mantener los precios y la paleta visual alineados con el catÃ¡logo aprobado. -->
@@ -475,6 +475,11 @@ function mostrarDetalleModal(idProducto) {
     const disp = document.getElementById('detDisp');
     disp.className = `detail-status-pill ${agotado ? 'agotado' : ''}`;
     disp.textContent = agotado ? 'â— Agotado en esta sede' : 'â— Disponible';
+
+    const catLow = (p.nombreCategoria || '').toLowerCase();
+    const esBebida = catLow.includes('bebida') || catLow.includes('gaseosa');
+    document.getElementById('detCremas').parentElement.style.display = esBebida ? 'none' : '';
+    document.getElementById('detBebida').parentElement.style.display = esBebida ? 'none' : '';
 
     document.querySelectorAll('#detCremas input').forEach(cb => {
         cb.checked = false;

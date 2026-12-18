@@ -466,6 +466,11 @@
         document.getElementById('dcNombre').textContent = (it.nombre || '').toUpperCase();
         document.getElementById('dcDesc').textContent = it.descripcion || 'Preparado al momento con nuestras cremas y acompanamientos.';
 
+        const catLow = (it.categoria || '').toLowerCase();
+        const esBebida = catLow.includes('bebida') || catLow.includes('gaseosa');
+        document.getElementById('dcCremas').parentElement.style.display = esBebida ? 'none' : '';
+        document.getElementById('dcBebida').parentElement.style.display = esBebida ? 'none' : '';
+
         const seleccionadas = it.cremas || [];
         document.querySelectorAll('#dcCremas input').forEach(cb => {
             cb.checked = seleccionadas.includes(cb.value);

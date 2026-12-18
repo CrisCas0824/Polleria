@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -226,6 +226,10 @@ function mostrarDetalleModal(id) {
     document.getElementById('detCat').textContent = p.nombreCategoria.toUpperCase();
     document.getElementById('detDesc').textContent = p.descripcion || '';
     const disp = document.getElementById('detDisp'); disp.className = `detail-status-pill ${agotado ? 'agotado' : ''}`; disp.textContent = agotado ? 'â— Agotado en esta sede' : 'â— Disponible';
+    const catLow = (p.nombreCategoria || '').toLowerCase();
+    const esBebida = catLow.includes('bebida') || catLow.includes('gaseosa');
+    document.getElementById('detCremas').parentElement.style.display = esBebida ? 'none' : '';
+    document.getElementById('detBebida').parentElement.style.display = esBebida ? 'none' : '';
     document.querySelectorAll('#detCremas input').forEach(cb => { cb.checked = false; cb.disabled = agotado; cb.closest('.crema-pill').classList.remove('selected'); });
     const bebidas = catalogoActual.filter(x => ((x.nombreCategoria || '').toLowerCase().includes('bebida') || (x.nombreCategoria || '').toLowerCase().includes('gaseosa')) && Number(x.stockActual) > 0 && x.idProducto !== p.idProducto);
     const selBeb = document.getElementById('detBebida');
