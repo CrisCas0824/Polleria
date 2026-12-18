@@ -1,0 +1,109 @@
+package com.brasaschicken.salon;
+
+import jakarta.servlet.http.HttpServletRequest;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.core.env.Environment;
+import org.springframework.http.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/salon/sesion")
+public class AccesoSalon {
+    public record Usuario(int empleado, int sede, String rol) {}
+    public record Credenciales(String correo, String clave) {}
+    private record Sesion(Usuario usuario, Instant vence) {}
+    private final Map<String,Sesion> sesiones = new ConcurrentHashMap<>();
+    private final SecureRandom random = new SecureRandom();
+    private final Environment env;
+    private final JdbcTemplate db;
+    private final HttpServletRequest request;
+
+    public AccesoSalon(Environment env, JdbcTemplate db, HttpServletRequest request) {
+        this.env=env;
+        this.db=db;
+        this.request=request;
+    }
+
+    private void verificarModo() {
+        if (!env.matchesProfiles("salon-demo") || !Set.of("127.0.0.1","::1","0:0:0:0:0:0:0:1").contains(request.getRemoteAddr()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+
+    private ResponseStatusException denegado() {
+        return new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+    }
+
+    private Usuario buscar(String correo, String rol) {
+        return db.query("""
+            SELECT e.idEmpleado,e.idSede,r.codigo
+            FROM persona p JOIN rol r USING(idRol) JOIN empleado e USING(idPersona)
+            JOIN sede s ON s.idSede=e.idSede
+            WHERE p.correo=? AND r.codigo=? AND p.estado=1 AND s.estado=1
+            AND p.contrasena='SIN_ACCESO_SALON_DEMO'
+            """,(rs,i)->new Usuario(rs.getInt(1),rs.getInt(2),rs.getString(3)),correo,rol)
+            .stream().findFirst().orElseThrow(this::denegado);
+    }
+
+    @PostMapping
+    public ResponseEntity<Map<String,Object>> entrar(@RequestBody Credenciales datos) {
+        verificarModo();
+        String correo=Objects.toString(datos.correo(),"").strip().toLowerCase(Locale.ROOT);
+        String rol=switch(correo) {
+            case "mesero@prueba.com" -> "MESERO";
+            case "cocina@prueba.com" -> "COCINA";
+            default -> throw denegado();
+        };
+        String clave=env.getProperty("salon.demo."+rol.toLowerCase(Locale.ROOT),"");
+        if (clave.length()<10 || clave.equals(env.getProperty("salon.demo."+(rol.equals("MESERO")?"cocina":"mesero"))))
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        if (!MessageDigest.isEqual(clave.getBytes(StandardCharsets.UTF_8),
+                Objects.toString(datos.clave(),"").getBytes(StandardCharsets.UTF_8))) throw denegado();
+        Usuario usuario=buscar(correo,rol);
+        sesiones.values().removeIf(s->!s.vence().isAfter(Instant.now()));
+        byte[] bytes=new byte[32];
+        random.nextBytes(bytes);
+        String token=HexFormat.of().formatHex(bytes);
+        sesiones.put(token,new Sesion(usuario,Instant.now().plusSeconds(7200)));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("token",token,"usuario",usuario));
+    }
+
+    private String token() {
+        String valor=request.getHeader("Authorization");
+        if (valor==null || !valor.startsWith("Bearer ")) throw denegado();
+        return valor.substring(7);
+    }
+
+    @GetMapping
+    public Usuario actual() {
+        verificarModo();
+        String llave=token();
+        Sesion sesion=sesiones.get(llave);
+        if (sesion==null || !sesion.vence().isAfter(Instant.now())) {
+            sesiones.remove(llave);
+            throw denegado();
+        }
+        Usuario u=sesion.usuario();
+        String correo=u.rol().equals("MESERO")?"mesero@prueba.com":"cocina@prueba.com";
+        if (!u.equals(buscar(correo,u.rol()))) throw denegado();
+        return u;
+    }
+
+    public Usuario exigir(int sede,String rol) {
+        Usuario u=actual();
+        if (u.sede()!=sede || (rol!=null && !rol.equals(u.rol())))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        return u;
+    }
+
+    @DeleteMapping
+    public void salir() {
+        sesiones.remove(token());
+    }
+}

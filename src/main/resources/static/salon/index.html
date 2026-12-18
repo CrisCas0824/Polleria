@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salón y cocina · Bros Chicken</title>
+<link rel="stylesheet" href="salon.css">
+<script defer src="salon.js"></script>
+<script defer src="atencion.js"></script>
+</head>
+<body>
+<section id="entrada">
+<form id="login">
+<img src="../images/bros-chicken-logo.png" alt="Bros Chicken">
+<small>ACCESO DEL PERSONAL</small>
+<h1>Iniciar sesión</h1>
+<p>Ingresa con tu cuenta de salón o cocina.</p>
+<label>Correo electrónico<input type="email" id="correo" autocomplete="username" required placeholder="nombre@prueba.com"></label>
+<label>Contraseña<input type="password" id="clave" autocomplete="current-password" required maxlength="150" placeholder="Tu contraseña"></label>
+<div id="mensaje" role="alert"></div>
+<button class="primary" type="submit">Iniciar sesión →</button>
+<small>Entorno de práctica · Módulo 3</small>
+</form>
+</section>
+<div id="terminal" hidden>
+<header>
+<img src="../images/bros-chicken-logo.png" alt="Bros Chicken">
+<div><strong id="perfil">Atención en salón</strong><select aria-label="Sede" id="sede"></select></div>
+<nav aria-label="Área de trabajo">
+<button data-tab="mesas">Mesas</button><button data-tab="carta">Tomar pedido</button><button data-tab="recojos">Recojos</button><button data-tab="agenda">Reservas</button><button data-tab="cocina">Cocina</button>
+</nav><button id="salir">Cerrar sesión</button></header>
+<div role="alert" id="error" hidden></div>
+<main><section id="panel">Cargando mesas…</section><aside hidden></aside></main>
+<div role="status" id="aviso" hidden></div>
+<dialog id="reserva">
+<form id="reservar">
+<h2>Reservar mesa</h2>
+<p>La mesa se apartará desde ahora hasta que recibas al cliente o canceles la reserva.</p>
+<label>Mesa disponible<select id="libre" required></select></label>
+<label>Nombre del cliente<input id="cliente" maxlength="80" required placeholder="Nombre y apellido"></label>
+<label>Teléfono de contacto<input id="telefono" type="tel" maxlength="20" pattern="[0-9 ]{7,20}" placeholder="Opcional"></label>
+<label>Personas<input id="personas" type="number" min="1" value="2" required></label>
+<label>Fecha y hora de llegada<input type="datetime-local" id="llegada" required></label>
+<p id="problema" role="alert"></p>
+<div class="row"><button type="button" id="cancelar">Volver</button><button class="primary">Guardar reserva</button></div>
+</form>
+</dialog>
+<dialog id="accion"><form id="formAccion"><div id="contenido"></div><p role="alert" id="conflicto"></p>
+<div class="row"><button type="button" onclick="this.closest('dialog').close()">Volver</button><button class="primary" id="aceptar">Confirmar</button></div>
+</form></dialog>
+</div></body></html>
