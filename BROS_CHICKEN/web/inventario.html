@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Bros Chicken | Panel de Sede</title>
+    <link rel="stylesheet" href="css/estilos.css?v=15">
+    <style>
+        .admin-sidebar { transition: width 0.2s ease; }
+        .admin-main { transition: margin-left 0.2s ease, width 0.2s ease; }
+        .admin-sidebar.collapsed { width: 76px; }
+        .admin-sidebar.collapsed ~ .admin-main { margin-left: 76px; width: calc(100% - 76px); }
+        .admin-sidebar.collapsed .aside-brand span,
+        .admin-sidebar.collapsed .nav-label,
+        .admin-sidebar.collapsed .gerente-user-text { display: none; }
+        .admin-sidebar.collapsed .aside-brand { justify-content: center; padding: 14px 8px; }
+        .admin-sidebar.collapsed nav a { justify-content: center; padding: 12px 8px; }
+        .admin-sidebar.collapsed .gerente-bottom-bar { flex-direction: column; gap: 8px; padding: 10px 6px; }
+        .sidebar-toggle-btn {
+            position: absolute; top: 24px; right: 10px;
+            width: 26px; height: 26px; border-radius: 50%;
+            border: 1px solid #333; background: #1a1a1a; color: #ccc;
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 5;
+        }
+        .admin-sidebar.collapsed .sidebar-toggle-btn { right: 50%; transform: translateX(50%); top: 64px; }
+        td.nowrap { white-space: nowrap; }
+        .gerente-bottom-bar {
+            margin-top: auto; padding: 12px 14px;
+            border-top: 1px solid #242424; background: #111111;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .alert-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .inv-alert-card {
+            background: #fff; border: 1px solid #e8e8e8; border-radius: 10px;
+            padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+        }
+        .inv-alert-card.danger { border-color: #fca5a5; }
+        .inv-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
+        .inv-kpi {
+            background: #fff; border: 1px solid #eaeaea; border-radius: 10px;
+            padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+        }
+        .inv-kpi strong { font: 700 22px "Oswald", sans-serif; color: var(--black); }
+        .inv-kpi span { font-size: 12px; color: #666; }
+        .estado-dot {
+            display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+            border-radius: 999px; font-size: 11px; font-weight: 700; background: #f5f5f5; color: #222;
+            white-space: nowrap;
+        }
+        .estado-dot i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+        .dots-btn {
+            width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent;
+            color: #555; display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.15s;
+        }
+        .dots-btn:hover, .dots-btn.active { background: #f3f3f3; color: var(--red); }
+        .row-menu-pop {
+            position: fixed; min-width: 170px; background: #ffffff;
+            border: 1px solid #eeeeee; border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.14); padding: 6px;
+            display: none; z-index: 2000;
+        }
+        .row-menu-pop.open { display: grid; gap: 2px; }
+        .row-menu-item {
+            border: none; background: transparent; width: 100%; text-align: left;
+            padding: 10px 12px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; gap: 10px;
+            font: 600 13px "DM Sans", sans-serif; color: #222;
+        }
+        .row-menu-item:hover { background: #f7f7f7; }
+        .row-menu-item.danger { color: var(--red); }
+        .row-menu-item.danger:hover { background: #fef2f2; }
+        .row-menu-item.ok { color: #16a34a; }
+        .row-menu-item.ok:hover { background: #f0fdf4; }
+
+        .pc-toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 12px; padding: 18px 20px;
+        }
+        .pc-search-wrap { position: relative; min-width: 240px; flex: 1; max-width: 300px; }
+        .pc-search-wrap svg {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            color: #666; pointer-events: none;
+        }
+        .pc-search-wrap input {
+            width: 100%; height: 40px; padding: 0 12px 0 38px;
+            border: 1px solid #dcdcdc; border-radius: 8px; font: 400 13px "DM Sans", sans-serif;
+        }
+        .pc-edit-btn {
+            width: 34px; height: 34px; border-radius: 8px; border: 1px solid #e5e5e5;
+            background: #fff; color: #444; display: inline-flex; align-items: center;
+            justify-content: center; cursor: pointer; transition: 0.15s;
+        }
+        .pc-edit-btn:hover { border-color: var(--red); color: var(--red); background: #fff5f5; }
+        .switch-dark { position: relative; display: inline-block; width: 42px; height: 22px; }
+        .switch-dark input { opacity: 0; width: 0; height: 0; }
+        .switch-dark span {
+            position: absolute; inset: 0; background: #d4d4d8; border-radius: 999px;
+            cursor: pointer; transition: 0.2s;
+        }
+        .switch-dark span::before {
+            content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+            background: #fff; border-radius: 50%; transition: 0.2s;
+        }
+        .switch-dark input:checked + span { background: #111111; }
+        .switch-dark input:checked + span::before { transform: translateX(20px); }
+        .badge-desc {
+            display: inline-block; background: #f59e0b; color: #111;
+            font: 700 11px "DM Sans", sans-serif; padding: 4px 8px; border-radius: 4px;
+        }
+        .badge-kardex {
+            display: inline-block; padding: 4px 10px; border-radius: 999px;
+            font: 700 11px "DM Sans", sans-serif;
+        }
+        .badge-kardex.in { background: #dcfce7; color: #166534; }
+        .badge-kardex.out { background: #fee2e2; color: #991b1b; }
+        .badge-kardex.sale { background: #e0f2fe; color: #075985; }
+        @media (max-width: 900px) { .alert-card-grid, .inv-kpi-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar" id="gerenteSidebar">
+        <button type="button" class="sidebar-toggle-btn" id="btnToggleSidebar" onclick="toggleSidebar()" title="Contraer/Expandir">&lsaquo;</button>
+        <div class="aside-brand">
+            <img src="images/logo-bros-chicken.jpg" alt="Bros Chicken">
+            <span>Bros Chicken</span>
+        </div>
+
+        <nav id="navSidebar" style="margin-top:12px;">
+            <a href="javascript:void(0)" id="navInventario" class="active" onclick="mostrarSeccion('inventario')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/><path d="M6 18h12"/><path d="M6 14h12"/><rect width="12" height="12" x="6" y="10"/></svg>
+                <span class="nav-label">Inventario en Tienda</span>
+            </a>
+            <a href="javascript:void(0)" id="navPromociones" onclick="mostrarSeccion('promociones')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                <span class="nav-label">Promociones</span>
+            </a>
+            <a href="javascript:void(0)" id="navKardex" onclick="mostrarSeccion('kardex')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span class="nav-label">Kardex</span>
+            </a>
+            <a href="javascript:void(0)" id="navDespachos" onclick="mostrarSeccion('despachos')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                <span class="nav-label">Despachos Delivery</span>
+            </a>
+            <a href="javascript:void(0)" id="navAuditoria" onclick="mostrarSeccion('auditoria')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span class="nav-label">Auditor&iacute;a</span>
+            </a>
+        </nav>
+
+        <div class="gerente-bottom-bar">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div style="width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font:700 12px 'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; flex-shrink:0;">GE</div>
+                <div class="gerente-user-text" style="min-width:0;">
+                    <b id="bottomRolNombre" style="display:block; color:#fff; font-size:12px;">Gerente</b>
+                    <small id="bottomSedeNombre" style="color:#888; font-size:11px;">Sede</small>
+                </div>
+            </div>
+            <button type="button" onclick="cerrarSesion()" title="Cerrar sesion" style="border:none; background:transparent; color:#999; cursor:pointer; padding:4px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-header">
+            <div>
+                <p id="headerBreadcrumb">GERENTE / INVENTARIO EN TIENDA</p>
+                <h1 id="headerTitulo">INVENTARIO EN TIENDA</h1>
+            </div>
+            <div id="selectorAdminWrap" style="display:none;">
+                <select id="selectSede" style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px;"></select>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div id="alertaInv"></div>
+
+            <!-- ==================== SECCION 1: INVENTARIO EN TIENDA ==================== -->
+            <div id="seccionInventario">
+                <div class="alert-card-grid">
+                    <div class="inv-alert-card">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            <div>
+                                <b style="font-size:12px; display:block;">STOCK BAJO</b>
+                                <small style="color:#666;" id="avisoBajo">0 productos necesitan atenci&oacute;n.</small>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="filtrarPorEstado('Stock bajo')">Ver productos</button>
+                    </div>
+                    <div class="inv-alert-card danger">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            <div>
+                                <b style="font-size:12px; display:block; color:var(--red);">AGOTADO</b>
+                                <small style="color:var(--red);" id="avisoAgotado">0 productos no disponibles para vender.</small>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm" style="background:transparent; color:var(--red); font-weight:700;" onclick="filtrarPorEstado('Agotado')">Ver agotados</button>
+                    </div>
+                </div>
+
+                <div class="inv-kpi-grid">
+                    <div class="inv-kpi">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        <div><strong id="kpiTotal">0</strong> <span>productos de venta</span></div>
+                    </div>
+                    <div class="inv-kpi">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>
+                        <div><strong id="kpiDisponibles">0</strong> <span>con stock disponible</span></div>
+                    </div>
+                    <div class="inv-kpi">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5 11v9h14v-9"/></svg>
+                        <div><strong id="kpiSede" style="font-size:20px;">-</strong> <span>stock directo en tienda</span></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head" style="flex-wrap:wrap; gap:10px;">
+                        <input type="text" id="buscarStock" placeholder="Buscar producto o codigo.." oninput="renderStock()"
+                            style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px; min-width:240px; flex:1; max-width:340px;">
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <select id="filtroCat" onchange="renderStock()" style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px;"></select>
+                            <select id="filtroEstado" onchange="renderStock()" style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px;">
+                                <option value="">Todos los estados</option>
+                                <option value="Stock disponible">Stock disponible</option>
+                                <option value="Stock bajo">Stock bajo</option>
+                                <option value="Agotado">Agotado</option>
+                            </select>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalProd()" style="height:38px; padding:0 16px;">+ Nuevo producto</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Codigo</th>
+                                    <th>Producto</th>
+                                    <th>Categoria</th>
+                                    <th>Precio</th>
+                                    <th>Stock actual</th>
+                                    <th>Stock minimo</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbStock"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SECCION 2: PROMOCIONES ==================== -->
+            <div id="seccionPromociones" style="display:none;">
+                <div class="panel">
+                    <div class="pc-toolbar">
+                        <div class="pc-search-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="buscarPromo" placeholder="Buscar campa&ntilde;a o combo.." oninput="renderPromociones()">
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="abrirModalPromo()" style="height:40px;">+ Nueva promoci&oacute;n</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Campa&ntilde;a / Combo</th>
+                                    <th>Producto</th>
+                                    <th>Descuento</th>
+                                    <th>Vigencia</th>
+                                    <th>Activa</th>
+                                    <th>Acci&oacute;n</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbPromociones"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SECCION 3: KARDEX (PARTE 4) ==================== -->
+            <div id="seccionKardex" style="display:none;">
+                <div class="panel">
+                    <div class="pc-toolbar">
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                            <select id="kardexFiltroProd" class="pc-select" onchange="cargarKardex()" style="height:40px; padding:0 12px; border:1px solid #dcdcdc; border-radius:8px;"></select>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="abrirModalKardex()" style="height:40px;">+ Registrar movimiento</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Producto</th>
+                                    <th>Tipo</th>
+                                    <th>Cantidad</th>
+                                    <th>Stock resultante</th>
+                                    <th>Responsable</th>
+                                    <th>Observaci&oacute;n</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbKardex"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SECCION 4: DESPACHOS DELIVERY (PARTE 4) ==================== -->
+            <div id="seccionDespachos" style="display:none;">
+                <div class="panel">
+                    <div class="pc-toolbar">
+                        <div>
+                            <h3 style="margin:0; font:700 18px 'Oswald',sans-serif;">LOG&Iacute;STICA DE DESPACHO</h3>
+                            <small style="color:#666;">Asigna repartidores de la sede y controla el avance del delivery.</small>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="cargarDespachos()">Actualizar</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Pedido</th>
+                                    <th>Cliente</th>
+                                    <th>Direcci&oacute;n / Tel&eacute;fono</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Repartidor</th>
+                                    <th>Acci&oacute;n</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbDespachos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SECCION 5: AUDITORIA (PARTE 4) ==================== -->
+            <div id="seccionAuditoria" style="display:none;">
+                <div class="panel">
+                    <div class="pc-toolbar">
+                        <div class="pc-search-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="buscarAuditoria" placeholder="Filtrar bit&aacute;cora.." oninput="renderAuditoria()">
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="cargarAuditoria()">Actualizar</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha y hora</th>
+                                    <th>Sede</th>
+                                    <th>Usuario</th>
+                                    <th>Acci&oacute;n</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbAuditoria"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Menu contextual 3 puntos (Inventario) -->
+<div class="row-menu-pop" id="rowMenuPop"></div>
+
+<!-- Modal Nuevo Producto -->
+<div class="modal-backdrop" id="modalProd" onclick="if(event.target===this)cerrarModalProd()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>Nuevo producto</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalProd()">&times;</button>
+        </div>
+        <form id="formProd">
+            <div class="modal-body" style="display:grid; gap:14px;">
+                <div id="alertaModalProd"></div>
+                <div class="campo"><label>Nombre</label><input type="text" id="npNombre" required placeholder="Ej: Alitas BBQ"></div>
+                <div class="campo"><label>Descripci&oacute;n</label><input type="text" id="npDesc" placeholder="Descripci&oacute;n corta"></div>
+                <div class="campo"><label>Categor&iacute;a</label><select id="npCat" required></select></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="campo"><label>Precio oficial (S/)</label><input type="number" step="0.01" min="0.01" id="npPrecio" required placeholder="0.00"></div>
+                    <div class="campo"><label>Stock m&iacute;nimo</label><input type="number" min="0" value="5" id="npMin" required></div>
+                </div>
+                <div class="campo">
+                    <label>Imagen</label>
+                    <select id="npImg">
+                        <option value="images/chicken.jpg">Pollo a la Brasa</option>
+                        <option value="images/original-half.jpg">1/2 Pollo</option>
+                        <option value="images/original-hero.jpg">1/4 de Pollo</option>
+                        <option value="images/original-mostrito.jpg">Mostrito</option>
+                        <option value="images/original-broaster.jpg">Pollo Broaster</option>
+                        <option value="images/saltado.jpg">Lomo Saltado</option>
+                        <option value="images/chaufa.jpg">Arroz Chaufa</option>
+                        <option value="images/noodles.jpg">Tallarin Saltado</option>
+                        <option value="images/broaster.jpg">Mollejitas / Parrilla</option>
+                        <option value="images/yellow-soda.jpg">Inca Kola</option>
+                        <option value="images/soda.jpg">Coca Cola</option>
+                        <option value="images/drink.jpg">Chicha / Limonada</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalProd()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar producto</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Editar Producto y Stock de Sede -->
+<div class="modal-backdrop" id="modalEditStock" onclick="if(event.target===this)cerrarEditStock()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="editStockTitulo">Editar producto</h3>
+            <button type="button" class="modal-close" onclick="cerrarEditStock()">&times;</button>
+        </div>
+        <form id="formEditStock">
+            <div class="modal-body" style="display:grid; gap:14px;">
+                <div id="alertaEditStock"></div>
+                <input type="hidden" id="editProdId">
+                <input type="hidden" id="editProdDesc">
+                <input type="hidden" id="editProdImg">
+                <div class="campo"><label>Producto</label><input type="text" id="editProdNombre" required></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="campo"><label>Categor&iacute;a</label><select id="editProdCat" required></select></div>
+                    <div class="campo"><label>Precio (S/)</label><input type="number" step="0.01" min="0.01" id="editProdPrecio" required></div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="campo"><label>Stock actual</label><input type="number" min="0" id="editStockVal" required></div>
+                    <div class="campo"><label>Stock m&iacute;nimo</label><input type="number" min="0" id="editStockMinVal" required></div>
+                </div>
+                <label style="display:flex; align-items:center; gap:10px; font-size:13px; cursor:pointer;">
+                    <input type="checkbox" id="editDispVal" style="accent-color:var(--red);">
+                    <span>Disponible para la venta en esta sede</span>
+                </label>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarEditStock()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Nueva / Editar Promocion -->
+<div class="modal-backdrop" id="modalPromo" onclick="if(event.target===this)cerrarModalPromo()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <small style="display:block; font-size:10px; font-weight:700; letter-spacing:0.1em; color:var(--red);">CAMPA&Ntilde;AS Y COMBOS</small>
+                <h3 id="tituloModalPromo">NUEVA PROMOCI&Oacute;N</h3>
+            </div>
+            <button type="button" class="modal-close" onclick="cerrarModalPromo()">&times;</button>
+        </div>
+        <form id="formPromo">
+            <div class="modal-body" style="display:grid; gap:14px;">
+                <div id="alertaModalPromo"></div>
+                <input type="hidden" id="promoId">
+                <div class="campo"><label>Nombre de campa&ntilde;a o combo</label><input type="text" id="promoNombre" required placeholder="Ej: Martes de Mostrito"></div>
+                <div class="campo"><label>Producto terminado / combo</label><select id="promoProd" required></select></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="campo"><label>Descuento (%)</label><input type="number" step="0.01" min="1" max="100" id="promoDesc" value="10" required></div>
+                    <div class="campo">
+                        <label>Imagen de la promoci&oacute;n</label>
+                        <select id="promoImg">
+                            <option value="">Usar imagen del producto</option>
+                            <option value="images/original-mostrito.jpg">Mostrito Promo</option>
+                            <option value="images/chicken.jpg">Pollo a la Brasa</option>
+                            <option value="images/original-half.jpg">1/2 Pollo a la Brasa</option>
+                            <option value="images/original-hero.jpg">1/4 de Pollo</option>
+                            <option value="images/original-broaster.jpg">Pollo Broaster</option>
+                            <option value="images/saltado.jpg">Lomo Saltado</option>
+                            <option value="images/chaufa.jpg">Arroz Chaufa</option>
+                            <option value="images/noodles.jpg">Tallarin Saltado</option>
+                            <option value="images/yellow-soda.jpg">Inca Kola</option>
+                            <option value="images/soda.jpg">Coca Cola</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="campo"><label>Desde</label><input type="date" id="promoDesde" required></div>
+                    <div class="campo"><label>Hasta</label><input type="date" id="promoHasta" required></div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalPromo()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar promoci&oacute;n</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Registrar Movimiento Kardex -->
+<div class="modal-backdrop" id="modalKardex" onclick="if(event.target===this)cerrarModalKardex()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>Registrar movimiento de Kardex</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalKardex()">&times;</button>
+        </div>
+        <form id="formKardex">
+            <div class="modal-body" style="display:grid; gap:14px;">
+                <div id="alertaModalKardex"></div>
+                <div class="campo"><label>Producto</label><select id="kxProd" required></select></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="campo">
+                        <label>Tipo de movimiento</label>
+                        <select id="kxTipo" required>
+                            <option value="INGRESO_TIENDA">Ingreso a tienda (+)</option>
+                            <option value="AJUSTE_ENCARGADO">Ajuste / merma (-)</option>
+                        </select>
+                    </div>
+                    <div class="campo"><label>Cantidad</label><input type="number" min="1" value="1" id="kxCant" required></div>
+                </div>
+                <div class="campo"><label>Observaci&oacute;n</label><input type="text" id="kxObs" required minlength="4" placeholder="Ej: Reposicion de almacen central"></div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalKardex()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Registrar movimiento</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let stockActualLista = [];
+let promocionesLista = [];
+let auditoriaLista = [];
+let categoriasLista = [];
+let sedesLista = [];
+let repartidoresLista = [];
+let sedeActivaId = 1;
+let rolActual = 'GERENTE';
+
+function toggleSidebar() {
+    const sb = document.getElementById('gerenteSidebar');
+    const btn = document.getElementById('btnToggleSidebar');
+    sb.classList.toggle('collapsed');
+    btn.innerHTML = sb.classList.contains('collapsed') ? '&rsaquo;' : '&lsaquo;';
+}
+
+function mostrarMsgInv(txt, err = false) {
+    document.getElementById('alertaInv').innerHTML = `<div class="${err ? 'alerta-error' : 'alerta-ok'}">${txt}</div>`;
+    setTimeout(() => { document.getElementById('alertaInv').innerHTML = ''; }, 3000);
+}
+
+function mostrarSeccion(sec) {
+    const map = {
+        inventario: { el: 'seccionInventario', nav: 'navInventario', titulo: 'INVENTARIO EN TIENDA' },
+        promociones: { el: 'seccionPromociones', nav: 'navPromociones', titulo: 'GESTI\u00d3N DE PROMOCIONES' },
+        kardex: { el: 'seccionKardex', nav: 'navKardex', titulo: 'KARDEX DE MOVIMIENTOS' },
+        despachos: { el: 'seccionDespachos', nav: 'navDespachos', titulo: 'DESPACHOS DELIVERY' },
+        auditoria: { el: 'seccionAuditoria', nav: 'navAuditoria', titulo: 'AUDITOR\u00cdA DE SEDE' }
+    };
+    Object.keys(map).forEach(k => {
+        document.getElementById(map[k].el).style.display = (k === sec) ? '' : 'none';
+        document.getElementById(map[k].nav).classList.toggle('active', k === sec);
+    });
+    const prefijo = rolActual === 'ADMINISTRADOR' ? 'ADMINISTRADOR' : 'GERENTE';
+    document.getElementById('headerBreadcrumb').textContent = `${prefijo} / ${map[sec].titulo}`;
+    document.getElementById('headerTitulo').textContent = map[sec].titulo;
+
+    if (sec === 'promociones') cargarPromociones();
+    if (sec === 'kardex') cargarKardex();
+    if (sec === 'despachos') cargarDespachos();
+    if (sec === 'auditoria') cargarAuditoria();
+}
+
+async function init() {
+    const sesion = await fetch('/api/sesion/actual').then(r => r.json());
+    if (!sesion.autenticado || (sesion.rol !== 'GERENTE' && sesion.rol !== 'ADMINISTRADOR')) {
+        window.location.href = 'index.html';
+        return;
+    }
+    rolActual = sesion.rol;
+    if (sesion.rol === 'ADMINISTRADOR') {
+        document.getElementById('selectorAdminWrap').style.display = '';
+        document.getElementById('bottomRolNombre').textContent = 'Administrador';
+    }
+
+    const [sedes, cats] = await Promise.all([
+        fetch('/api/sedes').then(r => r.json()),
+        fetch('/api/categorias?soloActivas=true').then(r => r.json())
+    ]);
+    sedesLista = sedes;
+    categoriasLista = cats;
+
+    const sel = document.getElementById('selectSede');
+    sel.innerHTML = sedes.map(s => `<option value="${s.idSede}">${s.nombre}</option>`).join('');
+    sedeActivaId = (sesion.rol === 'GERENTE' && sesion.idSede) ? sesion.idSede : (sedes[0]?.idSede || 1);
+    sel.value = String(sedeActivaId);
+    sel.addEventListener('change', () => {
+        sedeActivaId = Number(sel.value);
+        cargarStock();
+        cargarPromociones();
+        cargarKardex();
+        cargarDespachos();
+        cargarAuditoria();
+    });
+
+    document.getElementById('filtroCat').innerHTML = `<option value="">Todas las categorias</option>` +
+        cats.map(c => `<option value="${c.idCategoria}">${c.nombre}</option>`).join('');
+    const optCats = cats.map(c => `<option value="${c.idCategoria}">${c.nombre}</option>`).join('');
+    document.getElementById('npCat').innerHTML = optCats;
+    document.getElementById('editProdCat').innerHTML = optCats;
+
+    await cargarStock();
+}
+
+async function cargarStock() {
+    const res = await fetch(`/api/stock/${sedeActivaId}`);
+    if (!res.ok) return;
+    stockActualLista = await res.json();
+
+    const nombreSede = stockActualLista[0]?.nombreSede
+        || (sedesLista.find(s => Number(s.idSede) === Number(sedeActivaId))?.nombre)
+        || 'Sede asignada';
+    document.getElementById('bottomSedeNombre').textContent = nombreSede;
+    document.getElementById('kpiSede').textContent = nombreSede;
+
+    const total = stockActualLista.length;
+    const agotados = stockActualLista.filter(s => s.estadoStock === 'Agotado').length;
+    const bajos = stockActualLista.filter(s => s.estadoStock === 'Stock bajo').length;
+    const disponibles = stockActualLista.filter(s => Number(s.stockActual) > 0).length;
+
+    document.getElementById('kpiTotal').textContent = total;
+    document.getElementById('kpiDisponibles').textContent = disponibles;
+    document.getElementById('avisoBajo').textContent = `${bajos} producto(s) necesitan atenci\u00f3n.`;
+    document.getElementById('avisoAgotado').textContent = `${agotados} producto(s) no disponibles para vender.`;
+
+    const optProds = stockActualLista.map(s => `<option value="${s.idProducto}">${s.nombreProducto}</option>`).join('');
+    document.getElementById('promoProd').innerHTML = optProds;
+    document.getElementById('kxProd').innerHTML = optProds;
+    document.getElementById('kardexFiltroProd').innerHTML = `<option value="">Todos los productos</option>` + optProds;
+
+    renderStock();
+}
+
+function filtrarPorEstado(estado) {
+    const sel = document.getElementById('filtroEstado');
+    sel.value = sel.value === estado ? '' : estado;
+    renderStock();
+}
+
+function renderStock() {
+    const q = document.getElementById('buscarStock').value.trim().toLowerCase();
+    const idCat = document.getElementById('filtroCat').value;
+    const est = document.getElementById('filtroEstado').value;
+    const filtrados = stockActualLista.filter(s => {
+        const codFmt = `PRD-${String(s.idProducto).padStart(3, '0')}`;
+        return (!q || s.nombreProducto.toLowerCase().includes(q) || s.codigo.toLowerCase().includes(q) || codFmt.toLowerCase().includes(q))
+            && (!idCat || String(s.idCategoria) === idCat)
+            && (!est || s.estadoStock === est);
+    });
+    document.getElementById('tbStock').innerHTML = filtrados.map(s => {
+        const codFmt = `PRD-${String(s.idProducto).padStart(3, '0')}`;
+        const dotColor = (s.estadoStock === 'Agotado' || s.estadoStock === 'Stock bajo') ? 'var(--red)' : '#111111';
+        return `<tr>
+            <td class="nowrap">${codFmt}</td>
+            <td><b>${s.nombreProducto}</b></td>
+            <td>${s.nombreCategoria}</td>
+            <td class="nowrap"><b>S/ ${Number(s.precio || 0).toFixed(2)}</b></td>
+            <td class="nowrap"><b>${s.stockActual}</b> unid.</td>
+            <td class="nowrap">${s.stockMinimo} unid.</td>
+            <td class="nowrap"><span class="estado-dot"><i style="background:${dotColor};"></i>${s.estadoStock}</span></td>
+            <td style="text-align:center;">
+                <button type="button" class="dots-btn" onclick="abrirMenuFila(event, ${s.idProducto})" title="Acciones">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                </button>
+            </td>
+        </tr>`;
+    }).join('') || `<tr><td colspan="8">No hay productos que coincidan con los filtros.</td></tr>`;
+}
+
+function abrirMenuFila(e, idProducto) {
+    e.stopPropagation();
+    const s = stockActualLista.find(x => x.idProducto === idProducto);
+    if (!s) return;
+    const pop = document.getElementById('rowMenuPop');
+    const sinVentas = Number(s.totalVendidos || 0) === 0;
+    const nomEsc = s.nombreProducto.replace(/'/g, "\\'");
+    pop.innerHTML = `
+        <button type="button" class="row-menu-item" onclick="cerrarMenuFila(); abrirEditStock(${s.idProducto})">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Editar
+        </button>
+        <button type="button" class="row-menu-item" onclick="cerrarMenuFila(); verKardexProducto(${s.idProducto})">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Ver Kardex
+        </button>
+        <button type="button" class="row-menu-item ${s.disponible ? 'danger' : 'ok'}" onclick="cerrarMenuFila(); toggleDisponible(${s.idProducto}, ${!s.disponible})">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            ${s.disponible ? 'Desactivar' : 'Activar'}
+        </button>
+        ${sinVentas ? `
+        <button type="button" class="row-menu-item danger" onclick="cerrarMenuFila(); eliminarProducto(${s.idProducto}, '${nomEsc}')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Eliminar
+        </button>` : ''}`;
+    const rect = e.currentTarget.getBoundingClientRect();
+    pop.classList.add('open');
+    let top = rect.bottom + 6;
+    if (top + (pop.offsetHeight || 160) > window.innerHeight - 10) top = rect.top - (pop.offsetHeight || 160) - 6;
+    pop.style.top = top + 'px';
+    pop.style.left = Math.max(10, rect.right - (pop.offsetWidth || 170)) + 'px';
+}
+function cerrarMenuFila() { document.getElementById('rowMenuPop').classList.remove('open'); }
+document.addEventListener('click', cerrarMenuFila);
+window.addEventListener('scroll', cerrarMenuFila, true);
+
+function verKardexProducto(idProducto) {
+    document.getElementById('kardexFiltroProd').value = String(idProducto);
+    mostrarSeccion('kardex');
+}
+
+async function toggleDisponible(idProducto, disponible) {
+    const res = await fetch(`/api/stock/${sedeActivaId}/${idProducto}/disponible`, {
+        method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ disponible })
+    });
+    if (res.ok) cargarStock();
+}
+
+function abrirModalProd() {
+    document.getElementById('alertaModalProd').innerHTML = '';
+    document.getElementById('formProd').reset();
+    document.getElementById('modalProd').classList.add('open');
+}
+function cerrarModalProd() { document.getElementById('modalProd').classList.remove('open'); }
+
+document.getElementById('formProd').addEventListener('submit', async e => {
+    e.preventDefault();
+    const res = await fetch('/api/productos', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            idCategoria: Number(document.getElementById('npCat').value),
+            nombre: document.getElementById('npNombre').value.trim(),
+            descripcion: document.getElementById('npDesc').value.trim(),
+            precio: Number(document.getElementById('npPrecio').value),
+            stockMinimo: Number(document.getElementById('npMin').value),
+            imagen: document.getElementById('npImg').value
+        })
+    });
+    const data = await res.json();
+    if (!res.ok) { document.getElementById('alertaModalProd').innerHTML = `<div class="alerta-error">${data.error}</div>`; return; }
+    cerrarModalProd();
+    mostrarMsgInv(data.ok);
+    cargarStock();
+});
+
+function abrirEditStock(idProducto) {
+    const s = stockActualLista.find(x => x.idProducto === idProducto);
+    if (!s) return;
+    document.getElementById('alertaEditStock').innerHTML = '';
+    document.getElementById('editStockTitulo').textContent = `Editar: ${s.nombreProducto}`;
+    document.getElementById('editProdId').value = s.idProducto;
+    document.getElementById('editProdDesc').value = s.descripcion || '';
+    document.getElementById('editProdImg').value = s.imagen || 'images/chicken.jpg';
+    document.getElementById('editProdNombre').value = s.nombreProducto;
+    document.getElementById('editProdCat').value = s.idCategoria;
+    document.getElementById('editProdPrecio').value = Number(s.precio || 0).toFixed(2);
+    document.getElementById('editStockVal').value = s.stockActual;
+    document.getElementById('editStockMinVal').value = s.stockMinimo;
+    document.getElementById('editDispVal').checked = Boolean(s.disponible);
+    document.getElementById('modalEditStock').classList.add('open');
+}
+function cerrarEditStock() { document.getElementById('modalEditStock').classList.remove('open'); }
+
+document.getElementById('formEditStock').addEventListener('submit', async e => {
+    e.preventDefault();
+    const idProducto = document.getElementById('editProdId').value;
+    const resProd = await fetch(`/api/productos/${idProducto}`, {
+        method: 'PUT', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            idCategoria: Number(document.getElementById('editProdCat').value),
+            nombre: document.getElementById('editProdNombre').value.trim(),
+            descripcion: document.getElementById('editProdDesc').value,
+            precio: Number(document.getElementById('editProdPrecio').value),
+            imagen: document.getElementById('editProdImg').value,
+            stockMinimo: Number(document.getElementById('editStockMinVal').value)
+        })
+    });
+    const dataProd = await resProd.json();
+    if (!resProd.ok) { document.getElementById('alertaEditStock').innerHTML = `<div class="alerta-error">${dataProd.error}</div>`; return; }
+
+    const resStock = await fetch(`/api/stock/${sedeActivaId}/${idProducto}`, {
+        method: 'PUT', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ stockActual: Number(document.getElementById('editStockVal').value), disponible: document.getElementById('editDispVal').checked })
+    });
+    const dataStock = await resStock.json();
+    if (!resStock.ok) { document.getElementById('alertaEditStock').innerHTML = `<div class="alerta-error">${dataStock.error}</div>`; return; }
+    cerrarEditStock();
+    mostrarMsgInv('Producto y stock actualizados correctamente.');
+    cargarStock();
+});
+
+async function eliminarProducto(idProducto, nombre) {
+    if (!confirm(`¿Eliminar "${nombre}"? Solo es posible porque aun no tiene ventas.`)) return;
+    const res = await fetch(`/api/productos/${idProducto}`, { method: 'DELETE' });
+    const data = await res.json();
+    mostrarMsgInv(data.ok || data.error, !res.ok);
+    if (res.ok) cargarStock();
+}
+
+/* ===== PROMOCIONES ===== */
+async function cargarPromociones() {
+    promocionesLista = await fetch(`/api/promociones?idSede=${sedeActivaId}`).then(r => r.json());
+    renderPromociones();
+}
+
+function renderPromociones() {
+    const q = document.getElementById('buscarPromo').value.trim().toLowerCase();
+    const filtradas = promocionesLista.filter(pr => !q || pr.nombre.toLowerCase().includes(q) || pr.nombreProducto.toLowerCase().includes(q));
+    document.getElementById('tbPromociones').innerHTML = filtradas.map(pr => `
+        <tr>
+            <td><b>${pr.nombre}</b></td>
+            <td>${pr.nombreProducto}</td>
+            <td><span class="badge-desc">-${Number(pr.descuentoPorcentaje)}%</span></td>
+            <td class="nowrap">${pr.fechaInicio} &mdash; ${pr.fechaFin}</td>
+            <td>
+                <label class="switch-dark">
+                    <input type="checkbox" ${pr.activa ? 'checked' : ''} onchange="toggleEstadoPromo(${pr.idPromocion}, this.checked)">
+                    <span></span>
+                </label>
+            </td>
+            <td>
+                <button type="button" class="pc-edit-btn" onclick="abrirModalPromo(${pr.idPromocion})" title="Editar promoci&oacute;n">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+            </td>
+        </tr>
+    `).join('') || `<tr><td colspan="6">No hay promociones registradas.</td></tr>`;
+}
+
+function abrirModalPromo(idPromocion = null) {
+    document.getElementById('alertaModalPromo').innerHTML = '';
+    document.getElementById('formPromo').reset();
+    document.getElementById('promoId').value = idPromocion || '';
+    if (idPromocion) {
+        const pr = promocionesLista.find(x => x.idPromocion === idPromocion);
+        if (!pr) return;
+        document.getElementById('tituloModalPromo').textContent = 'EDITAR PROMOCI\u00d3N';
+        document.getElementById('promoNombre').value = pr.nombre;
+        document.getElementById('promoProd').value = pr.idProducto;
+        document.getElementById('promoDesc').value = pr.descuentoPorcentaje;
+        document.getElementById('promoDesde').value = pr.fechaInicio;
+        document.getElementById('promoHasta').value = pr.fechaFin;
+        document.getElementById('promoImg').value = pr.imagenPromo || '';
+    } else {
+        document.getElementById('tituloModalPromo').textContent = 'NUEVA PROMOCI\u00d3N';
+        const hoy = new Date().toISOString().slice(0, 10);
+        const mas7 = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+        document.getElementById('promoDesde').value = hoy;
+        document.getElementById('promoHasta').value = mas7;
+    }
+    document.getElementById('modalPromo').classList.add('open');
+}
+function cerrarModalPromo() { document.getElementById('modalPromo').classList.remove('open'); }
+
+document.getElementById('formPromo').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('promoId').value;
+    const res = await fetch(id ? `/api/promociones/${id}` : '/api/promociones', {
+        method: id ? 'PUT' : 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            idProducto: Number(document.getElementById('promoProd').value),
+            nombre: document.getElementById('promoNombre').value.trim(),
+            descuentoPorcentaje: Number(document.getElementById('promoDesc').value),
+            fechaInicio: document.getElementById('promoDesde').value,
+            fechaFin: document.getElementById('promoHasta').value,
+            imagen: document.getElementById('promoImg').value
+        })
+    });
+    const data = await res.json();
+    if (!res.ok) { document.getElementById('alertaModalPromo').innerHTML = `<div class="alerta-error">${data.error}</div>`; return; }
+    cerrarModalPromo();
+    mostrarMsgInv(data.ok);
+    cargarPromociones();
+});
+
+async function toggleEstadoPromo(idPromocion, activa) {
+    const res = await fetch(`/api/promociones/${idPromocion}/estado`, {
+        method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ activa })
+    });
+    if (res.ok) { mostrarMsgInv('Estado de promocion actualizado.'); cargarPromociones(); }
+}
+
+/* ===== KARDEX (PARTE 4) ===== */
+async function cargarKardex() {
+    const idProd = document.getElementById('kardexFiltroProd').value;
+    const url = `/api/kardex?idSede=${sedeActivaId}` + (idProd ? `&idProducto=${idProd}` : '');
+    const res = await fetch(url);
+    if (!res.ok) return;
+    const rows = await res.json();
+    document.getElementById('tbKardex').innerHTML = rows.map(m => {
+        const cls = m.tipoMovimiento === 'INGRESO_TIENDA' ? 'in' : (m.tipoMovimiento === 'VENTA' ? 'sale' : 'out');
+        const sign = Number(m.cantidad) > 0 ? `+${m.cantidad}` : m.cantidad;
+        return `<tr>
+            <td class="nowrap">${m.fechaFmt}</td>
+            <td><b>${m.nombreProducto}</b></td>
+            <td><span class="badge-kardex ${cls}">${m.tipoMovimiento}</span></td>
+            <td class="nowrap"><b>${sign}</b></td>
+            <td class="nowrap">${m.stockResultante} unid.</td>
+            <td>${m.empleado}</td>
+            <td>${m.observacion || '-'}</td>
+        </tr>`;
+    }).join('') || `<tr><td colspan="7">No hay movimientos de kardex registrados en esta sede.</td></tr>`;
+}
+function abrirModalKardex() {
+    document.getElementById('alertaModalKardex').innerHTML = '';
+    document.getElementById('formKardex').reset();
+    document.getElementById('modalKardex').classList.add('open');
+}
+function cerrarModalKardex() { document.getElementById('modalKardex').classList.remove('open'); }
+document.getElementById('formKardex').addEventListener('submit', async e => {
+    e.preventDefault();
+    const res = await fetch('/api/kardex', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            idSede: sedeActivaId,
+            idProducto: Number(document.getElementById('kxProd').value),
+            tipoMovimiento: document.getElementById('kxTipo').value,
+            cantidad: Number(document.getElementById('kxCant').value),
+            observacion: document.getElementById('kxObs').value.trim()
+        })
+    });
+    const data = await res.json();
+    if (!res.ok) { document.getElementById('alertaModalKardex').innerHTML = `<div class="alerta-error">${data.error}</div>`; return; }
+    cerrarModalKardex();
+    mostrarMsgInv(data.ok);
+    cargarStock();
+    cargarKardex();
+});
+
+/* ===== DESPACHOS DELIVERY (PARTE 4) ===== */
+async function cargarDespachos() {
+    const [despRes, repRes] = await Promise.all([
+        fetch(`/api/despachos?idSede=${sedeActivaId}`),
+        fetch(`/api/repartidores?idSede=${sedeActivaId}`)
+    ]);
+    if (!despRes.ok) return;
+    const despachos = await despRes.json();
+    repartidoresLista = repRes.ok ? await repRes.json() : [];
+
+    document.getElementById('tbDespachos').innerHTML = despachos.map(d => {
+        let accionHtml = '';
+        if (d.estadoDelivery === 'SIN_ASIGNAR') {
+            const opts = repartidoresLista.map(r => `<option value="${r.idEmpleado}">${r.nombreCompleto}</option>`).join('');
+            accionHtml = `<div style="display:flex; gap:6px;">
+                <select id="repSel-${d.idDelivery}" style="height:32px; padding:0 8px; border:1px solid #ddd; border-radius:6px; font-size:12px;">${opts}</select>
+                <button type="button" class="btn btn-primary btn-sm" onclick="asignarRep(${d.idDelivery})">Asignar</button>
+            </div>`;
+        } else if (d.estadoDelivery === 'ASIGNADO') {
+            accionHtml = `<button type="button" class="btn btn-outline btn-sm" onclick="avanzarDelivery(${d.idDelivery}, 'EN_RUTA')">Enviar a ruta</button>`;
+        } else if (d.estadoDelivery === 'EN_RUTA') {
+            accionHtml = `<button type="button" class="btn btn-primary btn-sm" onclick="avanzarDelivery(${d.idDelivery}, 'ENTREGADO')">Marcar entregado</button>`;
+        } else {
+            accionHtml = `<span style="color:#16a34a; font-weight:700; font-size:12px;">Completado</span>`;
+        }
+        return `<tr>
+            <td class="nowrap"><b>#BC-${String(d.idPedido).padStart(6, '0')}</b><br><small style="color:#888;">${d.fechaFmt}</small></td>
+            <td>${d.cliente}</td>
+            <td><b>${d.direccionDestino}</b><br><small style="color:#666;">Tel: ${d.telefonoContacto}</small></td>
+            <td class="nowrap"><b>S/ ${Number(d.total).toFixed(2)}</b></td>
+            <td class="nowrap"><span class="estado-dot"><i style="background:${d.estadoDelivery === 'ENTREGADO' ? '#16a34a' : 'var(--red)'};"></i>${d.estadoDelivery}</span></td>
+            <td>${d.repartidor || '<span style="color:#888;">Sin asignar</span>'}</td>
+            <td>${accionHtml}</td>
+        </tr>`;
+    }).join('') || `<tr><td colspan="7">No hay despachos delivery registrados en esta sede.</td></tr>`;
+}
+
+async function asignarRep(idDelivery) {
+    const idEmpleado = Number(document.getElementById(`repSel-${idDelivery}`).value);
+    const res = await fetch(`/api/despachos/${idDelivery}/asignar`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ idEmpleado })
+    });
+    const data = await res.json();
+    mostrarMsgInv(data.ok || data.error, !res.ok);
+    if (res.ok) cargarDespachos();
+}
+
+async function avanzarDelivery(idDelivery, estado) {
+    const res = await fetch(`/api/despachos/${idDelivery}/estado`, {
+        method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ estado })
+    });
+    const data = await res.json();
+    mostrarMsgInv(data.ok || data.error, !res.ok);
+    if (res.ok) cargarDespachos();
+}
+
+/* ===== AUDITORIA (PARTE 4) ===== */
+async function cargarAuditoria() {
+    const res = await fetch(`/api/auditoria?idSede=${sedeActivaId}`);
+    if (!res.ok) return;
+    auditoriaLista = await res.json();
+    renderAuditoria();
+}
+
+function renderAuditoria() {
+    const q = document.getElementById('buscarAuditoria').value.trim().toLowerCase();
+    const filtrados = auditoriaLista.filter(a => !q || a.accion.toLowerCase().includes(q) || a.usuario.toLowerCase().includes(q));
+    document.getElementById('tbAuditoria').innerHTML = filtrados.map(a => `
+        <tr>
+            <td class="nowrap">${a.fechaFmt}</td>
+            <td class="nowrap">${a.nombreSede}</td>
+            <td>${a.usuario}</td>
+            <td>${a.accion}</td>
+        </tr>
+    `).join('') || `<tr><td colspan="4">No hay registros de auditor&iacute;a a&uacute;n.</td></tr>`;
+}
+
+async function cerrarSesion() {
+    await fetch('/api/sesion/logout', { method: 'POST' });
+    window.location.href = 'index.html';
+}
+
+init();
+</script>
+</body>
+</html>
