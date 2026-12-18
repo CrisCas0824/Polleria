@@ -1,0 +1,8 @@
+target/
+build/
+nbproject/private/
+sql/
+*.class
+*.log
+.DS_Store
+Thumbs.db

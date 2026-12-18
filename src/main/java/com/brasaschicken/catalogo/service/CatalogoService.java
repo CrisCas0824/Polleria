@@ -1,0 +1,288 @@
+package com.brasaschicken.catalogo.service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Servicio del Modulo 2: Catalogo, Inventario (consulta) y Promociones.
+ *
+ * @author smt2d
+ */
+@Service
+public class CatalogoService {
+
+    private final JdbcTemplate jdbc;
+
+    public CatalogoService(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public List<Map<String, Object>> listarSedes() {
+        return jdbc.queryForList(
+                "SELECT idSede, nombre, ubicacion, telefono, horario FROM sede WHERE estado = 1 ORDER BY idSede");
+    }
+
+    // ===== CATEGORIAS =====
+    public List<Map<String, Object>> listarCategorias(boolean soloActivas) {
+        String sql = "SELECT c.idCategoria, c.nombre, c.estado, COUNT(p.idProducto) AS cantidadProductos "
+                + "FROM categoria c "
+                + "LEFT JOIN producto p ON p.idCategoria = c.idCategoria "
+                + (soloActivas ? "WHERE c.estado = 1 " : "")
+                + "GROUP BY c.idCategoria, c.nombre, c.estado "
+                + "ORDER BY c.idCategoria";
+        return jdbc.queryForList(sql);
+    }
+
+    private String validarNombreCategoria(String nombre, Integer excluirId) {
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre de la categoria es obligatorio.");
+        }
+        String limpio = nombre.trim();
+        Integer count = excluirId == null
+                ? jdbc.queryForObject("SELECT COUNT(*) FROM categoria WHERE LOWER(nombre) = LOWER(?)", Integer.class, limpio)
+                : jdbc.queryForObject("SELECT COUNT(*) FROM categoria WHERE LOWER(nombre) = LOWER(?) AND idCategoria <> ?",
+                        Integer.class, limpio, excluirId);
+        if (count != null && count > 0) {
+            throw new IllegalArgumentException("Ya existe una categoria con el nombre \"" + limpio + "\".");
+        }
+        return limpio;
+    }
+
+    public void crearCategoria(String nombre) {
+        String limpio = validarNombreCategoria(nombre, null);
+        jdbc.update("INSERT INTO categoria (nombre, estado) VALUES (?, 1)", limpio);
+    }
+
+    public void actualizarCategoria(int idCategoria, String nombre, Boolean estado) {
+        String limpio = validarNombreCategoria(nombre, idCategoria);
+        if (estado != null) {
+            jdbc.update("UPDATE categoria SET nombre = ?, estado = ? WHERE idCategoria = ?",
+                    limpio, estado ? 1 : 0, idCategoria);
+        } else {
+            jdbc.update("UPDATE categoria SET nombre = ? WHERE idCategoria = ?", limpio, idCategoria);
+        }
+    }
+
+    public void cambiarEstadoCategoria(int idCategoria, boolean estado) {
+        jdbc.update("UPDATE categoria SET estado = ? WHERE idCategoria = ?", estado ? 1 : 0, idCategoria);
+    }
+
+    // ===== PRODUCTOS =====
+    public List<Map<String, Object>> listarCatalogoCliente(int idSede, Integer idCategoria, String buscar) {
+        StringBuilder sql = new StringBuilder();
+        sql.append("SELECT p.idProducto, p.idCategoria, c.nombre AS nombreCategoria, ");
+        sql.append("p.nombre, p.descripcion, p.precio, p.imagen, p.stockMinimo, ");
+        sql.append("COALESCE(ss.stockActual, 0) AS stockActual, COALESCE(ss.disponible, 0) AS disponible, ");
+        sql.append("(SELECT pr.nombre FROM promocion pr ");
+        sql.append(" WHERE pr.idProducto = p.idProducto AND pr.activa = 1 ");
+        sql.append(" AND CURDATE() BETWEEN pr.fechaInicio AND pr.fechaFin ");
+        sql.append(" ORDER BY pr.descuentoPorcentaje DESC LIMIT 1) AS nombrePromocion, ");
+        sql.append("(SELECT pr.descuentoPorcentaje FROM promocion pr ");
+        sql.append(" WHERE pr.idProducto = p.idProducto AND pr.activa = 1 ");
+        sql.append(" AND CURDATE() BETWEEN pr.fechaInicio AND pr.fechaFin ");
+        sql.append(" ORDER BY pr.descuentoPorcentaje DESC LIMIT 1) AS descuentoPorcentaje ");
+        sql.append("FROM producto p ");
+        sql.append("INNER JOIN categoria c ON c.idCategoria = p.idCategoria ");
+        sql.append("INNER JOIN stock_sede ss ON ss.idProducto = p.idProducto AND ss.idSede = ? ");
+        sql.append("WHERE p.estado = 1 AND c.estado = 1 AND ss.disponible = 1 ");
+
+        List<Object> params = new ArrayList<>();
+        params.add(idSede);
+        if (idCategoria != null && idCategoria > 0) {
+            sql.append("AND p.idCategoria = ? ");
+            params.add(idCategoria);
+        }
+        if (buscar != null && !buscar.trim().isEmpty()) {
+            sql.append("AND (p.nombre LIKE ? OR p.descripcion LIKE ?) ");
+            String q = "%" + buscar.trim() + "%";
+            params.add(q);
+            params.add(q);
+        }
+        sql.append("ORDER BY p.idProducto");
+
+        List<Map<String, Object>> rows = jdbc.queryForList(sql.toString(), params.toArray());
+        for (Map<String, Object> r : rows) {
+            BigDecimal precio = (BigDecimal) r.get("precio");
+            BigDecimal desc = (BigDecimal) r.get("descuentoPorcentaje");
+            if (desc != null && desc.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal factor = BigDecimal.ONE.subtract(desc.divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
+                r.put("precioFinal", precio.multiply(factor).setScale(2, RoundingMode.HALF_UP));
+            } else {
+                r.put("precioFinal", precio);
+            }
+            int stockActual = ((Number) r.get("stockActual")).intValue();
+            r.put("agotado", stockActual <= 0);
+        }
+        return rows;
+    }
+
+    public List<Map<String, Object>> listarProductosAdmin() {
+        String sql = "SELECT p.idProducto, p.idCategoria, c.nombre AS nombreCategoria, "
+                + "p.nombre, p.descripcion, p.precio, p.imagen, p.stockMinimo, p.estado "
+                + "FROM producto p INNER JOIN categoria c ON c.idCategoria = p.idCategoria "
+                + "ORDER BY p.idProducto";
+        return jdbc.queryForList(sql);
+    }
+
+    private String validarProducto(String nombre, BigDecimal precio, int stockMinimo, Integer excluirId) {
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre del producto es obligatorio.");
+        }
+        String limpio = nombre.trim();
+        Integer count = excluirId == null
+                ? jdbc.queryForObject("SELECT COUNT(*) FROM producto WHERE LOWER(nombre) = LOWER(?)", Integer.class, limpio)
+                : jdbc.queryForObject("SELECT COUNT(*) FROM producto WHERE LOWER(nombre) = LOWER(?) AND idProducto <> ?",
+                        Integer.class, limpio, excluirId);
+        if (count != null && count > 0) {
+            throw new IllegalArgumentException("Ya existe un producto con el nombre \"" + limpio + "\".");
+        }
+        if (precio == null || precio.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("El precio debe ser mayor que 0.");
+        }
+        if (stockMinimo < 0) {
+            throw new IllegalArgumentException("El stock minimo no puede ser negativo.");
+        }
+        return limpio;
+    }
+
+    @Transactional
+    public void crearProducto(int idCategoria, String nombre, String descripcion,
+            BigDecimal precio, String imagen, int stockMinimo) {
+        String limpio = validarProducto(nombre, precio, stockMinimo, null);
+        String img = (imagen == null || imagen.trim().isEmpty()) ? "images/chicken.jpg" : imagen.trim();
+        String desc = descripcion == null ? "" : descripcion.trim();
+
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbc.update(con -> {
+            PreparedStatement ps = con.prepareStatement(
+                    "INSERT INTO producto (idCategoria, nombre, descripcion, precio, imagen, stockMinimo, estado) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, 1)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setInt(1, idCategoria);
+            ps.setString(2, limpio);
+            ps.setString(3, desc);
+            ps.setBigDecimal(4, precio);
+            ps.setString(5, img);
+            ps.setInt(6, stockMinimo);
+            return ps;
+        }, keyHolder);
+
+        Number key = keyHolder.getKey();
+        if (key != null) {
+            int idProducto = key.intValue();
+            List<Integer> sedes = jdbc.queryForList("SELECT idSede FROM sede WHERE estado = 1", Integer.class);
+            for (Integer idSede : sedes) {
+                jdbc.update("INSERT IGNORE INTO stock_sede (idSede, idProducto, stockActual, disponible) VALUES (?, ?, 0, 1)",
+                        idSede, idProducto);
+            }
+        }
+    }
+
+    public void actualizarProducto(int idProducto, int idCategoria, String nombre, String descripcion,
+            BigDecimal precio, String imagen, Integer stockMinimo, Boolean estado) {
+        int min = stockMinimo != null ? stockMinimo : 5;
+        String limpio = validarProducto(nombre, precio, min, idProducto);
+        String desc = descripcion == null ? "" : descripcion.trim();
+        String img = (imagen == null || imagen.trim().isEmpty()) ? "images/chicken.jpg" : imagen.trim();
+
+        if (estado != null) {
+            jdbc.update("UPDATE producto SET idCategoria = ?, nombre = ?, descripcion = ?, precio = ?, "
+                    + "imagen = ?, stockMinimo = ?, estado = ? WHERE idProducto = ?",
+                    idCategoria, limpio, desc, precio, img, min, estado ? 1 : 0, idProducto);
+        } else {
+            jdbc.update("UPDATE producto SET idCategoria = ?, nombre = ?, descripcion = ?, precio = ?, "
+                    + "imagen = ?, stockMinimo = ? WHERE idProducto = ?",
+                    idCategoria, limpio, desc, precio, img, min, idProducto);
+        }
+    }
+
+    public void cambiarEstadoProducto(int idProducto, boolean estado) {
+        jdbc.update("UPDATE producto SET estado = ? WHERE idProducto = ?", estado ? 1 : 0, idProducto);
+    }
+
+    // ===== PROMOCIONES =====
+    public List<Map<String, Object>> listarPromociones() {
+        String sql = "SELECT pr.idPromocion, pr.idProducto, p.nombre AS nombreProducto, p.precio AS precioOficial, "
+                + "p.imagen, p.descripcion, "
+                + "pr.nombre, pr.descuentoPorcentaje, pr.fechaInicio, pr.fechaFin, pr.activa, "
+                + "(pr.activa = 1 AND CURDATE() BETWEEN pr.fechaInicio AND pr.fechaFin) AS vigente "
+                + "FROM promocion pr INNER JOIN producto p ON p.idProducto = pr.idProducto "
+                + "ORDER BY pr.idPromocion DESC";
+        return jdbc.queryForList(sql);
+    }
+
+    private void validarPromocion(String nombre, BigDecimal descuento, String fechaInicio, String fechaFin) {
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre de la campana o combo es obligatorio.");
+        }
+        if (descuento == null || descuento.compareTo(BigDecimal.ZERO) <= 0
+                || descuento.compareTo(new BigDecimal("100")) > 0) {
+            throw new IllegalArgumentException("El descuento debe ser mayor a 0% y hasta 100%.");
+        }
+        Date fi = Date.valueOf(fechaInicio);
+        Date ff = Date.valueOf(fechaFin);
+        if (fi.after(ff)) {
+            throw new IllegalArgumentException("La fecha Desde no puede ser posterior a la fecha Hasta.");
+        }
+    }
+
+    public void crearPromocion(int idProducto, String nombre, BigDecimal descuento,
+            String fechaInicio, String fechaFin) {
+        validarPromocion(nombre, descuento, fechaInicio, fechaFin);
+        jdbc.update("INSERT INTO promocion (idProducto, nombre, descuentoPorcentaje, fechaInicio, fechaFin, activa) "
+                + "VALUES (?, ?, ?, ?, ?, 1)",
+                idProducto, nombre.trim(), descuento, Date.valueOf(fechaInicio), Date.valueOf(fechaFin));
+    }
+
+    public void actualizarPromocion(int idPromocion, int idProducto, String nombre, BigDecimal descuento,
+            String fechaInicio, String fechaFin, Boolean activa) {
+        validarPromocion(nombre, descuento, fechaInicio, fechaFin);
+        if (activa != null) {
+            jdbc.update("UPDATE promocion SET idProducto = ?, nombre = ?, descuentoPorcentaje = ?, "
+                    + "fechaInicio = ?, fechaFin = ?, activa = ? WHERE idPromocion = ?",
+                    idProducto, nombre.trim(), descuento, Date.valueOf(fechaInicio), Date.valueOf(fechaFin),
+                    activa ? 1 : 0, idPromocion);
+        } else {
+            jdbc.update("UPDATE promocion SET idProducto = ?, nombre = ?, descuentoPorcentaje = ?, "
+                    + "fechaInicio = ?, fechaFin = ? WHERE idPromocion = ?",
+                    idProducto, nombre.trim(), descuento, Date.valueOf(fechaInicio), Date.valueOf(fechaFin),
+                    idPromocion);
+        }
+    }
+
+    public void cambiarEstadoPromocion(int idPromocion, boolean activa) {
+        jdbc.update("UPDATE promocion SET activa = ? WHERE idPromocion = ?", activa ? 1 : 0, idPromocion);
+    }
+
+    // ===== INVENTARIO POR SEDE (SOLO CONSULTA) =====
+    public List<Map<String, Object>> listarStockPorSede(int idSede) {
+        String sql = "SELECT s.idSede, s.nombre AS nombreSede, p.idProducto, "
+                + "CONCAT('P', LPAD(p.idProducto, 3, '0')) AS codigo, "
+                + "p.nombre AS nombreProducto, p.idCategoria, c.nombre AS nombreCategoria, "
+                + "COALESCE(ss.stockActual, 0) AS stockActual, p.stockMinimo, "
+                + "COALESCE(ss.disponible, 0) AS disponible, "
+                + "(COALESCE(ss.stockActual, 0) = 0) AS agotado, "
+                + "(COALESCE(ss.stockActual, 0) > 0 AND COALESCE(ss.stockActual, 0) <= p.stockMinimo) AS bajoStock, "
+                + "CASE WHEN COALESCE(ss.stockActual, 0) = 0 THEN 'Agotado' "
+                + "     WHEN COALESCE(ss.stockActual, 0) <= p.stockMinimo THEN 'Stock bajo' "
+                + "     ELSE 'Stock disponible' END AS estadoStock "
+                + "FROM producto p "
+                + "INNER JOIN categoria c ON c.idCategoria = p.idCategoria "
+                + "INNER JOIN sede s ON s.idSede = ? "
+                + "LEFT JOIN stock_sede ss ON ss.idSede = s.idSede AND ss.idProducto = p.idProducto "
+                + "WHERE p.estado = 1 "
+                + "ORDER BY p.idProducto";
+        return jdbc.queryForList(sql, idSede);
+    }
+}

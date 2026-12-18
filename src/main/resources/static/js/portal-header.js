@@ -1,0 +1,360 @@
+(function () {
+    if (!document.getElementById('modalLogin')) {
+        const div = document.createElement('div');
+        div.innerHTML = `
+        <div class="modal-backdrop" id="modalLogin" onclick="if(event.target===this)cerrarLogin()">
+            <div class="modal-card">
+                <div class="modal-head"><h3>Iniciar sesi&oacute;n</h3><button type="button" class="modal-close" onclick="cerrarLogin()">&times;</button></div>
+                <form id="formLogin">
+                    <div class="modal-body" style="display:grid; gap:14px;">
+                        <div id="alertaLogin"></div>
+                        <div class="campo"><label>Correo</label><input type="email" id="loginUsuario" required placeholder="Ej: admin@brasas.pe"></div>
+                        <div class="campo"><label>Contrase&ntilde;a</label><input type="password" id="loginClave" required placeholder="••••••••"></div>
+                        <div class="campo" id="wrapLoginSede" style="display:none;"><label>Sede asignada (Gerente)</label><select id="loginSede"></select></div>
+                        <div style="background:#f7f7f7; padding:10px 12px; border-radius:8px; font-size:12px; color:#555; line-height:1.5;">
+                            <b>Accesos de prueba:</b><br>
+                            <a href="javascript:void(0)" onclick="rellenarLogin('admin@brasas.pe','admin123',false)" style="color:#E50914; font-weight:600;">Administrador</a> (admin@brasas.pe / admin123)<br>
+                            <a href="javascript:void(0)" onclick="rellenarLogin('gerente@brasas.pe','gerente123',true)" style="color:#E50914; font-weight:600;">Gerente</a> (gerente@brasas.pe / gerente123)<br>
+                            <a href="javascript:void(0)" onclick="rellenarLogin('cliente@brasas.pe','cliente123',false)" style="color:#E50914; font-weight:600;">Cliente</a> (cliente@brasas.pe / cliente123)
+                        </div>
+                    </div>
+                    <div class="modal-foot"><button type="button" class="btn btn-outline" onclick="cerrarLogin()">Cancelar</button><button type="submit" class="btn btn-primary">Ingresar</button></div>
+                </form>
+            </div>
+        </div>`;
+        document.body.appendChild(div.firstElementChild);
+
+        const form = document.getElementById('formLogin');
+        if (form) {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const res = await fetch('/api/sesion/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        usuario: document.getElementById('loginUsuario').value.trim(),
+                        clave: document.getElementById('loginClave').value,
+                        idSede: Number(document.getElementById('loginSede').value || 1)
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    document.getElementById('alertaLogin').innerHTML = `<div class="alerta-error">${data.error}</div>`;
+                    return;
+                }
+                window.location.href = data.destino || 'index.html';
+            });
+        }
+    }
+
+    if (!document.getElementById('drawerPedido')) {
+        const cDiv = document.createElement('div');
+        cDiv.innerHTML = `
+        <div class="drawer-backdrop" id="drawerPedido" onclick="if(event.target===this)cerrarCarrito()">
+            <aside class="pedido-drawer">
+                <div class="drawer-head">
+                    <h2>TU PEDIDO</h2>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span id="drawerCount" style="font-size:12px; color:#777;">0 productos</span>
+                        <button type="button" class="modal-close" onclick="cerrarCarrito()">&times;</button>
+                    </div>
+                </div>
+                <div class="delivery-toggle">
+                    <button type="button" class="delivery-opt active" id="btnModoDelivery" onclick="setModoEntrega('DELIVERY')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                        Delivery
+                    </button>
+                    <button type="button" class="delivery-opt" id="btnModoRecojo" onclick="setModoEntrega('RECOJO')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        Recojo
+                    </button>
+                </div>
+                <div class="drawer-addr">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E50914" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span id="drawerSedeDir">Sede seleccionada</span>
+                    </div>
+                    <span style="color:#888;">&rsaquo;</span>
+                </div>
+                <div class="drawer-items" id="carritoLista"></div>
+                <div class="drawer-summary">
+                    <div class="drawer-summary-row"><span>Subtotal</span><b id="drawerSubtotal" style="color:#222;">S/ 0.00</b></div>
+                    <div class="drawer-summary-row"><span>Delivery</span><b id="drawerDelivery" style="color:#222;">S/ 5.00</b></div>
+                    <div class="drawer-total-row">
+                        <span style="font-size:14px; font-weight:600; color:#222;">Total</span>
+                        <strong id="carritoTotal">S/ 0.00</strong>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="window.location.href='carrito.html'" style="width:100%; height:46px; font-size:14px; margin-top:10px;">Ver carrito &rarr;</button>
+                    <div style="text-align:center; font-size:11px; color:#888; margin-top:6px; display:flex; align-items:center; justify-content:center; gap:6px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        Pago seguro con Yape, Plin o tarjeta
+                    </div>
+                </div>
+            </aside>
+        </div>`;
+        document.body.appendChild(cDiv.firstElementChild);
+    }
+
+    let modoEntrega = localStorage.getItem('modoEntregaBros') || 'DELIVERY';
+    let sedesCache = [];
+
+    window.setModoEntrega = function (m) {
+        modoEntrega = m;
+        localStorage.setItem('modoEntregaBros', m);
+        document.getElementById('btnModoDelivery').classList.toggle('active', m === 'DELIVERY');
+        document.getElementById('btnModoRecojo').classList.toggle('active', m === 'RECOJO');
+        window.renderCarritoModal();
+    };
+
+    window.obtenerCarrito = function () {
+        try { return JSON.parse(localStorage.getItem('carritoBros') || '[]'); } catch (e) { return []; }
+    };
+    window.guardarCarrito = function (items) {
+        localStorage.setItem('carritoBros', JSON.stringify(items));
+        window.actualizarBotonCarrito();
+    };
+    window.agregarAlCarrito = function (item) {
+        const items = window.obtenerCarrito();
+        const key = `${item.nombre}|${(item.cremas || []).join(',')}|${item.bebida || ''}`;
+        const existing = items.find(x => `${x.nombre}|${(x.cremas || []).join(',')}|${x.bebida || ''}` === key);
+        if (existing) {
+            existing.cantidad = (existing.cantidad || 1) + 1;
+        } else {
+            item.cantidad = 1;
+            items.push(item);
+        }
+        window.guardarCarrito(items);
+    };
+    window.cambiarCantidadCarrito = function (idx, delta) {
+        const items = window.obtenerCarrito();
+        if (!items[idx]) return;
+        items[idx].cantidad = (items[idx].cantidad || 1) + delta;
+        if (items[idx].cantidad <= 0) items.splice(idx, 1);
+        window.guardarCarrito(items);
+        window.renderCarritoModal();
+    };
+    window.quitarDelCarrito = function (idx) {
+        const items = window.obtenerCarrito();
+        items.splice(idx, 1);
+        window.guardarCarrito(items);
+        window.renderCarritoModal();
+    };
+    window.renderCarritoModal = function () {
+        const items = window.obtenerCarrito();
+        const totalUnids = items.reduce((a, b) => a + (b.cantidad || 1), 0);
+        document.getElementById('drawerCount').textContent = `${totalUnids} ${totalUnids === 1 ? 'producto' : 'productos'}`;
+
+        const idSede = localStorage.getItem('sedeSeleccionada');
+        const sedeObj = sedesCache.find(s => String(s.idSede) === String(idSede));
+        document.getElementById('drawerSedeDir').textContent = sedeObj ? `${sedeObj.ubicacion || sedeObj.nombre}` : 'Sede por confirmar';
+
+        const box = document.getElementById('carritoLista');
+        if (!items.length) {
+            box.innerHTML = `<p style="margin:20px 0; color:#777; font-size:13px; text-align:center;">A&uacute;n no agregaste productos a tu pedido.</p>`;
+            document.getElementById('drawerSubtotal').textContent = 'S/ 0.00';
+            document.getElementById('drawerDelivery').textContent = modoEntrega === 'DELIVERY' ? 'S/ 5.00' : 'S/ 0.00';
+            document.getElementById('carritoTotal').textContent = 'S/ 0.00';
+            return;
+        }
+        let subtotal = 0;
+        box.innerHTML = items.map((it, i) => {
+            const cant = it.cantidad || 1;
+            subtotal += Number(it.precio || 0) * cant;
+            return `<div class="drawer-item" style="grid-template-columns: 62px 1fr auto; align-items:center;">
+                <img src="${it.imagen || 'images/chicken.jpg'}" alt="${it.nombre}" onclick="verDetalleItemCarrito(${i})" style="cursor:pointer;" onerror="this.src='images/chicken.jpg'">
+                <div style="min-width:0; cursor:pointer;" onclick="verDetalleItemCarrito(${i})">
+                    <b style="font-size:13px; display:block;">${it.nombre}</b>
+                    <div style="color:var(--red); font-weight:700; font-size:13px; margin-top:2px;">S/ ${Number(it.precio || 0).toFixed(2)}</div>
+                    <div class="qty-stepper" onclick="event.stopPropagation()">
+                        <button type="button" class="qty-btn" onclick="cambiarCantidadCarrito(${i}, -1)">-</button>
+                        <span style="font-weight:700; min-width:16px; text-align:center;">${cant}</span>
+                        <button type="button" class="qty-btn" onclick="cambiarCantidadCarrito(${i}, 1)">+</button>
+                    </div>
+                </div>
+                <button type="button" class="modal-close" onclick="quitarDelCarrito(${i})" title="Eliminar producto" style="width:36px; height:36px; color:var(--red); align-self:center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </button>
+            </div>`;
+        }).join('');
+        const delivery = modoEntrega === 'DELIVERY' ? 5.00 : 0.00;
+        document.getElementById('drawerSubtotal').textContent = `S/ ${subtotal.toFixed(2)}`;
+        document.getElementById('drawerDelivery').textContent = `S/ ${delivery.toFixed(2)}`;
+        document.getElementById('carritoTotal').textContent = `S/ ${(subtotal + delivery).toFixed(2)}`;
+    };
+    if (!document.getElementById('modalDetalleCarrito')) {
+        const dc = document.createElement('div');
+        dc.innerHTML = `
+        <div class="modal-backdrop" id="modalDetalleCarrito" style="z-index:1300;" onclick="if(event.target===this)cerrarDetalleCarrito()">
+            <div class="modal-card modal-detail-card">
+                <button type="button" class="modal-close detail-close-btn" onclick="cerrarDetalleCarrito()">&times;</button>
+                <div class="detail-split">
+                    <div class="detail-photo"><img id="dcImg" src="images/chicken.jpg" alt="Producto" onerror="this.src='images/chicken.jpg'"></div>
+                    <div class="detail-info">
+                        <span class="kicker" id="dcCat">EN TU PEDIDO</span>
+                        <h2 id="dcNombre">Producto</h2>
+                        <p id="dcDesc" class="detail-desc"></p>
+                        <div style="margin-bottom:16px;"><span class="detail-status-pill">&#9679; En tu pedido</span></div>
+                        <hr class="detail-divider">
+                        <div style="margin-bottom:16px;">
+                            <label class="detail-label">Elige tus cremas</label>
+                            <div class="crema-pills" id="dcCremas">
+                                <label class="crema-pill"><input type="checkbox" value="Mayonesa" onchange="this.closest('.crema-pill').classList.toggle('selected',this.checked)"><span>Mayonesa</span></label>
+                                <label class="crema-pill"><input type="checkbox" value="Aji pollero" onchange="this.closest('.crema-pill').classList.toggle('selected',this.checked)"><span>Aj&iacute; pollero</span></label>
+                                <label class="crema-pill"><input type="checkbox" value="Vinagreta" onchange="this.closest('.crema-pill').classList.toggle('selected',this.checked)"><span>Vinagreta</span></label>
+                                <label class="crema-pill"><input type="checkbox" value="Tartara" onchange="this.closest('.crema-pill').classList.toggle('selected',this.checked)"><span>T&aacute;rtara</span></label>
+                                <label class="crema-pill"><input type="checkbox" value="Ketchup" onchange="this.closest('.crema-pill').classList.toggle('selected',this.checked)"><span>K&eacute;tchup</span></label>
+                                <label class="crema-pill"><input type="checkbox" value="Mostaza" onchange="this.closest('.crema-pill').classList.toggle('selected',this.checked)"><span>Mostaza</span></label>
+                            </div>
+                        </div>
+                        <div class="campo" style="margin-bottom:18px;">
+                            <label class="detail-label">Bebida acompa&ntilde;ante</label>
+                            <select id="dcBebida" onchange="actualizarPrecioDetalleCarrito()"></select>
+                        </div>
+                        <div class="price-wrap" style="margin-bottom:16px;">
+                            <span class="price-now" id="dcPrecio" style="font-size:28px; color:var(--red);">S/ 0.00</span>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="guardarDetalleCarrito()" style="height:44px; padding:0 22px; font-size:14px;">Guardar cambios</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+        document.body.appendChild(dc.firstElementChild);
+    }
+
+    let editIdxCarrito = -1;
+    let editPrecioBase = 0;
+
+    window.actualizarPrecioDetalleCarrito = function () {
+        const sel = document.getElementById('dcBebida');
+        const extra = Number(sel.options[sel.selectedIndex]?.dataset?.precio || 0);
+        document.getElementById('dcPrecio').textContent = `S/ ${(editPrecioBase + extra).toFixed(2)}`;
+    };
+
+    window.verDetalleItemCarrito = async function (idx) {
+        const items = window.obtenerCarrito();
+        const it = items[idx];
+        if (!it) return;
+        editIdxCarrito = idx;
+        document.getElementById('dcImg').src = it.imagen || 'images/chicken.jpg';
+        document.getElementById('dcCat').textContent = (it.categoria || 'EN TU PEDIDO').toUpperCase();
+        document.getElementById('dcNombre').textContent = (it.nombre || '').toUpperCase();
+        document.getElementById('dcDesc').textContent = it.descripcion || 'Preparado al momento con nuestras cremas y acompanamientos.';
+
+        const seleccionadas = it.cremas || [];
+        document.querySelectorAll('#dcCremas input').forEach(cb => {
+            cb.checked = seleccionadas.includes(cb.value);
+            cb.closest('.crema-pill').classList.toggle('selected', cb.checked);
+        });
+
+        const idSede = localStorage.getItem('sedeSeleccionada') || 1;
+        let bebidas = [];
+        try {
+            const prods = await fetch(`/api/productos?idSede=${idSede}`).then(r => r.json());
+            bebidas = prods.filter(x => ((x.nombreCategoria || '').toLowerCase().includes('bebida') || (x.nombreCategoria || '').toLowerCase().includes('gaseosa')) && Number(x.stockActual) > 0 && x.nombre !== it.nombre);
+        } catch (e) {}
+
+        const selBeb = document.getElementById('dcBebida');
+        selBeb.innerHTML = `<option value="Sin bebida adicional" data-precio="0">Sin bebida adicional</option>` +
+            bebidas.map(b => `<option value="${b.nombre}" data-precio="${Number(b.precioFinal)}">${b.nombre} + S/ ${Number(b.precioFinal).toFixed(2)}</option>`).join('');
+        selBeb.value = it.bebida || 'Sin bebida adicional';
+
+        const extraActual = Number(selBeb.options[selBeb.selectedIndex]?.dataset?.precio || 0);
+        editPrecioBase = it.precioBase != null ? Number(it.precioBase) : Math.max(0, Number(it.precio || 0) - extraActual);
+
+        window.actualizarPrecioDetalleCarrito();
+        document.getElementById('modalDetalleCarrito').classList.add('open');
+    };
+
+    window.guardarDetalleCarrito = function () {
+        if (editIdxCarrito < 0) return;
+        const items = window.obtenerCarrito();
+        const it = items[editIdxCarrito];
+        if (!it) return;
+        const cremas = Array.from(document.querySelectorAll('#dcCremas input:checked')).map(cb => cb.value);
+        const selBeb = document.getElementById('dcBebida');
+        const bebida = selBeb.value;
+        const extra = Number(selBeb.options[selBeb.selectedIndex]?.dataset?.precio || 0);
+        it.cremas = cremas;
+        it.bebida = bebida;
+        it.precioBase = editPrecioBase;
+        it.precio = Number((editPrecioBase + extra).toFixed(2));
+        window.guardarCarrito(items);
+        window.renderCarritoModal();
+        if (typeof window.renderPaginaCarrito === 'function') window.renderPaginaCarrito();
+        window.cerrarDetalleCarrito();
+    };
+
+    window.cerrarDetalleCarrito = function () {
+        document.getElementById('modalDetalleCarrito').classList.remove('open');
+    };
+
+    window.abrirCarrito = function () {
+        document.getElementById('btnModoDelivery').classList.toggle('active', modoEntrega === 'DELIVERY');
+        document.getElementById('btnModoRecojo').classList.toggle('active', modoEntrega === 'RECOJO');
+        window.renderCarritoModal();
+        document.getElementById('drawerPedido').classList.add('open');
+    };
+    window.cerrarCarrito = function () {
+        document.getElementById('drawerPedido').classList.remove('open');
+    };
+
+    window.actualizarBotonCarrito = function () {
+        const btn = document.getElementById('btnPedidoHeader');
+        if (!btn) return;
+        const items = window.obtenerCarrito();
+        const totalUnids = items.reduce((a, b) => a + (b.cantidad || 1), 0);
+        if (totalUnids > 0) {
+            btn.className = 'btn btn-outline btn-sm';
+            btn.href = 'javascript:void(0)';
+            btn.onclick = function (e) { e.preventDefault(); window.abrirCarrito(); };
+            btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Mi pedido <span class="cart-badge">${totalUnids}</span>`;
+        } else {
+            btn.className = 'btn btn-primary btn-sm';
+            btn.href = 'menu.html';
+            btn.onclick = null;
+            btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Mi pedido`;
+        }
+    };
+
+    if (!window.abrirLogin) {
+        window.abrirLogin = function () {
+            document.getElementById('alertaLogin').innerHTML = '';
+            document.getElementById('modalLogin').classList.add('open');
+        };
+        window.cerrarLogin = function () { document.getElementById('modalLogin').classList.remove('open'); };
+        window.rellenarLogin = function (u, c, s) {
+            document.getElementById('loginUsuario').value = u;
+            document.getElementById('loginClave').value = c;
+            document.getElementById('wrapLoginSede').style.display = s ? '' : 'none';
+        };
+    }
+
+    const loginUser = document.getElementById('loginUsuario');
+    if (loginUser) {
+        loginUser.addEventListener('input', e => {
+            const esGerente = e.target.value.trim().toLowerCase().includes('gerente');
+            document.getElementById('wrapLoginSede').style.display = esGerente ? '' : 'none';
+        });
+    }
+
+    fetch('/api/sedes').then(r => r.json()).then(sedes => {
+        sedesCache = sedes;
+        const sel = document.getElementById('selectSede');
+        if (sel && !sel.dataset.handled) {
+            sel.innerHTML = `<option value="">Sede: Sin identificar</option>` +
+                sedes.map(s => `<option value="${s.idSede}">Sede: ${s.nombre}</option>`).join('');
+            const saved = localStorage.getItem('sedeSeleccionada');
+            sel.value = saved || '';
+            sel.addEventListener('change', () => {
+                if (sel.value) localStorage.setItem('sedeSeleccionada', sel.value);
+                else localStorage.removeItem('sedeSeleccionada');
+            });
+        }
+        const loginSel = document.getElementById('loginSede');
+        if (loginSel && !loginSel.options.length) {
+            loginSel.innerHTML = sedes.map(s => `<option value="${s.idSede}">${s.nombre}</option>`).join('');
+        }
+    });
+
+    window.actualizarBotonCarrito();
+})();

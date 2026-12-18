@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>BROS Chicken | Carrito de Compras</title>
+    <link rel="stylesheet" href="css/estilos.css?v=12">
+</head>
+<body>
+<div class="top-strip">
+    <span>Delivery: (01) 680-2025</span>
+    <span>Abierto hoy · 12:00 a 23:00</span>
+</div>
+
+<header class="public-header">
+    <div class="header-left">
+        <a href="index.html" class="brand"><img src="images/logo-bros-chicken.jpg" alt="BROS Chicken"></a>
+        <select id="selectSede" class="header-sede-select" aria-label="Seleccionar sede"></select>
+    </div>
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="ofertas.html">Promociones</a>
+        <a href="menu.html">Men&uacute;</a>
+        <a href="sedes.html">Nuestras sedes</a>
+        <a href="nosotros.html">Nosotros</a>
+    </nav>
+    <div class="header-actions" id="headerActions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="abrirLogin()" style="gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Iniciar sesi&oacute;n
+        </button>
+        <a href="menu.html" id="btnPedidoHeader" class="btn btn-primary btn-sm" style="gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            Mi pedido
+        </a>
+    </div>
+</header>
+
+<section class="section" style="min-height:66vh;">
+    <a href="javascript:history.back()" style="display:inline-block; font-size:12px; color:#666; margin-bottom:14px;">&larr; Volver</a>
+    <div style="margin-bottom:24px;">
+        <span class="kicker">TU PEDIDO</span>
+        <h1 style="font:700 40px/1 'Oswald',sans-serif; margin:6px 0 6px; text-transform:uppercase;">CARRITO DE COMPRAS</h1>
+        <p style="color:#696969; font-size:13px; margin:0;">Revisa tus productos antes de continuar.</p>
+    </div>
+
+    <div id="alertaCarrito"></div>
+
+    <div style="display:grid; grid-template-columns:1fr 340px; gap:26px; align-items:start;" class="carrito-layout">
+        <div class="panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbCarrito"></tbody>
+                </table>
+            </div>
+            <div style="padding:16px 20px; border-top:1px solid #f0f0f0;">
+                <a href="menu.html" style="color:var(--red); font-size:12px; font-weight:700;">&larr; Continuar comprando</a>
+            </div>
+        </div>
+
+        <div class="panel" style="padding:24px;">
+            <h2 style="font:700 22px/1 'Oswald',sans-serif; margin:0 0 18px; text-transform:uppercase;">RESUMEN DEL PEDIDO</h2>
+            <div class="drawer-summary" style="border-top:0; padding-top:0;">
+                <div class="drawer-summary-row"><span>Subtotal</span><b id="resSubtotal" style="color:#222;">S/ 0.00</b></div>
+                <div class="drawer-summary-row"><span>Delivery</span><span style="color:#666;">Se calcula despu&eacute;s</span></div>
+                <div class="drawer-total-row" style="margin-top:10px; padding-top:12px;">
+                    <span style="font-size:14px; font-weight:600; color:#222;">Total</span>
+                    <strong id="resTotal">S/ 0.00</strong>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="continuarPedido()" style="width:100%; height:44px; font-size:14px; margin-top:14px;">Continuar pedido &rarr;</button>
+                <div style="text-align:center; font-size:11px; color:#888; margin-top:8px;">&#10003; Puedes modificar tu pedido antes de pagar.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="figma-footer">
+    <div>
+        <img src="images/logo-bros-chicken.jpg" alt="BROS Chicken" style="width:104px; margin-bottom:8px;">
+        <p style="max-width:260px; margin:0; line-height:1.6; color:#999;">El aut&eacute;ntico sabor peruano para compartir en familia, preparado al momento.</p>
+    </div>
+    <div>
+        <strong>Explora</strong>
+        <a href="menu.html">Nuestro men&uacute;</a>
+        <a href="ofertas.html">Promociones</a>
+        <a href="sedes.html">Nuestras sedes</a>
+        <a href="nosotros.html">Nosotros</a>
+    </div>
+    <div>
+        <strong>Atenci&oacute;n</strong>
+        <span>(01) 680-2025</span>
+        <span>pedidos@broschicken.pe</span>
+        <span>Lun-Dom &middot; 12:00 - 23:00</span>
+    </div>
+    <div>
+        <strong>S&iacute;guenos</strong>
+        <div class="footer-social">
+            <a href="nosotros.html#contacto-seccion" aria-label="Facebook"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+            <a href="nosotros.html#contacto-seccion" aria-label="Instagram"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+            <a href="nosotros.html#contacto-seccion" aria-label="WhatsApp"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+        </div>
+    </div>
+    <small>&copy; 2025 BROS Chicken. Todos los derechos reservados.</small>
+</footer>
+
+<script src="js/portal-header.js?v=8"></script>
+<script>
+function renderPaginaCarrito() {
+    const items = window.obtenerCarrito ? window.obtenerCarrito() : [];
+    const tb = document.getElementById('tbCarrito');
+    if (!items.length) {
+        tb.innerHTML = `<tr><td colspan="5" style="padding:32px 16px; text-align:center; color:#777;">Tu carrito est&aacute; vac&iacute;o. <a href="menu.html" style="color:var(--red); font-weight:700;">Ir al men&uacute;</a></td></tr>`;
+        document.getElementById('resSubtotal').textContent = 'S/ 0.00';
+        document.getElementById('resTotal').textContent = 'S/ 0.00';
+        return;
+    }
+    let subtotal = 0;
+    tb.innerHTML = items.map((it, i) => {
+        const cant = it.cantidad || 1;
+        const unit = Number(it.precio || 0);
+        const sub = unit * cant;
+        subtotal += sub;
+        const cremasTxt = it.cremas && it.cremas.length ? it.cremas.join(', ') : 'Sin cremas';
+        const bebidaTxt = it.bebida && it.bebida !== 'Sin bebida adicional' ? it.bebida : 'Sin bebida adicional';
+        return `<tr>
+            <td>
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <img src="${it.imagen || 'images/chicken.jpg'}" alt="${it.nombre}" onclick="verDetalleItemCarrito(${i})" style="width:68px; height:68px; object-fit:cover; border-radius:8px; cursor:pointer;" onerror="this.src='images/chicken.jpg'">
+                    <div>
+                        <b style="font-size:14px; cursor:pointer;" onclick="verDetalleItemCarrito(${i})">${it.nombre}</b>
+                        <div style="font-size:11px; color:#777; margin-top:2px;">Disponible &middot; Preparado al momento</div>
+                        <div style="font-size:11px; color:#555; margin-top:2px;">Cremas: ${cremasTxt} &middot; Bebida: ${bebidaTxt}</div>
+                        <a href="javascript:void(0)" onclick="verDetalleItemCarrito(${i})" style="font-size:11px; color:var(--red); font-weight:600; display:inline-block; margin-top:3px;">Ver producto</a>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="qty-stepper" style="margin-top:0;">
+                    <button type="button" class="qty-btn" onclick="modificarItem(${i}, -1)">-</button>
+                    <span style="font-weight:700; min-width:16px; text-align:center;">${cant}</span>
+                    <button type="button" class="qty-btn" onclick="modificarItem(${i}, 1)">+</button>
+                </div>
+            </td>
+            <td><b>S/ ${unit.toFixed(2)}</b></td>
+            <td><b>S/ ${sub.toFixed(2)}</b></td>
+            <td>
+                <button type="button" class="modal-close" onclick="eliminarItem(${i})" title="Eliminar" style="width:36px; height:36px; color:var(--red);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </button>
+            </td>
+        </tr>`;
+    }).join('');
+    document.getElementById('resSubtotal').textContent = `S/ ${subtotal.toFixed(2)}`;
+    document.getElementById('resTotal').textContent = `S/ ${subtotal.toFixed(2)}`;
+}
+function modificarItem(i, delta) {
+    window.cambiarCantidadCarrito(i, delta);
+    renderPaginaCarrito();
+}
+function eliminarItem(i) {
+    window.quitarDelCarrito(i);
+    renderPaginaCarrito();
+}
+function continuarPedido() {
+    const items = window.obtenerCarrito();
+    if (!items.length) {
+        document.getElementById('alertaCarrito').innerHTML = `<div class="alerta-error">Agrega al menos un producto antes de continuar.</div>`;
+        return;
+    }
+    document.getElementById('alertaCarrito').innerHTML = `<div class="alerta-ok">Pedido listo para pasar al flujo de pago / comanda (M&oacute;dulo 3).</div>`;
+}
+renderPaginaCarrito();
+</script>
+</body>
+</html>

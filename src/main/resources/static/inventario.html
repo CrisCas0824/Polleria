@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Bros Chicken | Inventario por Sede</title>
+    <link rel="stylesheet" href="css/estilos.css?v=12">
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <div class="aside-brand">
+            <img src="images/logo-bros-chicken.jpg" alt="Bros Chicken">
+            <span>Bros Chicken</span>
+        </div>
+        <div class="aside-role-box">
+            <small>Rol Activo</small>
+            <b>Gerente de Sede</b>
+        </div>
+        <nav id="navSidebar">
+            <a href="productos.html" class="solo-admin">Productos y Categorias</a>
+            <a href="promociones.html" class="solo-admin">Promociones</a>
+            <a href="inventario.html" class="active">Inventario por Sede</a>
+        </nav>
+        <div class="aside-bottom">
+            <a href="index.html">Ver Catalogo Cliente</a>
+            <a href="javascript:void(0)" onclick="cerrarSesion()" style="margin-top:6px; background:#2b1515; color:#fca5a5;">Cerrar sesion</a>
+        </div>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-header">
+            <div>
+                <p>MODULO 2 · GERENTE (SOLO SU SEDE · MODO CONSULTA)</p>
+                <h1>Inventario de Productos para Vender</h1>
+            </div>
+            <div class="user-menu">
+                <span class="user-avatar">GE</span>
+                <div><b>Gerente</b><small id="lblSedeHeader">Sede asignada</small></div>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div class="panel" style="margin-bottom:18px;">
+                <div class="panel-head">
+                    <div>
+                        <h3>Sede asignada al Gerente</h3>
+                        <p>Pantalla de solo consulta: el Gerente unicamente visualiza los productos y stock de su sede.</p>
+                    </div>
+                    <select id="selectSede" style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px;"></select>
+                </div>
+            </div>
+
+            <!-- Avisos Stock bajo y Agotado (Captura 7) -->
+            <div class="alert-banner-row">
+                <div class="alert-box warn" id="avisoBajo">Stock bajo: 0 producto(s)</div>
+                <div class="alert-box danger" id="avisoAgotado">Agotado: 0 producto(s)</div>
+            </div>
+
+            <!-- Tarjetas de totales (Captura 7) -->
+            <div class="kpi-row">
+                <div class="kpi-card">
+                    <small>Productos de venta</small>
+                    <strong id="kpiTotal">0</strong>
+                </div>
+                <div class="kpi-card">
+                    <small>Con stock disponible</small>
+                    <strong id="kpiDisponibles">0</strong>
+                </div>
+                <div class="kpi-card">
+                    <small>Sede consultada</small>
+                    <strong id="kpiSede" style="font-size:20px;">-</strong>
+                </div>
+            </div>
+
+            <!-- Tabla de productos para vender (Captura 7) -->
+            <div class="panel">
+                <div class="panel-head" style="flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h3>Stock por producto</h3>
+                        <p>Agotado (= 0), Stock bajo (&le; minimo) y Stock disponible</p>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <input type="text" id="buscarStock" placeholder="Buscar codigo o producto..." oninput="renderStock()"
+                            style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px;">
+                        <select id="filtroCat" onchange="renderStock()"
+                            style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px;"></select>
+                        <select id="filtroEstado" onchange="renderStock()"
+                            style="height:38px; padding:0 12px; border:1px solid #dcdcdc; border-radius:6px;">
+                            <option value="">Todos los estados</option>
+                            <option value="Stock disponible">Stock disponible</option>
+                            <option value="Stock bajo">Stock bajo</option>
+                            <option value="Agotado">Agotado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Codigo</th>
+                                <th>Producto</th>
+                                <th>Categoria</th>
+                                <th>Sede</th>
+                                <th>Stock actual</th>
+                                <th>Stock minimo</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbStock"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let stockActualLista = [];
+
+async function init() {
+    const sesion = await fetch('/api/sesion/actual').then(r => r.json());
+    if (!sesion.autenticado || (sesion.rol !== 'GERENTE' && sesion.rol !== 'ADMINISTRADOR')) {
+        window.location.href = 'index.html';
+        return;
+    }
+    if (sesion.rol === 'GERENTE') {
+        document.querySelectorAll('.solo-admin').forEach(el => el.style.display = 'none');
+    }
+
+    const [sedes, cats] = await Promise.all([
+        fetch('/api/sedes').then(r => r.json()),
+        fetch('/api/categorias?soloActivas=true').then(r => r.json())
+    ]);
+    const sel = document.getElementById('selectSede');
+    sel.innerHTML = sedes.map(s => `<option value="${s.idSede}">${s.nombre}</option>`).join('');
+    if (sesion.rol === 'GERENTE' && sesion.idSede) {
+        sel.value = String(sesion.idSede);
+        sel.disabled = true;
+    } else {
+        sel.addEventListener('change', cargarStock);
+    }
+
+    document.getElementById('filtroCat').innerHTML = `<option value="">Todas las categorias</option>` +
+        cats.map(c => `<option value="${c.idCategoria}">${c.nombre}</option>`).join('');
+
+    cargarStock();
+}
+
+async function cerrarSesion() {
+    await fetch('/api/sesion/logout', { method: 'POST' });
+    window.location.href = 'index.html';
+}
+
+async function cargarStock() {
+    const sel = document.getElementById('selectSede');
+    const idSede = sel.value || 1;
+    const nombreSede = sel.options[sel.selectedIndex]?.text || '-';
+    document.getElementById('lblSedeHeader').textContent = nombreSede;
+    document.getElementById('kpiSede').textContent = nombreSede;
+
+    stockActualLista = await fetch(`/api/stock/${idSede}`).then(r => r.json());
+
+    const total = stockActualLista.length;
+    const agotados = stockActualLista.filter(s => s.estadoStock === 'Agotado').length;
+    const bajos = stockActualLista.filter(s => s.estadoStock === 'Stock bajo').length;
+    const disponibles = stockActualLista.filter(s => Number(s.stockActual) > 0).length;
+
+    document.getElementById('kpiTotal').textContent = total;
+    document.getElementById('kpiDisponibles').textContent = disponibles;
+    document.getElementById('avisoBajo').textContent = `Stock bajo: ${bajos} producto(s) requieren reposicion`;
+    document.getElementById('avisoAgotado').textContent = `Agotado: ${agotados} producto(s) sin unidades`;
+
+    renderStock();
+}
+
+function renderStock() {
+    const q = document.getElementById('buscarStock').value.trim().toLowerCase();
+    const idCat = document.getElementById('filtroCat').value;
+    const est = document.getElementById('filtroEstado').value;
+
+    const filtrados = stockActualLista.filter(s => {
+        const okQ = !q || s.nombreProducto.toLowerCase().includes(q) || s.codigo.toLowerCase().includes(q);
+        const okCat = !idCat || String(s.idCategoria) === idCat;
+        const okEst = !est || s.estadoStock === est;
+        return okQ && okCat && okEst;
+    });
+
+    document.getElementById('tbStock').innerHTML = filtrados.map(s => {
+        const pillClass = s.estadoStock === 'Agotado' ? 'pill-rojo'
+            : (s.estadoStock === 'Stock bajo' ? 'pill-amarillo' : 'pill-verde');
+        return `<tr class="${s.estadoStock !== 'Stock disponible' ? 'fila-bajo-stock' : ''}">
+            <td><b>${s.codigo}</b></td>
+            <td><b>${s.nombreProducto}</b></td>
+            <td>${s.nombreCategoria}</td>
+            <td>${s.nombreSede}</td>
+            <td><b>${s.stockActual}</b></td>
+            <td>${s.stockMinimo}</td>
+            <td><span class="pill ${pillClass}">${s.estadoStock}</span></td>
+        </tr>`;
+    }).join('') || `<tr><td colspan="7">No hay productos que coincidan con los filtros.</td></tr>`;
+}
+
+init();
+</script>
+</body>
+</html>
