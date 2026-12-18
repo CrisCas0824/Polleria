@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Bros Chicken | Panel de Sede</title>
-    <link rel="stylesheet" href="css/estilos.css?v=15">
+    <link rel="stylesheet" href="css/estilos.css?v=23">
     <style>
         .admin-sidebar { transition: width 0.2s ease; }
         .admin-main { transition: margin-left 0.2s ease, width 0.2s ease; }
@@ -132,17 +132,17 @@
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/><path d="M6 18h12"/><path d="M6 14h12"/><rect width="12" height="12" x="6" y="10"/></svg>
                 <span class="nav-label">Inventario en Tienda</span>
             </a>
-            <a href="javascript:void(0)" id="navPromociones" onclick="mostrarSeccion('promociones')" style="display:flex; align-items:center; gap:10px;">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-                <span class="nav-label">Promociones</span>
-            </a>
-            <a href="javascript:void(0)" id="navKardex" onclick="mostrarSeccion('kardex')" style="display:flex; align-items:center; gap:10px;">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                <span class="nav-label">Kardex</span>
-            </a>
             <a href="javascript:void(0)" id="navDespachos" onclick="mostrarSeccion('despachos')" style="display:flex; align-items:center; gap:10px;">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                 <span class="nav-label">Despachos Delivery</span>
+            </a>
+            <a href="javascript:void(0)" id="navCaja" onclick="mostrarSeccion('caja')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                <span class="nav-label">Caja y Pagos</span>
+            </a>
+            <a href="javascript:void(0)" id="navComprobantes" onclick="mostrarSeccion('comprobantes')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+                <span class="nav-label">Comprobantes</span>
             </a>
             <a href="javascript:void(0)" id="navAuditoria" onclick="mostrarSeccion('auditoria')" style="display:flex; align-items:center; gap:10px;">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -152,7 +152,7 @@
 
         <div class="gerente-bottom-bar">
             <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                <div style="width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font:700 12px 'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; flex-shrink:0;">GE</div>
+                <div id="bottomAvatar" style="width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font:700 12px 'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; flex-shrink:0;">GE</div>
                 <div class="gerente-user-text" style="min-width:0;">
                     <b id="bottomRolNombre" style="display:block; color:#fff; font-size:12px;">Gerente</b>
                     <small id="bottomSedeNombre" style="color:#888; font-size:11px;">Sede</small>
@@ -281,34 +281,6 @@
                 </div>
             </div>
 
-            <!-- ==================== SECCION 3: KARDEX (PARTE 4) ==================== -->
-            <div id="seccionKardex" style="display:none;">
-                <div class="panel">
-                    <div class="pc-toolbar">
-                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                            <select id="kardexFiltroProd" class="pc-select" onchange="cargarKardex()" style="height:40px; padding:0 12px; border:1px solid #dcdcdc; border-radius:8px;"></select>
-                        </div>
-                        <button type="button" class="btn btn-primary" onclick="abrirModalKardex()" style="height:40px;">+ Registrar movimiento</button>
-                    </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Producto</th>
-                                    <th>Tipo</th>
-                                    <th>Cantidad</th>
-                                    <th>Stock resultante</th>
-                                    <th>Responsable</th>
-                                    <th>Observaci&oacute;n</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbKardex"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
             <!-- ==================== SECCION 4: DESPACHOS DELIVERY (PARTE 4) ==================== -->
             <div id="seccionDespachos" style="display:none;">
                 <div class="panel">
@@ -338,7 +310,134 @@
                 </div>
             </div>
 
-            <!-- ==================== SECCION 5: AUDITORIA (PARTE 4) ==================== -->
+            <!-- ==================== SECCION 5: CAJA Y PAGOS (MODULO 4) ==================== -->
+            <div id="seccionCaja" style="display:none; display:none;">
+                <div id="cajaEstadoBox" style="margin-bottom:18px;"></div>
+
+                <div class="panel" style="margin-bottom:18px;">
+                    <div class="pc-toolbar">
+                        <div>
+                            <h3 style="margin:0; font:700 17px 'Oswald',sans-serif;">OPERACIONES PENDIENTES DE COBRO</h3>
+                            <small style="color:#666;">Pedidos abiertos en esta sede listos para cobrar en caja.</small>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="cargarCaja()">Actualizar</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Operaci&oacute;n</th>
+                                    <th>Tipo</th>
+                                    <th>Cliente</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                    <th>Acci&oacute;n</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbCajaPendientes"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-bottom:18px;">
+                    <div class="pc-toolbar">
+                        <div>
+                            <h3 style="margin:0; font:700 17px 'Oswald',sans-serif;">ENTREGAS EN EFECTIVO POR LIQUIDAR</h3>
+                            <small style="color:#666;">Efectivo cobrado por repartidores pendiente de ingresar a caja.</small>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Pedido</th>
+                                    <th>Repartidor</th>
+                                    <th>Cliente</th>
+                                    <th>Entregado</th>
+                                    <th>Monto efectivo</th>
+                                    <th>Acci&oacute;n</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbCajaLiquidar"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="pc-toolbar">
+                        <h3 style="margin:0; font:700 17px 'Oswald',sans-serif;">&Uacute;LTIMOS PAGOS REGISTRADOS</h3>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Pago</th>
+                                    <th>Operaci&oacute;n</th>
+                                    <th>Fecha</th>
+                                    <th>M&eacute;todo</th>
+                                    <th>Total</th>
+                                    <th>Comprobante</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbCajaPagos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SECCION 6: COMPROBANTES (MODULO 4) ==================== -->
+            <div id="seccionComprobantes" style="display:none;">
+                <div class="panel" style="margin-bottom:18px;">
+                    <div class="pc-toolbar">
+                        <div>
+                            <h3 style="margin:0; font:700 17px 'Oswald',sans-serif;">PAGOS PENDIENTES DE COMPROBANTE</h3>
+                            <small style="color:#666;">Emite Boleta (B001) o Factura (F001) con c&aacute;lculo autom&aacute;tico de IGV 18%.</small>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="cargarComprobantes()">Actualizar</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Pago</th>
+                                    <th>Operaci&oacute;n</th>
+                                    <th>Cliente</th>
+                                    <th>M&eacute;todo</th>
+                                    <th>Total</th>
+                                    <th>Acci&oacute;n</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbCompSin"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="pc-toolbar">
+                        <h3 style="margin:0; font:700 17px 'Oswald',sans-serif;">COMPROBANTES EMITIDOS</h3>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>N&uacute;mero</th>
+                                    <th>Tipo</th>
+                                    <th>Doc. Cliente</th>
+                                    <th>Fecha</th>
+                                    <th>Subtotal</th>
+                                    <th>IGV (18%)</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Acci&oacute;n</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbCompLista"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== SECCION 7: AUDITORIA (PARTE 4) ==================== -->
             <div id="seccionAuditoria" style="display:none;">
                 <div class="panel">
                     <div class="pc-toolbar">
@@ -369,6 +468,15 @@
 
 <!-- Menu contextual 3 puntos (Inventario) -->
 <div class="row-menu-pop" id="rowMenuPop"></div>
+
+<div class="modal-backdrop" id="modalAvisoInv" style="z-index:2600;" onclick="if(event.target===this)cerrarAvisoInv()">
+    <div class="aviso-modal-card">
+        <div class="aviso-ico ok" id="avisoInvIco"></div>
+        <h3 class="aviso-title" id="avisoInvTitle">Aviso</h3>
+        <p class="aviso-msg" id="avisoInvMsg"></p>
+        <div class="aviso-actions" id="avisoInvBtns"></div>
+    </div>
+</div>
 
 <!-- Modal Nuevo Producto -->
 <div class="modal-backdrop" id="modalProd" onclick="if(event.target===this)cerrarModalProd()">
@@ -496,32 +604,73 @@
     </div>
 </div>
 
-<!-- Modal Registrar Movimiento Kardex -->
-<div class="modal-backdrop" id="modalKardex" onclick="if(event.target===this)cerrarModalKardex()">
+<!-- Modal Cobrar en Caja -->
+<div class="modal-backdrop" id="modalCobrarCaja" onclick="if(event.target===this)cerrarModalCobrarCaja()">
     <div class="modal-card">
         <div class="modal-head">
-            <h3>Registrar movimiento de Kardex</h3>
-            <button type="button" class="modal-close" onclick="cerrarModalKardex()">&times;</button>
+            <h3 id="cobrarCajaTitulo">Cobrar operaci&oacute;n</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalCobrarCaja()">&times;</button>
         </div>
-        <form id="formKardex">
+        <form id="formCobrarCaja">
             <div class="modal-body" style="display:grid; gap:14px;">
-                <div id="alertaModalKardex"></div>
-                <div class="campo"><label>Producto</label><select id="kxProd" required></select></div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                    <div class="campo">
-                        <label>Tipo de movimiento</label>
-                        <select id="kxTipo" required>
-                            <option value="INGRESO_TIENDA">Ingreso a tienda (+)</option>
-                            <option value="AJUSTE_ENCARGADO">Ajuste / merma (-)</option>
-                        </select>
-                    </div>
-                    <div class="campo"><label>Cantidad</label><input type="number" min="1" value="1" id="kxCant" required></div>
+                <div id="alertaCobrarCaja"></div>
+                <input type="hidden" id="ccOpId">
+                <input type="hidden" id="ccTotal">
+                <div style="background:#f8f8f8; padding:12px 14px; border-radius:8px; display:flex; justify-content:space-between;">
+                    <span>Total a cobrar:</span>
+                    <strong id="ccTotalTxt" style="font:700 20px 'Oswald',sans-serif; color:var(--red);">S/ 0.00</strong>
                 </div>
-                <div class="campo"><label>Observaci&oacute;n</label><input type="text" id="kxObs" required minlength="4" placeholder="Ej: Reposicion de almacen central"></div>
+                <div class="campo">
+                    <label>M&eacute;todo de pago</label>
+                    <select id="ccMetodo" onchange="toggleCamposCobroCaja()">
+                        <option value="EFECTIVO">Efectivo</option>
+                        <option value="YAPE">Yape</option>
+                        <option value="TARJETA">Tarjeta</option>
+                    </select>
+                </div>
+                <div class="campo" id="ccWrapEfectivo">
+                    <label>Monto recibido (S/)</label>
+                    <input type="number" step="0.01" min="0.01" id="ccRecibido">
+                </div>
+                <div class="campo" id="ccWrapCodigo" style="display:none;">
+                    <label>C&oacute;digo de transacci&oacute;n (6 d&iacute;gitos)</label>
+                    <input type="text" maxlength="6" inputmode="numeric" id="ccCodigo" placeholder="123456" oninput="this.value=this.value.replace(/\D/g,'')">
+                </div>
             </div>
             <div class="modal-foot">
-                <button type="button" class="btn btn-outline" onclick="cerrarModalKardex()">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Registrar movimiento</button>
+                <button type="button" class="btn btn-outline" onclick="cerrarModalCobrarCaja()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Registrar cobro</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Emitir Comprobante -->
+<div class="modal-backdrop" id="modalEmitirComp" onclick="if(event.target===this)cerrarModalEmitirComp()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="emitirCompTitulo">Emitir comprobante</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalEmitirComp()">&times;</button>
+        </div>
+        <form id="formEmitirComp">
+            <div class="modal-body" style="display:grid; gap:14px;">
+                <div id="alertaEmitirComp"></div>
+                <input type="hidden" id="ecPagoId">
+                <div class="campo">
+                    <label>Tipo de comprobante</label>
+                    <select id="ecTipo" onchange="actualizarPlaceholderDoc()">
+                        <option value="BOLETA">Boleta (B001)</option>
+                        <option value="FACTURA">Factura (F001)</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label id="ecDocLabel">DNI del cliente (8 d&iacute;gitos, opcional)</label>
+                    <input type="text" id="ecDoc" maxlength="11" inputmode="numeric" placeholder="Ej: 12345678" oninput="this.value=this.value.replace(/\D/g,'')">
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalEmitirComp()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Emitir comprobante</button>
             </div>
         </form>
     </div>
@@ -534,7 +683,9 @@ let auditoriaLista = [];
 let categoriasLista = [];
 let sedesLista = [];
 let repartidoresLista = [];
+let cajaActivaObj = null;
 let sedeActivaId = 1;
+let empleadoActualId = 0;
 let rolActual = 'GERENTE';
 
 function toggleSidebar() {
@@ -544,43 +695,80 @@ function toggleSidebar() {
     btn.innerHTML = sb.classList.contains('collapsed') ? '&rsaquo;' : '&lsaquo;';
 }
 
-function mostrarMsgInv(txt, err = false) {
-    document.getElementById('alertaInv').innerHTML = `<div class="${err ? 'alerta-error' : 'alerta-ok'}">${txt}</div>`;
-    setTimeout(() => { document.getElementById('alertaInv').innerHTML = ''; }, 3000);
+function mostrarMsgInv(txt, err = false, titulo = null) {
+    const ico = document.getElementById('avisoInvIco');
+    ico.className = 'aviso-ico ' + (err ? 'danger' : 'ok');
+    ico.innerHTML = err
+        ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+        : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>';
+    document.getElementById('avisoInvTitle').textContent = titulo || (err ? 'Error' : 'Operaci\u00f3n exitosa');
+    document.getElementById('avisoInvMsg').textContent = txt;
+    document.getElementById('avisoInvBtns').innerHTML = `<button type="button" class="btn btn-primary" onclick="cerrarAvisoInv()">Aceptar</button>`;
+    document.getElementById('modalAvisoInv').classList.add('open');
 }
+
+function confirmarAccionInv({ titulo, msg, btnTxt = 'Confirmar', tipo = 'danger', onConfirm }) {
+    const ico = document.getElementById('avisoInvIco');
+    ico.className = 'aviso-ico ' + tipo;
+    ico.innerHTML = tipo === 'ok'
+        ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>'
+        : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>';
+    document.getElementById('avisoInvTitle').textContent = titulo;
+    document.getElementById('avisoInvMsg').textContent = msg;
+    document.getElementById('avisoInvBtns').innerHTML = `
+        <button type="button" class="btn btn-outline" onclick="cerrarAvisoInv()">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmarAvisoInv">${btnTxt}</button>`;
+    document.getElementById('btnConfirmarAvisoInv').onclick = async () => {
+        cerrarAvisoInv();
+        await onConfirm();
+    };
+    document.getElementById('modalAvisoInv').classList.add('open');
+}
+function cerrarAvisoInv() { document.getElementById('modalAvisoInv').classList.remove('open'); }
 
 function mostrarSeccion(sec) {
     const map = {
         inventario: { el: 'seccionInventario', nav: 'navInventario', titulo: 'INVENTARIO EN TIENDA' },
-        promociones: { el: 'seccionPromociones', nav: 'navPromociones', titulo: 'GESTI\u00d3N DE PROMOCIONES' },
-        kardex: { el: 'seccionKardex', nav: 'navKardex', titulo: 'KARDEX DE MOVIMIENTOS' },
         despachos: { el: 'seccionDespachos', nav: 'navDespachos', titulo: 'DESPACHOS DELIVERY' },
+        caja: { el: 'seccionCaja', nav: 'navCaja', titulo: 'CAJA Y PAGOS' },
+        comprobantes: { el: 'seccionComprobantes', nav: 'navComprobantes', titulo: 'COMPROBANTES DE PAGO' },
         auditoria: { el: 'seccionAuditoria', nav: 'navAuditoria', titulo: 'AUDITOR\u00cdA DE SEDE' }
     };
     Object.keys(map).forEach(k => {
         document.getElementById(map[k].el).style.display = (k === sec) ? '' : 'none';
         document.getElementById(map[k].nav).classList.toggle('active', k === sec);
     });
-    const prefijo = rolActual === 'ADMINISTRADOR' ? 'ADMINISTRADOR' : 'GERENTE';
+    const prefijo = rolActual === 'ADMINISTRADOR' ? 'ADMINISTRADOR' : (rolActual === 'CAJERO' ? 'CAJERO' : 'GERENTE');
     document.getElementById('headerBreadcrumb').textContent = `${prefijo} / ${map[sec].titulo}`;
     document.getElementById('headerTitulo').textContent = map[sec].titulo;
 
-    if (sec === 'promociones') cargarPromociones();
-    if (sec === 'kardex') cargarKardex();
     if (sec === 'despachos') cargarDespachos();
+    if (sec === 'caja') cargarCaja();
+    if (sec === 'comprobantes') cargarComprobantes();
     if (sec === 'auditoria') cargarAuditoria();
 }
 
 async function init() {
     const sesion = await fetch('/api/sesion/actual').then(r => r.json());
-    if (!sesion.autenticado || (sesion.rol !== 'GERENTE' && sesion.rol !== 'ADMINISTRADOR')) {
+    if (!sesion.autenticado || (sesion.rol !== 'GERENTE' && sesion.rol !== 'ADMINISTRADOR' && sesion.rol !== 'CAJERO')) {
         window.location.href = 'index.html';
         return;
     }
     rolActual = sesion.rol;
+    empleadoActualId = sesion.idEmpleado || 0;
     if (sesion.rol === 'ADMINISTRADOR') {
         document.getElementById('selectorAdminWrap').style.display = '';
         document.getElementById('bottomRolNombre').textContent = 'Administrador';
+        document.getElementById('bottomAvatar').textContent = 'AD';
+    } else if (sesion.rol === 'CAJERO') {
+        document.getElementById('bottomRolNombre').textContent = 'Cajero';
+        document.getElementById('bottomAvatar').textContent = 'CA';
+        ['navInventario', 'navDespachos', 'navAuditoria'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+        document.getElementById('seccionInventario').style.display = 'none';
+        document.getElementById('seccionCaja').style.display = '';
     }
 
     const [sedes, cats] = await Promise.all([
@@ -592,13 +780,11 @@ async function init() {
 
     const sel = document.getElementById('selectSede');
     sel.innerHTML = sedes.map(s => `<option value="${s.idSede}">${s.nombre}</option>`).join('');
-    sedeActivaId = (sesion.rol === 'GERENTE' && sesion.idSede) ? sesion.idSede : (sedes[0]?.idSede || 1);
+    sedeActivaId = ((sesion.rol === 'GERENTE' || sesion.rol === 'CAJERO') && sesion.idSede) ? sesion.idSede : (sedes[0]?.idSede || 1);
     sel.value = String(sedeActivaId);
     sel.addEventListener('change', () => {
         sedeActivaId = Number(sel.value);
         cargarStock();
-        cargarPromociones();
-        cargarKardex();
         cargarDespachos();
         cargarAuditoria();
     });
@@ -610,6 +796,9 @@ async function init() {
     document.getElementById('editProdCat').innerHTML = optCats;
 
     await cargarStock();
+    if (window.location.hash === '#caja' || rolActual === 'CAJERO') {
+        mostrarSeccion('caja');
+    }
 }
 
 async function cargarStock() {
@@ -635,8 +824,6 @@ async function cargarStock() {
 
     const optProds = stockActualLista.map(s => `<option value="${s.idProducto}">${s.nombreProducto}</option>`).join('');
     document.getElementById('promoProd').innerHTML = optProds;
-    document.getElementById('kxProd').innerHTML = optProds;
-    document.getElementById('kardexFiltroProd').innerHTML = `<option value="">Todos los productos</option>` + optProds;
 
     renderStock();
 }
@@ -689,11 +876,7 @@ function abrirMenuFila(e, idProducto) {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             Editar
         </button>
-        <button type="button" class="row-menu-item" onclick="cerrarMenuFila(); verKardexProducto(${s.idProducto})">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Ver Kardex
-        </button>
-        <button type="button" class="row-menu-item ${s.disponible ? 'danger' : 'ok'}" onclick="cerrarMenuFila(); toggleDisponible(${s.idProducto}, ${!s.disponible})">
+        <button type="button" class="row-menu-item ${s.disponible ? 'danger' : 'ok'}" onclick="cerrarMenuFila(); confirmarDisponible(${s.idProducto}, ${!s.disponible}, '${nomEsc}')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
             ${s.disponible ? 'Desactivar' : 'Activar'}
         </button>
@@ -718,11 +901,24 @@ function verKardexProducto(idProducto) {
     mostrarSeccion('kardex');
 }
 
+function confirmarDisponible(idProducto, disponible, nombre) {
+    confirmarAccionInv({
+        titulo: disponible ? 'Activar producto' : 'Inactivar producto',
+        msg: `\u00bfConfirmas ${disponible ? 'activar' : 'inactivar'} "${nombre}"?`,
+        btnTxt: disponible ? 'Activar' : 'Inactivar',
+        tipo: disponible ? 'ok' : 'danger',
+        onConfirm: () => toggleDisponible(idProducto, disponible)
+    });
+}
+
 async function toggleDisponible(idProducto, disponible) {
     const res = await fetch(`/api/stock/${sedeActivaId}/${idProducto}/disponible`, {
         method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ disponible })
     });
-    if (res.ok) cargarStock();
+    if (res.ok) {
+        mostrarMsgInv(disponible ? 'Producto activado en sede.' : 'Producto inactivado en sede.');
+        cargarStock();
+    }
 }
 
 function abrirModalProd() {
@@ -798,12 +994,19 @@ document.getElementById('formEditStock').addEventListener('submit', async e => {
     cargarStock();
 });
 
-async function eliminarProducto(idProducto, nombre) {
-    if (!confirm(`¿Eliminar "${nombre}"? Solo es posible porque aun no tiene ventas.`)) return;
-    const res = await fetch(`/api/productos/${idProducto}`, { method: 'DELETE' });
-    const data = await res.json();
-    mostrarMsgInv(data.ok || data.error, !res.ok);
-    if (res.ok) cargarStock();
+function eliminarProducto(idProducto, nombre) {
+    confirmarAccionInv({
+        titulo: 'Eliminar producto',
+        msg: `\u00bfConfirmas eliminar "${nombre}"? Solo es posible porque a\u00fan no tiene ventas.`,
+        btnTxt: 'Eliminar',
+        tipo: 'danger',
+        onConfirm: async () => {
+            const res = await fetch(`/api/productos/${idProducto}`, { method: 'DELETE' });
+            const data = await res.json();
+            mostrarMsgInv(data.ok || data.error, !res.ok);
+            if (res.ok) cargarStock();
+        }
+    });
 }
 
 /* ===== PROMOCIONES ===== */
@@ -991,6 +1194,238 @@ async function avanzarDelivery(idDelivery, estado) {
     const data = await res.json();
     mostrarMsgInv(data.ok || data.error, !res.ok);
     if (res.ok) cargarDespachos();
+}
+
+/* ===== CAJA Y PAGOS (MODULO 4) ===== */
+async function cargarCaja() {
+    const res = await fetch(`/api/caja/estado?idSede=${sedeActivaId}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    cajaActivaObj = data.cajaActiva;
+    const box = document.getElementById('cajaEstadoBox');
+
+    const esCajero = rolActual === 'CAJERO';
+    if (!cajaActivaObj) {
+        if (esCajero) {
+            box.innerHTML = `
+                <div class="panel" style="padding:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
+                        <div>
+                            <b style="font-size:15px;">Caja cerrada en esta sede</b>
+                            <p style="margin:4px 0 0; font-size:13px; color:#666;">Abre tu sesi&oacute;n de caja para registrar cobros y liquidar entregas.</p>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+                            <input type="hidden" id="abrirCajero" value="${empleadoActualId}">
+                            <div class="campo" style="margin:0;"><label>Fondo inicial (S/)</label><input type="number" step="0.01" min="0" value="100.00" id="abrirFondo" style="height:38px; width:130px;"></div>
+                            <button type="button" class="btn btn-primary" style="height:38px;" onclick="abrirCajaSede()">Abrir caja</button>
+                        </div>
+                    </div>
+                </div>`;
+        } else {
+            box.innerHTML = `
+                <div class="panel" style="padding:20px;">
+                    <b style="font-size:15px;">Caja cerrada en esta sede</b>
+                    <p style="margin:4px 0 0; font-size:13px; color:#666;">Solo el Cajero asignado puede abrir y operar la caja de esta sede.</p>
+                </div>`;
+        }
+    } else {
+        box.innerHTML = `
+            <div class="inv-kpi-grid" style="margin-bottom:12px;">
+                <div class="inv-kpi">
+                    <div><strong style="color:#16a34a;">ABIERTA</strong> <span>Cajero: ${cajaActivaObj.cajero} &middot; ${cajaActivaObj.fechaAperturaFmt}</span></div>
+                </div>
+                <div class="inv-kpi">
+                    <div><strong>S/ ${Number(cajaActivaObj.fondoInicial).toFixed(2)}</strong> <span>fondo inicial</span></div>
+                </div>
+                <div class="inv-kpi" style="justify-content:space-between;">
+                    <div><strong>S/ ${Number(cajaActivaObj.efectivoEsperado).toFixed(2)}</strong> <span>efectivo esperado</span></div>
+                    ${esCajero ? `<button type="button" class="btn btn-outline btn-sm" onclick="cerrarCajaSede()">Cerrar caja</button>` : ''}
+                </div>
+            </div>`;
+    }
+
+    document.getElementById('tbCajaPendientes').innerHTML = (data.pendientes || []).map(o => `
+        <tr>
+            <td class="nowrap"><b>${o.codigo}</b></td>
+            <td>${o.tipoOperacion}</td>
+            <td>${o.cliente}</td>
+            <td class="nowrap">${o.fechaFmt}</td>
+            <td class="nowrap"><b>S/ ${Number(o.total).toFixed(2)}</b></td>
+            <td>${esCajero ? `<button type="button" class="btn btn-primary btn-sm" onclick="abrirModalCobrarCaja(${o.idOperacion}, '${o.codigo}', ${Number(o.total)})">Cobrar</button>` : '<span style="color:#888; font-size:12px;">Solo Cajero</span>'}</td>
+        </tr>`).join('') || `<tr><td colspan="6">No hay operaciones pendientes de cobro.</td></tr>`;
+
+    document.getElementById('tbCajaLiquidar').innerHTML = (data.porLiquidar || []).map(d => `
+        <tr>
+            <td class="nowrap"><b>${d.codigo}</b></td>
+            <td>${d.repartidor}</td>
+            <td>${d.cliente}</td>
+            <td class="nowrap">${d.horaEntregaFmt || '-'}</td>
+            <td class="nowrap"><b style="color:var(--red);">S/ ${Number(d.total).toFixed(2)}</b></td>
+            <td>${esCajero ? `<button type="button" class="btn btn-primary btn-sm" onclick="liquidarEntregaCaja(${d.idOperacion})">Liquidar en caja</button>` : '<span style="color:#888; font-size:12px;">Solo Cajero</span>'}</td>
+        </tr>`).join('') || `<tr><td colspan="6">No hay entregas en efectivo pendientes de liquidar.</td></tr>`;
+
+    document.getElementById('tbCajaPagos').innerHTML = (data.pagos || []).map(p => `
+        <tr>
+            <td class="nowrap">#${p.idPago}</td>
+            <td class="nowrap"><b>${p.codigoOp}</b></td>
+            <td class="nowrap">${p.fechaFmt}</td>
+            <td>${p.metodoPago}</td>
+            <td class="nowrap"><b>S/ ${Number(p.total).toFixed(2)}</b></td>
+            <td>${p.comprobante || '<span style="color:#888;">Pendiente</span>'}</td>
+        </tr>`).join('') || `<tr><td colspan="6">No hay pagos registrados a&uacute;n.</td></tr>`;
+}
+
+async function abrirCajaSede() {
+    const res = await fetch('/api/caja/abrir', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            idSede: sedeActivaId,
+            idCajero: Number(document.getElementById('abrirCajero').value),
+            fondoInicial: Number(document.getElementById('abrirFondo').value || 0)
+        })
+    });
+    const d = await res.json();
+    mostrarMsgInv(d.ok || d.error, !res.ok);
+    if (res.ok) cargarCaja();
+}
+
+async function cerrarCajaSede() {
+    if (!cajaActivaObj) return;
+    const contado = prompt(`Efectivo esperado: S/ ${Number(cajaActivaObj.efectivoEsperado).toFixed(2)}\nIngresa el efectivo contado en caja (S/):`, Number(cajaActivaObj.efectivoEsperado).toFixed(2));
+    if (contado === null) return;
+    const res = await fetch('/api/caja/cerrar', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ idSesionCaja: cajaActivaObj.idSesionCaja, efectivoContado: Number(contado) })
+    });
+    const d = await res.json();
+    mostrarMsgInv(d.ok || d.error, !res.ok);
+    if (res.ok) cargarCaja();
+}
+
+function abrirModalCobrarCaja(idOp, codigo, total) {
+    if (!cajaActivaObj) { mostrarMsgInv('Primero debes abrir la caja en esta sede.', true); return; }
+    document.getElementById('alertaCobrarCaja').innerHTML = '';
+    document.getElementById('cobrarCajaTitulo').textContent = `Cobrar ${codigo}`;
+    document.getElementById('ccOpId').value = idOp;
+    document.getElementById('ccTotal').value = total;
+    document.getElementById('ccTotalTxt').textContent = `S/ ${Number(total).toFixed(2)}`;
+    document.getElementById('ccMetodo').value = 'EFECTIVO';
+    document.getElementById('ccRecibido').value = Number(total).toFixed(2);
+    document.getElementById('ccCodigo').value = '';
+    toggleCamposCobroCaja();
+    document.getElementById('modalCobrarCaja').classList.add('open');
+}
+function cerrarModalCobrarCaja() { document.getElementById('modalCobrarCaja').classList.remove('open'); }
+function toggleCamposCobroCaja() {
+    const ef = document.getElementById('ccMetodo').value === 'EFECTIVO';
+    document.getElementById('ccWrapEfectivo').style.display = ef ? '' : 'none';
+    document.getElementById('ccWrapCodigo').style.display = ef ? 'none' : '';
+}
+document.getElementById('formCobrarCaja').addEventListener('submit', async e => {
+    e.preventDefault();
+    const res = await fetch('/api/caja/cobrar', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            idOperacion: Number(document.getElementById('ccOpId').value),
+            idSesionCaja: cajaActivaObj.idSesionCaja,
+            metodoPago: document.getElementById('ccMetodo').value,
+            montoRecibido: document.getElementById('ccRecibido').value,
+            codigoTransaccion: document.getElementById('ccCodigo').value
+        })
+    });
+    const d = await res.json();
+    if (!res.ok) { document.getElementById('alertaCobrarCaja').innerHTML = `<div class="alerta-error">${d.error}</div>`; return; }
+    cerrarModalCobrarCaja();
+    mostrarMsgInv(d.ok);
+    cargarCaja();
+});
+
+async function liquidarEntregaCaja(idOperacion) {
+    if (!cajaActivaObj) { mostrarMsgInv('Abre la caja antes de liquidar entregas.', true); return; }
+    const res = await fetch(`/api/caja/liquidar/${idOperacion}`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ idSesionCaja: cajaActivaObj.idSesionCaja })
+    });
+    const d = await res.json();
+    mostrarMsgInv(d.ok || d.error, !res.ok);
+    if (res.ok) cargarCaja();
+}
+
+/* ===== COMPROBANTES (MODULO 4) ===== */
+async function cargarComprobantes() {
+    const res = await fetch(`/api/comprobantes?idSede=${sedeActivaId}`);
+    if (!res.ok) return;
+    const data = await res.json();
+
+    document.getElementById('tbCompSin').innerHTML = (data.sinComprobante || []).map(p => `
+        <tr>
+            <td class="nowrap">#${p.idPago}</td>
+            <td class="nowrap"><b>${p.codigoOp}</b></td>
+            <td>${p.cliente}</td>
+            <td>${p.metodoPago}</td>
+            <td class="nowrap"><b>S/ ${Number(p.total).toFixed(2)}</b></td>
+            <td><button type="button" class="btn btn-primary btn-sm" onclick="abrirModalEmitirComp(${p.idPago}, '${p.codigoOp}')">Emitir</button></td>
+        </tr>`).join('') || `<tr><td colspan="6">Todos los pagos ya tienen comprobante emitido.</td></tr>`;
+
+    document.getElementById('tbCompLista').innerHTML = (data.comprobantes || []).map(c => `
+        <tr>
+            <td class="nowrap"><b>${c.numeroCompleto}</b></td>
+            <td>${c.tipoComprobante}</td>
+            <td>${c.docCliente}</td>
+            <td class="nowrap">${c.fechaFmt}</td>
+            <td class="nowrap">S/ ${Number(c.subtotal).toFixed(2)}</td>
+            <td class="nowrap">S/ ${Number(c.igv).toFixed(2)}</td>
+            <td class="nowrap"><b>S/ ${Number(c.total).toFixed(2)}</b></td>
+            <td><span class="estado-dot"><i style="background:${c.estado === 'EMITIDO' ? '#16a34a' : 'var(--red)'};"></i>${c.estado}</span></td>
+            <td>${c.estado === 'EMITIDO' ? `<button type="button" class="btn btn-outline btn-sm" onclick="anularComprobante(${c.idComprobante})">Anular</button>` : '-'}</td>
+        </tr>`).join('') || `<tr><td colspan="9">No hay comprobantes emitidos en esta sede.</td></tr>`;
+}
+
+function abrirModalEmitirComp(idPago, codigoOp) {
+    document.getElementById('alertaEmitirComp').innerHTML = '';
+    document.getElementById('emitirCompTitulo').textContent = `Emitir comprobante Â· ${codigoOp}`;
+    document.getElementById('ecPagoId').value = idPago;
+    document.getElementById('ecTipo').value = 'BOLETA';
+    document.getElementById('ecDoc').value = '';
+    actualizarPlaceholderDoc();
+    document.getElementById('modalEmitirComp').classList.add('open');
+}
+function cerrarModalEmitirComp() { document.getElementById('modalEmitirComp').classList.remove('open'); }
+function actualizarPlaceholderDoc() {
+    const f = document.getElementById('ecTipo').value === 'FACTURA';
+    document.getElementById('ecDocLabel').textContent = f ? 'RUC del cliente (11 d\u00edgitos, obligatorio)' : 'DNI del cliente (8 d\u00edgitos, opcional)';
+    document.getElementById('ecDoc').placeholder = f ? 'Ej: 20123456789' : 'Ej: 12345678';
+}
+document.getElementById('formEmitirComp').addEventListener('submit', async e => {
+    e.preventDefault();
+    const res = await fetch('/api/comprobantes/emitir', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            idPago: Number(document.getElementById('ecPagoId').value),
+            tipoComprobante: document.getElementById('ecTipo').value,
+            docCliente: document.getElementById('ecDoc').value.trim()
+        })
+    });
+    const d = await res.json();
+    if (!res.ok) { document.getElementById('alertaEmitirComp').innerHTML = `<div class="alerta-error">${d.error}</div>`; return; }
+    cerrarModalEmitirComp();
+    mostrarMsgInv(d.ok);
+    cargarComprobantes();
+});
+
+function anularComprobante(idComprobante) {
+    confirmarAccionInv({
+        titulo: 'Anular comprobante',
+        msg: '\u00bfConfirmas anular este comprobante?',
+        btnTxt: 'Anular',
+        tipo: 'danger',
+        onConfirm: async () => {
+            const res = await fetch(`/api/comprobantes/${idComprobante}/anular`, { method: 'PATCH' });
+            const d = await res.json();
+            mostrarMsgInv(d.ok || d.error, !res.ok);
+            if (res.ok) cargarComprobantes();
+        }
+    });
 }
 
 /* ===== AUDITORIA (PARTE 4) ===== */

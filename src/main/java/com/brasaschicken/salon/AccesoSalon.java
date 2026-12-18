@@ -1,5 +1,8 @@
 package com.brasaschicken.salon;
 
+import com.brasaschicken.core.SesionHelper;
+import com.brasaschicken.service.AuthService;
+
 import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -25,7 +28,9 @@ public class AccesoSalon {
     private final JdbcTemplate db;
     private final HttpServletRequest request;
 
-    public AccesoSalon(Environment env, JdbcTemplate db, HttpServletRequest request) {
+    private final AuthService auth;
+    public AccesoSalon(Environment env, JdbcTemplate db, HttpServletRequest request, AuthService auth) {
+        this.auth=auth;
         this.env=env;
         this.db=db;
         this.request=request;
@@ -67,6 +72,19 @@ public class AccesoSalon {
 
     @PostMapping
     public ResponseEntity<Map<String,Object>> entrar(@RequestBody Credenciales datos) {
+        if(!env.matchesProfiles("salon-demo") || !Set.of("mesero@prueba.com","cocina@prueba.com")
+                .contains(Objects.toString(datos.correo(),"").strip().toLowerCase(Locale.ROOT))) {
+            var persona=auth.autenticarDesdeBD(datos.correo(),datos.clave());
+            if(persona==null || persona.getIdEmpleado()==null || persona.getIdSede()==null) throw denegado();
+            var u=activo(persona.getIdEmpleado(),persona.getRolCodigo(),persona.getIdSede());
+            var sesion=request.getSession(true);
+            request.changeSessionId();
+            sesion.setAttribute(SesionHelper.SESION_EMPLEADO,u.empleado());
+            sesion.setAttribute(SesionHelper.SESION_ROL,u.rol());
+            sesion.setAttribute(SesionHelper.SESION_SEDE,u.sede());
+            sesion.setAttribute(SesionHelper.SESION_NOMBRE,persona.getNombreCompleto());
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("usuario",u));
+        }
         verificarModo();
         String correo=Objects.toString(datos.correo(),"").strip().toLowerCase(Locale.ROOT);
         String rol=switch(correo) {
@@ -94,8 +112,25 @@ public class AccesoSalon {
         return valor.substring(7);
     }
 
+    private Usuario activo(int empleado,String rol,int sede) {
+        if(!"MESERO".equals(rol) && !"COCINA".equals(rol)) throw denegado();
+        var activos=db.queryForList("""
+            SELECT e.idEmpleado FROM empleado e JOIN persona p USING(idPersona)
+            JOIN rol r USING(idRol) JOIN sede s ON s.idSede=e.idSede
+            WHERE e.idEmpleado=? AND r.codigo=? AND e.idSede=? AND p.estado=1 AND s.estado=1
+            """,empleado,rol,sede);
+        if(activos.isEmpty()) throw denegado();
+        return new Usuario(empleado,sede,rol);
+    }
+
     @GetMapping
     public Usuario actual() {
+        if(request.getHeader("Authorization")==null) {
+            var sesion=request.getSession(false);
+            if(sesion==null || !(sesion.getAttribute(SesionHelper.SESION_EMPLEADO) instanceof Number emp)
+                    || !(sesion.getAttribute(SesionHelper.SESION_SEDE) instanceof Number sede)) throw denegado();
+            return activo(emp.intValue(),SesionHelper.getRol(sesion),sede.intValue());
+        }
         verificarModo();
         String llave=token();
         Sesion sesion=sesiones.get(llave);
@@ -118,6 +153,7 @@ public class AccesoSalon {
 
     @DeleteMapping
     public void salir() {
-        sesiones.remove(token());
+        if(request.getHeader("Authorization")!=null) sesiones.remove(token());
+        else if(request.getSession(false)!=null) request.getSession(false).invalidate();
     }
 }

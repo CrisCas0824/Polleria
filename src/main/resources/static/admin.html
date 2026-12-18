@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Bros Chicken | Panel Administrador TI</title>
+    <link rel="stylesheet" href="css/estilos.css?v=23">
+    <style>
+        .ti-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+        .ti-kpi {
+            background: #fff; border: 1px solid #eaeaea; border-radius: 10px;
+            padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+        }
+        .ti-kpi-ico {
+            width: 38px; height: 38px; border-radius: 10px; background: #fff5f5; color: var(--red);
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .ti-kpi small { display: block; font-size: 11px; color: #777; }
+        .ti-kpi strong { display: block; font: 700 24px/1.1 "Oswald", sans-serif; color: #111; margin: 2px 0; }
+        .ti-kpi span { font-size: 11px; color: #888; }
+        .ti-service-list { display: grid; gap: 10px; }
+        .ti-service-row {
+            background: #f7f7f7; border-radius: 8px; padding: 14px 16px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .ti-service-row b { display: block; font-size: 13px; color: #111; }
+        .ti-service-row small { font-size: 11.5px; color: #777; }
+        .ti-mesas-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+        .ti-mesa-chip {
+            border: 1px solid #e5e5e5; border-radius: 10px; padding: 12px 18px;
+            background: #fff; display: flex; align-items: baseline; gap: 8px;
+        }
+        .ti-mesa-chip strong { font: 700 22px "Oswald", sans-serif; color: #111; }
+        .ti-mesa-chip span { font-size: 12px; color: #666; }
+        .ti-toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 10px; padding: 16px 20px; border-bottom: 1px solid #f0f0f0;
+        }
+        .ti-search { position: relative; min-width: 220px; flex: 1; max-width: 280px; }
+        .ti-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #777; }
+        .ti-search input {
+            width: 100%; height: 38px; padding: 0 12px 0 34px;
+            border: 1px solid #dcdcdc; border-radius: 8px; font: 400 13px "DM Sans", sans-serif;
+        }
+        .ti-select {
+            height: 38px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 8px;
+            background: #fff; font: 500 12.5px "DM Sans", sans-serif; color: #333;
+        }
+        .switch-dark { position: relative; display: inline-block; width: 40px; height: 22px; }
+        .switch-dark input { opacity: 0; width: 0; height: 0; }
+        .switch-dark span {
+            position: absolute; inset: 0; background: #d4d4d8; border-radius: 999px; cursor: pointer; transition: 0.2s;
+        }
+        .switch-dark span::before {
+            content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+            background: #fff; border-radius: 50%; transition: 0.2s;
+        }
+        .switch-dark input:checked + span { background: #111; }
+        .switch-dark input:checked + span::before { transform: translateX(18px); }
+        .icon-btn {
+            width: 32px; height: 32px; border-radius: 7px; border: 1px solid #e5e5e5;
+            background: #fff; color: #444; display: inline-flex; align-items: center;
+            justify-content: center; cursor: pointer; transition: 0.15s;
+        }
+        .icon-btn:hover { border-color: var(--red); color: var(--red); background: #fff5f5; }
+        .badge-op {
+            display: inline-block; padding: 3px 9px; border-radius: 999px;
+            font: 700 11px "DM Sans", sans-serif; background: #f3f4f6; color: #222;
+        }
+        .badge-op.kardex { background: #fef3c7; color: #92400e; }
+        .badge-op.venta { background: #dcfce7; color: #166534; }
+        .badge-op.del { background: #e0f2fe; color: #075985; }
+        .badge-desc {
+            display: inline-block; background: #f59e0b; color: #111;
+            font: 700 11px "DM Sans", sans-serif; padding: 4px 8px; border-radius: 4px;
+        }
+        .pc-tabs { display: flex; gap: 8px; padding: 16px 20px 0; }
+        .pc-tab-btn {
+            padding: 9px 18px; border-radius: 8px; font: 700 13px "DM Sans", sans-serif;
+            border: 1px solid #e0e0e0; background: #fff; color: #333; cursor: pointer;
+        }
+        .pc-tab-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+        .img-upload-row { display: flex; gap: 8px; align-items: center; width: 100%; min-width: 0; }
+        .img-upload-row input[type="text"] { flex: 1; min-width: 0; width: 100%; }
+        .modal-body .campo { min-width: 0; }
+        .modal-body .campo input, .modal-body .campo select { width: 100%; min-width: 0; box-sizing: border-box; }
+        .img-preview-thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; border: 1px solid #e5e5e5; background: #f7f7f7; flex-shrink: 0; }
+        .dots-btn {
+            width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent;
+            color: #555; display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.15s;
+        }
+        .dots-btn:hover { background: #f3f3f3; color: var(--red); }
+        .row-menu-pop {
+            position: fixed; min-width: 195px; background: #fff; border: 1px solid #eee;
+            border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.14); padding: 6px;
+            display: none; z-index: 2000;
+        }
+        .row-menu-pop.open { display: grid; gap: 2px; }
+        .row-menu-item {
+            border: none; background: transparent; width: 100%; text-align: left;
+            padding: 9px 12px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; gap: 10px;
+            font: 600 13px "DM Sans", sans-serif; color: #222;
+        }
+        .row-menu-item:hover { background: #f7f7f7; }
+        .row-menu-item.danger { color: var(--red); }
+        .row-menu-item.danger:hover { background: #fef2f2; }
+        .row-menu-item.ok { color: #16a34a; }
+        .row-menu-item.ok:hover { background: #f0fdf4; }
+        .ti-conf-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 18px; }
+        td.nowrap { white-space: nowrap; }
+        @media (max-width: 1000px) { .ti-kpi-grid { grid-template-columns: repeat(2, 1fr); } .ti-conf-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar">
+        <button type="button" class="sidebar-toggle-btn" id="btnToggleSidebar" onclick="toggleSidebar()" title="Contraer/Expandir">&lsaquo;</button>
+        <div class="aside-brand">
+            <img src="images/logo-bros-chicken.jpg" alt="Bros Chicken">
+            <span>Bros Chicken</span>
+        </div>
+
+        <nav style="margin-top:12px;">
+            <a href="javascript:void(0)" id="navDash" class="active" onclick="verSec('dashboard')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span class="nav-label">Dashboard T&eacute;cnico</span>
+            </a>
+            <a href="javascript:void(0)" id="navUsers" onclick="verSec('usuarios')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="nav-label">Usuarios y Roles</span>
+            </a>
+            <a href="javascript:void(0)" id="navSedes" onclick="verSec('sedes')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M3 9l1-5h16l1 5"/><path d="M3 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5 11v9h14v-9"/></svg>
+                <span class="nav-label">Sedes</span>
+            </a>
+            <a href="javascript:void(0)" id="navCat" onclick="verSec('catalogo')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <span class="nav-label">Productos</span>
+            </a>
+            <a href="javascript:void(0)" id="navPromos" onclick="verSec('promociones')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                <span class="nav-label">Promociones</span>
+            </a>
+            <a href="javascript:void(0)" id="navOps" onclick="verSec('operaciones')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span class="nav-label">Operaciones</span>
+            </a>
+            <a href="javascript:void(0)" id="navConfig" onclick="verSec('config')" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span class="nav-label">Configuraci&oacute;n y Auditor&iacute;a</span>
+            </a>
+        </nav>
+
+        <div class="gerente-bottom-bar">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div style="width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font:700 12px 'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; flex-shrink:0;">AD</div>
+                <div class="gerente-user-text" style="min-width:0;">
+                    <b id="adminNombreSide" style="display:block; color:#fff; font-size:12px;">Administrador</b>
+                    <small style="color:#888; font-size:11px;">Todas las sedes</small>
+                </div>
+            </div>
+            <button type="button" onclick="cerrarSesion()" title="Cerrar sesion" style="border:none; background:transparent; color:#999; cursor:pointer; padding:4px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-header">
+            <div>
+                <p id="hdBread">ADMINISTRADOR / DASHBOARD T&Eacute;CNICO</p>
+                <h1 id="hdTitle">DASHBOARD T&Eacute;CNICO</h1>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div id="alertaAdmin"></div>
+
+            <div id="secDashboard">
+                <div class="ti-kpi-grid">
+                    <div class="ti-kpi">
+                        <div class="ti-kpi-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                        <div><small>Usuarios registrados</small><strong id="kpiUsers">0</strong><span id="kpiRolesTxt">7 roles del sistema</span></div>
+                    </div>
+                    <div class="ti-kpi">
+                        <div class="ti-kpi-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+                        <div><small>Usuarios activos</small><strong id="kpiActivos">0</strong><span>Accesos habilitados</span></div>
+                    </div>
+                    <div class="ti-kpi">
+                        <div class="ti-kpi-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M5 11v9h14v-9"/></svg></div>
+                        <div><small>Sedes operativas</small><strong id="kpiSedes">0</strong><span>Locales conectados</span></div>
+                    </div>
+                    <div class="ti-kpi">
+                        <div class="ti-kpi-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+                        <div><small>Operaciones registradas</small><strong id="kpiOps">0</strong><span>Servicios 4 / 4 operativos</span></div>
+                    </div>
+                </div>
+
+                <div class="panel" style="padding:20px;">
+                    <b style="display:block; font-size:14px;">Configuraci&oacute;n de mesas y registro de actividad</b>
+                    <small style="display:block; color:#777; margin-bottom:12px;">Auditor&iacute;a t&eacute;cnica global</small>
+                    <div class="ti-mesas-row" id="dashMesasRow"></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Sede</th><th>Evento t&eacute;cnico</th></tr></thead>
+                            <tbody id="tbDashEventos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="secUsuarios" style="display:none;">
+                <div class="panel">
+                    <div class="ti-toolbar">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+                            <div class="ti-search">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="buscarUser" placeholder="Buscar nombre o correo.." oninput="renderUsuarios()">
+                            </div>
+                            <select id="filtroRolUser" class="ti-select" onchange="renderUsuarios()"></select>
+                            <select id="filtroSedeUser" class="ti-select" onchange="renderUsuarios()"></select>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" style="height:38px; padding:0 16px;" onclick="abrirModalUser()">+ Crear usuario</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Empleado / Usuario</th><th>Rol</th><th>Sede</th><th>Turno</th><th>Estado</th><th>Acciones</th></tr></thead>
+                            <tbody id="tbUsuarios"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="secSedes" style="display:none;">
+                <div class="panel">
+                    <div class="ti-toolbar">
+                        <div class="ti-search">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="buscarSede" placeholder="Buscar sede.." oninput="renderSedes()">
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Sede</th><th>Direcci&oacute;n</th><th>Tel&eacute;fono</th><th>Horario</th><th>Mesas</th><th>Estado operativo</th><th>Acci&oacute;n</th></tr></thead>
+                            <tbody id="tbSedes"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="secCatalogo" style="display:none;">
+                <div class="panel">
+                    <div class="pc-tabs">
+                        <button type="button" class="pc-tab-btn active" id="tabBtnProdAdm" onclick="cambiarSubTabCat('productos')">Productos</button>
+                        <button type="button" class="pc-tab-btn" id="tabBtnCatAdm" onclick="cambiarSubTabCat('categorias')">Categor&iacute;as</button>
+                    </div>
+                    <div id="subCatProds">
+                        <div class="ti-toolbar">
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+                                <div class="ti-search">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                    <input type="text" id="buscarProdAdm" placeholder="Buscar producto.." oninput="renderProdsAdm()">
+                                </div>
+                                <select id="filtroCatAdm" class="ti-select" onchange="renderProdsAdm()"></select>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button type="button" class="btn btn-outline btn-sm" style="height:38px;" onclick="abrirModalCatAdm()">+ Nueva categor&iacute;a</button>
+                                <button type="button" class="btn btn-primary btn-sm" style="height:38px;" onclick="abrirModalProdAdm()">+ Nuevo producto</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Producto</th><th>Categor&iacute;a</th><th>Precio oficial</th><th>Visible en web</th><th>Acci&oacute;n</th></tr></thead>
+                                <tbody id="tbProdsAdm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="subCatCats" style="display:none;">
+                        <div class="ti-toolbar">
+                            <div class="ti-search">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="buscarCatAdm" placeholder="Buscar categor&iacute;a.." oninput="renderCatsAdm()">
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" style="height:38px;" onclick="abrirModalCatAdm()">+ Nueva categor&iacute;a</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Categor&iacute;a</th><th>Productos</th><th>Activa</th><th>Acci&oacute;n</th></tr></thead>
+                                <tbody id="tbCatsAdm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="secPromociones" style="display:none;">
+                <div class="panel">
+                    <div class="ti-toolbar">
+                        <div class="ti-search">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="buscarPromoAdm" placeholder="Buscar campa&ntilde;a o combo.." oninput="renderPromosAdm()">
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" style="height:38px;" onclick="abrirModalPromoAdm()">+ Nueva promoci&oacute;n</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Campa&ntilde;a / Combo</th><th>Producto</th><th>Descuento</th><th>Vigencia</th><th>Activa</th><th>Acci&oacute;n</th></tr></thead>
+                            <tbody id="tbPromosAdm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="secOperaciones" style="display:none;">
+                <div class="panel">
+                    <div class="ti-toolbar">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+                            <div class="ti-search">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="buscarOp" placeholder="Buscar responsable, producto u observaci&oacute;n.." oninput="renderOperaciones()">
+                            </div>
+                            <select id="filtroSedeOp" class="ti-select" onchange="cargarOperaciones()"></select>
+                            <select id="filtroTipoOp" class="ti-select" onchange="cargarOperaciones()">
+                                <option value="">Todos los tipos</option>
+                                <option value="DELIVERY">DELIVERY</option>
+                                <option value="RECOJO">RECOJO</option>
+                                <option value="SALON">SALON</option>
+                                <option value="INGRESO_TIENDA">INGRESO_TIENDA</option>
+                                <option value="AJUSTE_ENCARGADO">AJUSTE_ENCARGADO</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="cargarOperaciones()">Actualizar</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>#Op</th><th>Fecha y hora</th><th>Sede</th><th>Tipo</th><th>Qui&eacute;n lo movi&oacute;</th><th>Detalle / Producto</th><th>Monto</th><th>Estado</th></tr></thead>
+                            <tbody id="tbOperaciones"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="secConfig" style="display:none;">
+                <div class="ti-conf-grid">
+                    <div class="panel" style="padding:20px;">
+                        <b style="display:block; font-size:14px;">Series de comprobantes</b>
+                        <small style="display:block; color:#777; margin-bottom:14px;">Configuraci&oacute;n oficial en tabla serie_comprobante</small>
+                        <form id="formSeries" style="display:grid; gap:12px; max-width:460px;">
+                            <div class="campo"><label>Serie de boletas</label><input type="text" id="serieBoleta" maxlength="4" required placeholder="B001"></div>
+                            <div class="campo"><label>Serie de facturas</label><input type="text" id="serieFactura" maxlength="4" required placeholder="F001"></div>
+                            <div><button type="submit" class="btn btn-primary btn-sm" style="height:38px; padding:0 18px;">Guardar par&aacute;metros</button></div>
+                        </form>
+                    </div>
+                </div>
+                <div class="panel" style="padding:20px;">
+                    <b style="display:block; font-size:14px; margin-bottom:12px;">Registro global de auditor&iacute;a</b>
+                    <div class="ti-mesas-row" id="confMesasRow"></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Sede</th><th>Evento t&eacute;cnico</th></tr></thead>
+                            <tbody id="tbConfEventos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row-menu-pop" id="userMenuPop"></div>
+
+<div class="modal-backdrop" id="modalAvisoAdmin" style="z-index:2600;" onclick="if(event.target===this)cerrarAvisoAdmin()">
+    <div class="aviso-modal-card">
+        <div class="aviso-ico ok" id="avisoAdminIco"></div>
+        <h3 class="aviso-title" id="avisoAdminTitle">Aviso</h3>
+        <p class="aviso-msg" id="avisoAdminMsg"></p>
+        <div class="aviso-actions" id="avisoAdminBtns"></div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modalProdAdm" onclick="if(event.target===this)cerrarModalProdAdm()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="tituloModalProdAdm">Nuevo producto</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalProdAdm()">&times;</button>
+        </div>
+        <form id="formProdAdm">
+            <div class="modal-body" style="display:grid; gap:12px; overflow-x:hidden;">
+                <div id="alertaModalProdAdm"></div>
+                <input type="hidden" id="paId">
+                <div class="campo"><label>Nombre</label><input type="text" id="paNombre" required placeholder="Ej: Alitas BBQ"></div>
+                <div class="campo"><label>Descripci&oacute;n</label><input type="text" id="paDesc" placeholder="Descripci&oacute;n corta"></div>
+                <div class="campo"><label>Categor&iacute;a</label><select id="paCat" required></select></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="campo"><label>Precio (S/)</label><input type="number" step="0.01" min="0.01" id="paPrecio" required></div>
+                    <div class="campo"><label>Stock m&iacute;n.</label><input type="number" min="0" value="5" id="paMin" required></div>
+                </div>
+                <div class="campo">
+                    <label>Imagen (URL o subir archivo)</label>
+                    <div class="img-upload-row">
+                        <img id="paImgPrev" src="images/chicken.jpg" class="img-preview-thumb" alt="">
+                        <input type="text" id="paImg" placeholder="https://... o images/chicken.jpg" oninput="document.getElementById('paImgPrev').src=this.value||'images/chicken.jpg'">
+                        <input type="file" id="paFile" accept="image/*" style="display:none;" onchange="subirImagenCampo('paFile','paImg','paImgPrev')">
+                        <button type="button" class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="document.getElementById('paFile').click()">Subir</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalProdAdm()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar producto</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modalCatAdm" onclick="if(event.target===this)cerrarModalCatAdm()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="tituloModalCatAdm">Nueva categor&iacute;a</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalCatAdm()">&times;</button>
+        </div>
+        <form id="formCatAdm">
+            <div class="modal-body" style="display:grid; gap:12px;">
+                <div id="alertaModalCatAdm"></div>
+                <input type="hidden" id="caId">
+                <div class="campo"><label>Nombre de categor&iacute;a</label><input type="text" id="caNombre" required></div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalCatAdm()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar categor&iacute;a</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modalPromoAdm" onclick="if(event.target===this)cerrarModalPromoAdm()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <small style="display:block; font-size:10px; font-weight:700; letter-spacing:0.1em; color:var(--red);">CAMPA&Ntilde;AS Y COMBOS</small>
+                <h3 id="tituloModalPromoAdm">NUEVA PROMOCI&Oacute;N</h3>
+            </div>
+            <button type="button" class="modal-close" onclick="cerrarModalPromoAdm()">&times;</button>
+        </div>
+        <form id="formPromoAdm">
+            <div class="modal-body" style="display:grid; gap:12px; overflow-x:hidden;">
+                <div id="alertaModalPromoAdm"></div>
+                <input type="hidden" id="praId">
+                <div class="campo"><label>Nombre de campa&ntilde;a o combo</label><input type="text" id="praNombre" required placeholder="Ej: Martes de Mostrito"></div>
+                <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px;">
+                    <div class="campo"><label>Producto terminado / combo</label><select id="praProd" required></select></div>
+                    <div class="campo"><label>Descuento (%)</label><input type="number" step="0.01" min="1" max="100" id="praDesc" value="10" required></div>
+                </div>
+                <div class="campo">
+                    <label>Imagen de la promoci&oacute;n (URL o subir archivo)</label>
+                    <div class="img-upload-row">
+                        <img id="praImgPrev" src="images/original-mostrito.jpg" class="img-preview-thumb" alt="">
+                        <input type="text" id="praImg" placeholder="https://... o images/original-mostrito.jpg (opcional)" oninput="document.getElementById('praImgPrev').src=this.value||'images/original-mostrito.jpg'">
+                        <input type="file" id="praFile" accept="image/*" style="display:none;" onchange="subirImagenCampo('praFile','praImg','praImgPrev')">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('praFile').click()">Subir</button>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="campo"><label>Desde</label><input type="date" id="praDesde" required></div>
+                    <div class="campo"><label>Hasta</label><input type="date" id="praHasta" required></div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalPromoAdm()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar promoci&oacute;n</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modalUser" onclick="if(event.target===this)cerrarModalUser()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="tituloModalUser">Crear usuario</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalUser()">&times;</button>
+        </div>
+        <form id="formUser">
+            <div class="modal-body" style="display:grid; gap:12px;">
+                <div id="alertaModalUser"></div>
+                <input type="hidden" id="uId">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="campo"><label>Nombres</label><input type="text" id="uNombre" required></div>
+                    <div class="campo"><label>Apellidos</label><input type="text" id="uApellido" required></div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="campo"><label>Correo</label><input type="email" id="uCorreo" required></div>
+                    <div class="campo"><label>Tel&eacute;fono</label><input type="text" id="uTel" maxlength="9"></div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                    <div class="campo"><label>Rol</label><select id="uRol" required></select></div>
+                    <div class="campo"><label>Sede</label><select id="uSede"></select></div>
+                    <div class="campo"><label>Turno</label><select id="uTurno"><option value="MANANA">Ma&ntilde;ana</option><option value="TARDE">Tarde</option></select></div>
+                </div>
+                <div class="campo"><label id="uClaveLabel">Contrase&ntilde;a</label><input type="password" id="uClave" minlength="6" placeholder="M&iacute;nimo 6 caracteres"></div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalUser()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar usuario</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modalSede" onclick="if(event.target===this)cerrarModalSede()">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>Editar sede</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalSede()">&times;</button>
+        </div>
+        <form id="formSede">
+            <div class="modal-body" style="display:grid; gap:12px;">
+                <input type="hidden" id="sId">
+                <div class="campo"><label>Nombre</label><input type="text" id="sNombre" required></div>
+                <div class="campo"><label>Direcci&oacute;n</label><input type="text" id="sUbicacion" required></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="campo"><label>Tel&eacute;fono</label><input type="text" id="sTel" required></div>
+                    <div class="campo"><label>Horario</label><input type="text" id="sHorario" required></div>
+                </div>
+                <label style="display:flex; align-items:center; gap:8px; font-size:13px;"><input type="checkbox" id="sEstado" style="accent-color:var(--red);"> Sede operativa</label>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="cerrarModalSede()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modalMesasSede" onclick="if(event.target===this)cerrarModalMesas()">
+    <div class="modal-card" style="max-width:560px;">
+        <div class="modal-head">
+            <h3 id="tituloMesasSede">Mesas de sede</h3>
+            <button type="button" class="modal-close" onclick="cerrarModalMesas()">&times;</button>
+        </div>
+        <div class="modal-body" style="display:grid; gap:14px;">
+            <form id="formNuevaMesa" style="display:grid; grid-template-columns:1fr 1fr auto; gap:10px; align-items:end;">
+                <input type="hidden" id="msSedeId">
+                <div class="campo"><label>N&uacute;mero de mesa</label><input type="number" id="msNumero" min="1" required placeholder="Ej: 7"></div>
+                <div class="campo"><label>Capacidad (pers.)</label><input type="number" id="msCapacidad" min="1" max="20" value="4" required></div>
+                <button type="submit" class="btn btn-primary" style="height:38px;">+ Agregar</button>
+            </form>
+            <div class="table-wrap" style="max-height:260px; overflow:auto;">
+                <table>
+                    <thead><tr><th>Mesa</th><th>Capacidad</th><th>Estado</th><th>Acci&oacute;n</th></tr></thead>
+                    <tbody id="tbMesasSede"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn btn-outline" onclick="cerrarModalMesas()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let usuariosLista = [];
+let rolesLista = [];
+let sedesLista = [];
+let opsLista = [];
+let prodsAdmLista = [];
+let catsAdmLista = [];
+let promosAdmLista = [];
+
+function toggleSidebar() {
+    const sb = document.getElementById('adminSidebar');
+    const btn = document.getElementById('btnToggleSidebar');
+    sb.classList.toggle('collapsed');
+    btn.innerHTML = sb.classList.contains('collapsed') ? '&rsaquo;' : '&lsaquo;';
+}
+
+function mostrarMsg(txt, err = false, titulo = null) {
+    const ico = document.getElementById('avisoAdminIco');
+    ico.className = 'aviso-ico ' + (err ? 'danger' : 'ok');
+    ico.innerHTML = err
+        ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+        : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>';
+    document.getElementById('avisoAdminTitle').textContent = titulo || (err ? 'Error' : 'Operaci\u00f3n exitosa');
+    document.getElementById('avisoAdminMsg').textContent = txt;
+    document.getElementById('avisoAdminBtns').innerHTML = `<button type="button" class="btn btn-primary" onclick="cerrarAvisoAdmin()">Aceptar</button>`;
+    document.getElementById('modalAvisoAdmin').classList.add('open');
+}
+
+function confirmarAccionAdmin({ titulo, msg, btnTxt = 'Confirmar', tipo = 'danger', onConfirm }) {
+    const ico = document.getElementById('avisoAdminIco');
+    ico.className = 'aviso-ico ' + tipo;
+    ico.innerHTML = tipo === 'ok'
+        ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>'
+        : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>';
+    document.getElementById('avisoAdminTitle').textContent = titulo;
+    document.getElementById('avisoAdminMsg').textContent = msg;
+    document.getElementById('avisoAdminBtns').innerHTML = `
+        <button type="button" class="btn btn-outline" onclick="cerrarAvisoAdmin()">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmarAvisoAdmin">${btnTxt}</button>`;
+    document.getElementById('btnConfirmarAvisoAdmin').onclick = async () => {
+        cerrarAvisoAdmin();
+        await onConfirm();
+    };
+    document.getElementById('modalAvisoAdmin').classList.add('open');
+}
+function cerrarAvisoAdmin() { document.getElementById('modalAvisoAdmin').classList.remove('open'); }
+
+function verSec(sec) {
+    const cfg = {
+        dashboard: { el: 'secDashboard', nav: 'navDash', t: 'DASHBOARD T\u00c9CNICO' },
+        usuarios: { el: 'secUsuarios', nav: 'navUsers', t: 'USUARIOS Y ROLES' },
+        sedes: { el: 'secSedes', nav: 'navSedes', t: 'SEDES' },
+        catalogo: { el: 'secCatalogo', nav: 'navCat', t: 'PRODUCTOS Y CATEGOR\u00cdAS' },
+        promociones: { el: 'secPromociones', nav: 'navPromos', t: 'GESTI\u00d3N DE PROMOCIONES' },
+        operaciones: { el: 'secOperaciones', nav: 'navOps', t: 'OPERACIONES' },
+        config: { el: 'secConfig', nav: 'navConfig', t: 'CONFIGURACI\u00d3N Y AUDITOR\u00cdA' }
+    };
+    Object.keys(cfg).forEach(k => {
+        document.getElementById(cfg[k].el).style.display = (k === sec) ? '' : 'none';
+        document.getElementById(cfg[k].nav).classList.toggle('active', k === sec);
+    });
+    document.getElementById('hdBread').textContent = `ADMINISTRADOR / ${cfg[sec].t}`;
+    document.getElementById('hdTitle').textContent = cfg[sec].t;
+    if (sec === 'dashboard') cargarDashboard();
+    if (sec === 'usuarios') cargarUsuarios();
+    if (sec === 'sedes') cargarSedes();
+    if (sec === 'catalogo') cargarCatalogoAdm();
+    if (sec === 'promociones') cargarPromosAdm();
+    if (sec === 'operaciones') cargarOperaciones();
+    if (sec === 'config') cargarConfig();
+}
+
+async function init() {
+    const sesion = await fetch('/api/sesion/actual').then(r => r.json());
+    if (!sesion.autenticado || sesion.rol !== 'ADMINISTRADOR') {
+        window.location.href = 'index.html';
+        return;
+    }
+    const nom = sesion.nombre || 'Administrador';
+    document.getElementById('adminNombreSide').textContent = nom;
+    await cargarUsuarios();
+    await cargarDashboard();
+}
+
+async function cargarDashboard() {
+    const res = await fetch('/api/admin/dashboard');
+    if (!res.ok) return;
+    const d = await res.json();
+    document.getElementById('kpiUsers').textContent = d.totalUsuarios || 0;
+    document.getElementById('kpiRolesTxt').textContent = `${d.totalRoles || 7} roles del sistema`;
+    document.getElementById('kpiActivos').textContent = d.usuariosActivos || 0;
+    document.getElementById('kpiSedes').textContent = d.sedesOperativas || 0;
+    document.getElementById('kpiOps').textContent = d.totalOperaciones || 0;
+    const mesasHtml = (d.mesasPorSede || []).map(m => `<div class="ti-mesa-chip"><strong>${m.mesas}</strong><span>mesas &middot; ${m.nombre}</span></div>`).join('');
+    document.getElementById('dashMesasRow').innerHTML = mesasHtml;
+    document.getElementById('confMesasRow').innerHTML = mesasHtml;
+    const evHtml = (d.eventos || []).map(e => `<tr><td class="nowrap">${e.fechaFmt}</td><td>${e.usuario}</td><td class="nowrap">${e.nombreSede}</td><td>${e.evento}</td></tr>`).join('')
+        || `<tr><td colspan="4">Sin actividad registrada a&uacute;n.</td></tr>`;
+    document.getElementById('tbDashEventos').innerHTML = evHtml;
+    document.getElementById('tbConfEventos').innerHTML = evHtml;
+}
+
+async function cargarUsuarios() {
+    const res = await fetch('/api/admin/usuarios');
+    if (!res.ok) return;
+    const data = await res.json();
+    usuariosLista = data.usuarios || [];
+    rolesLista = data.roles || [];
+    sedesLista = data.sedes || [];
+
+    document.getElementById('filtroRolUser').innerHTML = `<option value="">Todos los roles</option>` + rolesLista.map(r => `<option value="${r.idRol}">${r.nombre}</option>`).join('');
+    const optsSede = `<option value="">Todas las sedes</option>` + sedesLista.map(s => `<option value="${s.idSede}">${s.nombre}</option>`).join('');
+    document.getElementById('filtroSedeUser').innerHTML = optsSede;
+    document.getElementById('filtroSedeOp').innerHTML = optsSede;
+    document.getElementById('uRol').innerHTML = rolesLista.map(r => `<option value="${r.idRol}">${r.nombre}</option>`).join('');
+    document.getElementById('uSede').innerHTML = `<option value="">Todas / Sin sede</option>` + sedesLista.map(s => `<option value="${s.idSede}">${s.nombre}</option>`).join('');
+    renderUsuarios();
+}
+
+function renderUsuarios() {
+    const q = document.getElementById('buscarUser').value.trim().toLowerCase();
+    const rol = document.getElementById('filtroRolUser').value;
+    const sede = document.getElementById('filtroSedeUser').value;
+    const rows = usuariosLista.filter(u =>
+        (!q || `${u.nombre} ${u.apellido}`.toLowerCase().includes(q) || u.correo.toLowerCase().includes(q)) &&
+        (!rol || String(u.idRol) === rol) &&
+        (!sede || String(u.idSede || '') === sede)
+    );
+    document.getElementById('tbUsuarios').innerHTML = rows.map(u => `
+        <tr>
+            <td><b>${u.nombre} ${u.apellido}</b><br><small style="color:#777;">${u.correo}</small></td>
+            <td>${u.rolNombre}</td>
+            <td class="nowrap">${u.nombreSede}</td>
+            <td>${u.idEmpleado ? `<select class="ti-select" style="height:30px;" onchange="cambiarTurno(${u.idEmpleado}, this.value)">
+                <option value="MANANA" ${u.turno === 'MANANA' ? 'selected' : ''}>Ma&ntilde;ana</option>
+                <option value="TARDE" ${u.turno === 'TARDE' ? 'selected' : ''}>Tarde</option>
+            </select>` : '-'}</td>
+            <td><label class="switch-dark"><input type="checkbox" ${u.estado ? 'checked' : ''} onchange="cambiarEstadoUser(${u.idPersona}, this.checked)"><span></span></label></td>
+            <td style="text-align:center;">
+                <button type="button" class="dots-btn" onclick="abrirMenuUser(event, ${u.idPersona})" title="Acciones">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                </button>
+            </td>
+        </tr>`).join('') || `<tr><td colspan="6">Sin usuarios.</td></tr>`;
+}
+
+function abrirMenuUser(e, idPersona) {
+    e.stopPropagation();
+    const u = usuariosLista.find(x => x.idPersona === idPersona);
+    if (!u) return;
+    const pop = document.getElementById('userMenuPop');
+    const sinOps = Number(u.totalOperaciones || 0) === 0;
+    const nomEsc = `${u.nombre} ${u.apellido}`.replace(/'/g, "\\'");
+    pop.innerHTML = `
+        <button type="button" class="row-menu-item" onclick="cerrarMenuUser(); abrirModalUser(${u.idPersona})">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Editar
+        </button>
+        <button type="button" class="row-menu-item" onclick="cerrarMenuUser(); resetClaveUser(${u.idPersona}, '${nomEsc}')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Resetear contrase&ntilde;a
+        </button>
+        <button type="button" class="row-menu-item ${u.estado ? 'danger' : 'ok'}" onclick="cerrarMenuUser(); confirmarEstadoUser(${u.idPersona}, ${!u.estado}, '${nomEsc}')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            ${u.estado ? 'Bloquear' : 'Activar'}
+        </button>
+        ${sinOps ? `
+        <button type="button" class="row-menu-item danger" onclick="cerrarMenuUser(); eliminarUser(${u.idPersona}, '${nomEsc}')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            Eliminar
+        </button>` : ''}`;
+    const rect = e.currentTarget.getBoundingClientRect();
+    pop.classList.add('open');
+    let top = rect.bottom + 6;
+    if (top + (pop.offsetHeight || 160) > window.innerHeight - 10) top = rect.top - (pop.offsetHeight || 160) - 6;
+    pop.style.top = top + 'px';
+    pop.style.left = Math.max(10, rect.right - (pop.offsetWidth || 195)) + 'px';
+}
+function cerrarMenuUser() { document.getElementById('userMenuPop').classList.remove('open'); }
+document.addEventListener('click', cerrarMenuUser);
+window.addEventListener('scroll', cerrarMenuUser, true);
+
+function resetClaveUser(idPersona, nombre) {
+    confirmarAccionAdmin({
+        titulo: 'Resetear contrase\u00f1a',
+        msg: `\u00bfConfirmas restablecer la contrase\u00f1a de "${nombre}" a "bros1234"?`,
+        btnTxt: 'Resetear',
+        tipo: 'warn',
+        onConfirm: async () => {
+            const res = await fetch(`/api/admin/usuarios/${idPersona}/reset-clave`, { method: 'PATCH' });
+            const d = await res.json();
+            mostrarMsg(d.ok || d.error, !res.ok);
+        }
+    });
+}
+
+function eliminarUser(idPersona, nombre) {
+    confirmarAccionAdmin({
+        titulo: 'Eliminar usuario',
+        msg: `\u00bfConfirmas eliminar definitivamente a "${nombre}"? Solo es posible porque no tiene operaciones.`,
+        btnTxt: 'Eliminar',
+        tipo: 'danger',
+        onConfirm: async () => {
+            const res = await fetch(`/api/admin/usuarios/${idPersona}`, { method: 'DELETE' });
+            const d = await res.json();
+            mostrarMsg(d.ok || d.error, !res.ok);
+            if (res.ok) cargarUsuarios();
+        }
+    });
+}
+
+function confirmarEstadoUser(id, estado, nombre) {
+    confirmarAccionAdmin({
+        titulo: estado ? 'Activar usuario' : 'Bloquear usuario',
+        msg: `\u00bfConfirmas ${estado ? 'activar' : 'bloquear'} a "${nombre}"?`,
+        btnTxt: estado ? 'Activar' : 'Bloquear',
+        tipo: estado ? 'ok' : 'danger',
+        onConfirm: () => cambiarEstadoUser(id, estado)
+    });
+}
+
+function abrirModalUser(id = null) {
+    document.getElementById('alertaModalUser').innerHTML = '';
+    document.getElementById('formUser').reset();
+    document.getElementById('uId').value = id || '';
+    if (id) {
+        const u = usuariosLista.find(x => x.idPersona === id);
+        if (!u) return;
+        document.getElementById('tituloModalUser').textContent = 'Editar usuario';
+        document.getElementById('uNombre').value = u.nombre;
+        document.getElementById('uApellido').value = u.apellido;
+        document.getElementById('uCorreo').value = u.correo;
+        document.getElementById('uTel').value = u.telefono || '';
+        document.getElementById('uRol').value = u.idRol;
+        document.getElementById('uSede').value = u.idSede || '';
+        document.getElementById('uTurno').value = u.turno === 'MANANA' ? 'MANANA' : 'TARDE';
+        document.getElementById('uClave').required = false;
+        document.getElementById('uClaveLabel').textContent = 'Nueva contrase\u00f1a (opcional)';
+    } else {
+        document.getElementById('tituloModalUser').textContent = 'Crear usuario';
+        document.getElementById('uClave').required = true;
+        document.getElementById('uClaveLabel').textContent = 'Contrase\u00f1a';
+    }
+    document.getElementById('modalUser').classList.add('open');
+}
+function cerrarModalUser() { document.getElementById('modalUser').classList.remove('open'); }
+
+document.getElementById('formUser').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('uId').value;
+    const res = await fetch(id ? `/api/admin/usuarios/${id}` : '/api/admin/usuarios', {
+        method: id ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            nombre: document.getElementById('uNombre').value.trim(),
+            apellido: document.getElementById('uApellido').value.trim(),
+            correo: document.getElementById('uCorreo').value.trim(),
+            telefono: document.getElementById('uTel').value.trim(),
+            idRol: Number(document.getElementById('uRol').value),
+            idSede: document.getElementById('uSede').value,
+            turno: document.getElementById('uTurno').value,
+            clave: document.getElementById('uClave').value
+        })
+    });
+    const d = await res.json();
+    if (!res.ok) { document.getElementById('alertaModalUser').innerHTML = `<div class="alerta-error">${d.error}</div>`; return; }
+    cerrarModalUser(); mostrarMsg(d.ok); cargarUsuarios();
+});
+
+async function cambiarEstadoUser(id, estado) {
+    await fetch(`/api/admin/usuarios/${id}/estado`, { method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ estado }) });
+    mostrarMsg(estado ? 'Usuario activado.' : 'Usuario bloqueado (Inactivo).');
+    cargarUsuarios();
+}
+async function cambiarTurno(idEmp, turno) {
+    await fetch(`/api/admin/empleados/${idEmp}/turno`, { method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ turno }) });
+    mostrarMsg('Turno actualizado.');
+}
+
+async function cargarSedes() {
+    const res = await fetch('/api/admin/sedes');
+    if (res.ok) { sedesLista = await res.json(); renderSedes(); }
+}
+function renderSedes() {
+    const q = document.getElementById('buscarSede').value.trim().toLowerCase();
+    const rows = sedesLista.filter(s => !q || s.nombre.toLowerCase().includes(q) || s.ubicacion.toLowerCase().includes(q));
+    document.getElementById('tbSedes').innerHTML = rows.map(s => `
+        <tr>
+            <td><b>${s.nombre}</b></td>
+            <td>${s.ubicacion}</td>
+            <td class="nowrap">${s.telefono}</td>
+            <td class="nowrap">${s.horario}</td>
+            <td>${s.mesas}</td>
+            <td><span class="badge-op ${s.estado ? 'venta' : ''}">${s.estado ? 'Activo' : 'Inactivo'}</span></td>
+            <td style="display:flex; gap:6px; align-items:center;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalMesas(${s.idSede}, '${s.nombre.replace(/'/g, "\\'")}')">Mesas</button>
+                <button type="button" class="icon-btn" onclick="abrirModalSede(${s.idSede})" title="Editar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+            </td>
+        </tr>`).join('');
+}
+function abrirModalSede(id) {
+    const s = sedesLista.find(x => x.idSede === id);
+    if (!s) return;
+    document.getElementById('sId').value = s.idSede;
+    document.getElementById('sNombre').value = s.nombre;
+    document.getElementById('sUbicacion').value = s.ubicacion;
+    document.getElementById('sTel').value = s.telefono;
+    document.getElementById('sHorario').value = s.horario;
+    document.getElementById('sEstado').checked = Boolean(s.estado);
+    document.getElementById('modalSede').classList.add('open');
+}
+function cerrarModalSede() { document.getElementById('modalSede').classList.remove('open'); }
+document.getElementById('formSede').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('sId').value;
+    const res = await fetch(`/api/admin/sedes/${id}`, {
+        method: 'PUT', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            nombre: document.getElementById('sNombre').value.trim(),
+            ubicacion: document.getElementById('sUbicacion').value.trim(),
+            telefono: document.getElementById('sTel').value.trim(),
+            horario: document.getElementById('sHorario').value.trim(),
+            estado: document.getElementById('sEstado').checked
+        })
+    });
+    const d = await res.json();
+    cerrarModalSede(); mostrarMsg(d.ok || d.error, !res.ok); cargarSedes();
+});
+
+async function abrirModalMesas(idSede, nombre) {
+    document.getElementById('msSedeId').value = idSede;
+    document.getElementById('tituloMesasSede').textContent = `Mesas · ${nombre}`;
+    document.getElementById('modalMesasSede').classList.add('open');
+    await cargarMesasSede(idSede);
+}
+function cerrarModalMesas() { document.getElementById('modalMesasSede').classList.remove('open'); }
+async function cargarMesasSede(idSede) {
+    const res = await fetch(`/api/admin/sedes/${idSede}/mesas`);
+    if (!res.ok) return;
+    const rows = await res.json();
+    const maxNum = rows.reduce((m, r) => Math.max(m, Number(r.numero || 0)), 0);
+    document.getElementById('msNumero').value = maxNum + 1;
+    document.getElementById('tbMesasSede').innerHTML = rows.length ? rows.map(m => `
+        <tr>
+            <td><b>Mesa ${String(m.numero).padStart(2, '0')}</b></td>
+            <td>${m.capacidad} personas</td>
+            <td><span class="badge-op ${m.estado === 'LIBRE' ? 'venta' : ''}">${m.estado}</span></td>
+            <td><button type="button" class="btn btn-outline btn-sm" onclick="eliminarMesaSede(${m.idMesa}, ${idSede})">Eliminar</button></td>
+        </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:#777;">Sin mesas registradas.</td></tr>';
+}
+document.getElementById('formNuevaMesa').addEventListener('submit', async e => {
+    e.preventDefault();
+    const idSede = Number(document.getElementById('msSedeId').value);
+    const res = await fetch(`/api/admin/sedes/${idSede}/mesas`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            numero: Number(document.getElementById('msNumero').value),
+            capacidad: Number(document.getElementById('msCapacidad').value)
+        })
+    });
+    const d = await res.json();
+    mostrarMsg(d.ok || d.error, !res.ok);
+    if (res.ok) { await cargarMesasSede(idSede); cargarSedes(); }
+});
+async function eliminarMesaSede(idMesa, idSede) {
+    const res = await fetch(`/api/admin/mesas/${idMesa}`, { method: 'DELETE' });
+    const d = await res.json();
+    mostrarMsg(d.ok || d.error, !res.ok);
+    if (res.ok) { await cargarMesasSede(idSede); cargarSedes(); }
+}
+
+async function cargarOperaciones() {
+    const sede = document.getElementById('filtroSedeOp').value;
+    const tipo = document.getElementById('filtroTipoOp').value;
+    let url = '/api/admin/operaciones?';
+    if (sede) url += `idSede=${sede}&`;
+    if (tipo) url += `tipo=${tipo}`;
+    const res = await fetch(url);
+    if (res.ok) { opsLista = await res.json(); renderOperaciones(); }
+}
+function renderOperaciones() {
+    const q = document.getElementById('buscarOp').value.trim().toLowerCase();
+    const rows = opsLista.filter(o => !q || (o.responsable || '').toLowerCase().includes(q) || (o.producto || '').toLowerCase().includes(q) || (o.observacion || '').toLowerCase().includes(q));
+    document.getElementById('tbOperaciones').innerHTML = rows.map(o => {
+        const esKx = o.tipoOperacion === 'INGRESO_TIENDA' || o.tipoOperacion === 'AJUSTE_ENCARGADO';
+        const cls = esKx ? 'kardex' : (o.tipoOperacion === 'DELIVERY' ? 'del' : 'venta');
+        const detalle = esKx ? `${o.producto} (${o.cantidad > 0 ? '+' : ''}${o.cantidad}) Â· ${o.observacion || ''}` : `M\u00e9todo: ${o.metodoPago}`;
+        return `<tr>
+            <td class="nowrap"><b>#${o.idOperacion}</b></td>
+            <td class="nowrap">${o.fechaFmt}</td>
+            <td class="nowrap">${o.nombreSede}</td>
+            <td><span class="badge-op ${cls}">${o.tipoOperacion}</span></td>
+            <td><b>${o.responsable}</b></td>
+            <td>${detalle}</td>
+            <td class="nowrap">${esKx ? '-' : '<b>S/ ' + Number(o.total).toFixed(2) + '</b>'}</td>
+            <td><span class="badge-op">${o.estadoOperacion}</span></td>
+        </tr>`;
+    }).join('') || `<tr><td colspan="8">No hay operaciones registradas.</td></tr>`;
+}
+
+async function cargarConfig() {
+    const res = await fetch('/api/admin/configuracion');
+    if (!res.ok) return;
+    const data = await res.json();
+    (data.series || []).forEach(s => {
+        if (s.tipoComprobante === 'BOLETA') document.getElementById('serieBoleta').value = s.serie;
+        if (s.tipoComprobante === 'FACTURA') document.getElementById('serieFactura').value = s.serie;
+    });
+    await cargarDashboard();
+}
+document.getElementById('formSeries').addEventListener('submit', async e => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/series', {
+        method: 'PUT', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            serieBoleta: document.getElementById('serieBoleta').value.trim(),
+            serieFactura: document.getElementById('serieFactura').value.trim()
+        })
+    });
+    const d = await res.json();
+    mostrarMsg(d.ok || d.error, !res.ok);
+});
+
+async function subirImagenCampo(fileId, inputId, prevId) {
+    const file = document.getElementById(fileId).files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('archivo', file);
+    const res = await fetch('/api/upload-imagen', { method: 'POST', body: fd });
+    const d = await res.json();
+    if (!res.ok) { mostrarMsg(d.error || 'Error al subir imagen.', true); return; }
+    document.getElementById(inputId).value = d.url;
+    document.getElementById(prevId).src = d.url;
+}
+
+function cambiarSubTabCat(tab) {
+    const esProd = tab === 'productos';
+    document.getElementById('subCatProds').style.display = esProd ? '' : 'none';
+    document.getElementById('subCatCats').style.display = esProd ? 'none' : '';
+    document.getElementById('tabBtnProdAdm').classList.toggle('active', esProd);
+    document.getElementById('tabBtnCatAdm').classList.toggle('active', !esProd);
+}
+
+async function cargarCatalogoAdm() {
+    const [cats, prods] = await Promise.all([
+        fetch('/api/categorias?soloActivas=false').then(r => r.json()),
+        fetch('/api/productos/admin').then(r => r.json())
+    ]);
+    catsAdmLista = cats;
+    prodsAdmLista = prods;
+    document.getElementById('filtroCatAdm').innerHTML = `<option value="">Todas las categor\u00edas</option>` + cats.map(c => `<option value="${c.idCategoria}">${c.nombre}</option>`).join('');
+    document.getElementById('paCat').innerHTML = cats.map(c => `<option value="${c.idCategoria}">${c.nombre}</option>`).join('');
+    document.getElementById('praProd').innerHTML = prods.map(p => `<option value="${p.idProducto}">${p.nombre}</option>`).join('');
+    renderProdsAdm();
+    renderCatsAdm();
+}
+
+function renderProdsAdm() {
+    const q = document.getElementById('buscarProdAdm').value.trim().toLowerCase();
+    const cat = document.getElementById('filtroCatAdm').value;
+    const rows = prodsAdmLista.filter(p => (!q || p.nombre.toLowerCase().includes(q)) && (!cat || String(p.idCategoria) === cat));
+    document.getElementById('tbProdsAdm').innerHTML = rows.map(p => `
+        <tr>
+            <td><div style="display:flex; align-items:center; gap:10px;"><img src="${p.imagen || 'images/chicken.jpg'}" style="width:36px; height:36px; border-radius:6px; object-fit:cover;"><b>${p.nombre}</b></div></td>
+            <td>${p.nombreCategoria}</td>
+            <td class="nowrap"><b>S/ ${Number(p.precio).toFixed(2)}</b></td>
+            <td><label class="switch-dark"><input type="checkbox" ${p.estado ? 'checked' : ''} onchange="toggleProdAdm(${p.idProducto}, this.checked)"><span></span></label></td>
+            <td><button type="button" class="icon-btn" onclick="abrirModalProdAdm(${p.idProducto})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button></td>
+        </tr>`).join('') || `<tr><td colspan="5">Sin productos.</td></tr>`;
+}
+
+function renderCatsAdm() {
+    const q = document.getElementById('buscarCatAdm').value.trim().toLowerCase();
+    const rows = catsAdmLista.filter(c => !q || c.nombre.toLowerCase().includes(q));
+    document.getElementById('tbCatsAdm').innerHTML = rows.map(c => `
+        <tr>
+            <td><b>${c.nombre}</b></td>
+            <td>${c.cantidadProductos || 0}</td>
+            <td><label class="switch-dark"><input type="checkbox" ${c.estado ? 'checked' : ''} onchange="toggleCatAdm(${c.idCategoria}, this.checked)"><span></span></label></td>
+            <td><button type="button" class="icon-btn" onclick="abrirModalCatAdm(${c.idCategoria})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button></td>
+        </tr>`).join('') || `<tr><td colspan="4">Sin categor&iacute;as.</td></tr>`;
+}
+
+async function toggleProdAdm(id, estado) {
+    await fetch(`/api/productos/${id}/estado`, { method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ estado }) });
+    mostrarMsg(estado ? 'Producto visible en la web.' : 'Producto ocultado de la web.');
+}
+async function toggleCatAdm(id, estado) {
+    await fetch(`/api/categorias/${id}/estado`, { method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ estado }) });
+    mostrarMsg('Estado de categor\u00eda actualizado.');
+}
+
+function abrirModalProdAdm(id = null) {
+    document.getElementById('alertaModalProdAdm').innerHTML = '';
+    document.getElementById('formProdAdm').reset();
+    document.getElementById('paId').value = id || '';
+    if (id) {
+        const p = prodsAdmLista.find(x => x.idProducto === id);
+        if (!p) return;
+        document.getElementById('tituloModalProdAdm').textContent = 'Editar producto';
+        document.getElementById('paNombre').value = p.nombre;
+        document.getElementById('paDesc').value = p.descripcion || '';
+        document.getElementById('paCat').value = p.idCategoria;
+        document.getElementById('paPrecio').value = p.precio;
+        document.getElementById('paMin').value = p.stockMinimo ?? 5;
+        document.getElementById('paImg').value = p.imagen || 'images/chicken.jpg';
+        document.getElementById('paImgPrev').src = p.imagen || 'images/chicken.jpg';
+    } else {
+        document.getElementById('tituloModalProdAdm').textContent = 'Nuevo producto';
+        document.getElementById('paImg').value = 'images/chicken.jpg';
+        document.getElementById('paImgPrev').src = 'images/chicken.jpg';
+    }
+    document.getElementById('modalProdAdm').classList.add('open');
+}
+function cerrarModalProdAdm() { document.getElementById('modalProdAdm').classList.remove('open'); }
+document.getElementById('formProdAdm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('paId').value;
+    const res = await fetch(id ? `/api/productos/${id}` : '/api/productos', {
+        method: id ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            idCategoria: Number(document.getElementById('paCat').value),
+            nombre: document.getElementById('paNombre').value.trim(),
+            descripcion: document.getElementById('paDesc').value.trim(),
+            precio: Number(document.getElementById('paPrecio').value),
+            stockMinimo: Number(document.getElementById('paMin').value),
+            imagen: document.getElementById('paImg').value.trim() || 'images/chicken.jpg'
+        })
+    });
+    const d = await res.json();
+    if (!res.ok) { document.getElementById('alertaModalProdAdm').innerHTML = `<div class="alerta-error">${d.error}</div>`; return; }
+    cerrarModalProdAdm(); mostrarMsg(d.ok); cargarCatalogoAdm();
+});
+
+function abrirModalCatAdm(id = null) {
+    document.getElementById('alertaModalCatAdm').innerHTML = '';
+    document.getElementById('formCatAdm').reset();
+    document.getElementById('caId').value = id || '';
+    if (id) {
+        const c = catsAdmLista.find(x => x.idCategoria === id);
+        if (!c) return;
+        document.getElementById('tituloModalCatAdm').textContent = 'Editar categor\u00eda';
+        document.getElementById('caNombre').value = c.nombre;
+    } else {
+        document.getElementById('tituloModalCatAdm').textContent = 'Nueva categor\u00eda';
+    }
+    document.getElementById('modalCatAdm').classList.add('open');
+}
+function cerrarModalCatAdm() { document.getElementById('modalCatAdm').classList.remove('open'); }
+document.getElementById('formCatAdm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('caId').value;
+    const res = await fetch(id ? `/api/categorias/${id}` : '/api/categorias', {
+        method: id ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ nombre: document.getElementById('caNombre').value.trim() })
+    });
+    const d = await res.json();
+    if (!res.ok) { document.getElementById('alertaModalCatAdm').innerHTML = `<div class="alerta-error">${d.error}</div>`; return; }
+    cerrarModalCatAdm(); mostrarMsg(d.ok); cargarCatalogoAdm();
+});
+
+async function cargarPromosAdm() {
+    if (!prodsAdmLista.length) await cargarCatalogoAdm();
+    promosAdmLista = await fetch('/api/promociones').then(r => r.json());
+    renderPromosAdm();
+}
+function renderPromosAdm() {
+    const q = document.getElementById('buscarPromoAdm').value.trim().toLowerCase();
+    const rows = promosAdmLista.filter(pr => !q || pr.nombre.toLowerCase().includes(q) || pr.nombreProducto.toLowerCase().includes(q));
+    document.getElementById('tbPromosAdm').innerHTML = rows.map(pr => `
+        <tr>
+            <td><div style="display:flex; align-items:center; gap:10px;"><img src="${pr.imagen || 'images/original-mostrito.jpg'}" style="width:36px; height:36px; border-radius:6px; object-fit:cover;"><b>${pr.nombre}</b></div></td>
+            <td>${pr.nombreProducto}</td>
+            <td><span class="badge-desc">-${Number(pr.descuentoPorcentaje)}%</span></td>
+            <td class="nowrap">${pr.fechaInicio} &mdash; ${pr.fechaFin}</td>
+            <td><label class="switch-dark"><input type="checkbox" ${pr.activa ? 'checked' : ''} onchange="togglePromoAdm(${pr.idPromocion}, this.checked)"><span></span></label></td>
+            <td><button type="button" class="icon-btn" onclick="abrirModalPromoAdm(${pr.idPromocion})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button></td>
+        </tr>`).join('') || `<tr><td colspan="6">No hay promociones registradas.</td></tr>`;
+}
+async function togglePromoAdm(id, activa) {
+    await fetch(`/api/promociones/${id}/estado`, { method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ activa }) });
+    mostrarMsg(activa ? 'Promoci\u00f3n activada en la web.' : 'Promoci\u00f3n desactivada.');
+}
+function abrirModalPromoAdm(id = null) {
+    document.getElementById('alertaModalPromoAdm').innerHTML = '';
+    document.getElementById('formPromoAdm').reset();
+    document.getElementById('praId').value = id || '';
+    if (id) {
+        const pr = promosAdmLista.find(x => x.idPromocion === id);
+        if (!pr) return;
+        document.getElementById('tituloModalPromoAdm').textContent = 'EDITAR PROMOCI\u00d3N';
+        document.getElementById('praNombre').value = pr.nombre;
+        document.getElementById('praProd').value = pr.idProducto;
+        document.getElementById('praDesc').value = pr.descuentoPorcentaje;
+        document.getElementById('praDesde').value = pr.fechaInicio;
+        document.getElementById('praHasta').value = pr.fechaFin;
+        document.getElementById('praImg').value = pr.imagenPromo || '';
+        document.getElementById('praImgPrev').src = pr.imagen || 'images/original-mostrito.jpg';
+    } else {
+        document.getElementById('tituloModalPromoAdm').textContent = 'NUEVA PROMOCI\u00d3N';
+        document.getElementById('praDesde').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('praHasta').value = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+        document.getElementById('praImgPrev').src = 'images/original-mostrito.jpg';
+    }
+    document.getElementById('modalPromoAdm').classList.add('open');
+}
+function cerrarModalPromoAdm() { document.getElementById('modalPromoAdm').classList.remove('open'); }
+document.getElementById('formPromoAdm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('praId').value;
+    const res = await fetch(id ? `/api/promociones/${id}` : '/api/promociones', {
+        method: id ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            idProducto: Number(document.getElementById('praProd').value),
+            nombre: document.getElementById('praNombre').value.trim(),
+            descuentoPorcentaje: Number(document.getElementById('praDesc').value),
+            fechaInicio: document.getElementById('praDesde').value,
+            fechaFin: document.getElementById('praHasta').value,
+            imagen: document.getElementById('praImg').value.trim()
+        })
+    });
+    const d = await res.json();
+    if (!res.ok) { document.getElementById('alertaModalPromoAdm').innerHTML = `<div class="alerta-error">${d.error}</div>`; return; }
+    cerrarModalPromoAdm(); mostrarMsg(d.ok); cargarPromosAdm();
+});
+
+async function cerrarSesion() {
+    await fetch('/api/sesion/logout', { method: 'POST' });
+    window.location.href = 'index.html';
+}
+
+init();
+</script>
+</body>
+</html>

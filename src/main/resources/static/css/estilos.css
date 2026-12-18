@@ -1118,7 +1118,9 @@ td {
 .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(10, 10, 10, 0.62);
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -1131,7 +1133,8 @@ td {
     border-radius: 12px;
     width: 100%;
     max-width: 540px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
     overflow: hidden;
     max-height: 92vh;
     display: flex;
@@ -1749,4 +1752,218 @@ td {
 }
 @media (max-width: 720px) {
     .modal-detail-grid, .kpi-row, .alert-banner-row { grid-template-columns: 1fr; }
+}
+
+
+/* ===== MODAL LOGIN SPLIT (BROS CHICKEN) ===== */
+#modalLoginSplit { z-index: 2500; }
+.login-split-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 760px;
+    min-height: 500px;
+    border-radius: 16px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 45% 55%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    position: relative;
+}
+.login-split-left {
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.15) 45%, rgba(0, 0, 0, 0.72) 100%),
+        url('../images/pollo_login.png') center center / cover no-repeat;
+    color: #ffffff;
+    padding: 32px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    text-align: left;
+    gap: 12px;
+}
+.login-split-left img {
+    height: 36px;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.login-split-left h2 {
+    margin: 0 0 6px;
+    font: 700 24px/1.05 "Oswald", sans-serif;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+.login-split-left p {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.88);
+}
+.login-split-right {
+    padding: 36px 32px;
+    position: relative;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.login-split-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #555;
+    font-size: 22px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+.login-split-close:hover {
+    background: #f2f2f2;
+    color: #111;
+}
+.login-split-roles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.login-rol-pill {
+    padding: 7px 6px;
+    border: 1.5px solid #e4e4e7;
+    border-radius: 7px;
+    background: #fff;
+    color: #222;
+    font: 600 11.5px "DM Sans", sans-serif;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s;
+}
+.login-rol-pill:hover { border-color: var(--red); color: var(--red); }
+.login-rol-pill.active { background: var(--red); border-color: var(--red); color: #fff; }
+.login-ico-field {
+    position: relative;
+    margin-bottom: 9px;
+}
+.login-ico-field .ico-l {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #888;
+    pointer-events: none;
+}
+.login-ico-field input,
+.login-ico-field select {
+    width: 100%;
+    height: 38px;
+    padding: 0 34px 0 34px;
+    border: 1.5px solid #e4e4e7;
+    border-radius: 8px;
+    background: #f9fafb;
+    font: 400 13px "DM Sans", sans-serif;
+    color: #111;
+    transition: 0.15s;
+}
+.login-ico-field input:focus,
+.login-ico-field select:focus {
+    outline: none;
+    border-color: var(--red);
+    background: #fff;
+}
+.login-ico-field .ico-r {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #888;
+    cursor: pointer;
+    padding: 4px;
+    display: inline-flex;
+}
+@media (max-width: 720px) {
+    .login-split-card { grid-template-columns: 1fr; max-width: 380px; }
+    .login-split-left { display: none; }
+}
+
+
+/* ===== SIDEBAR COLAPSABLE UNIFICADA (ROLES INTERNOS) ===== */
+.admin-sidebar { transition: width 0.2s ease; }
+.admin-main { transition: margin-left 0.2s ease, width 0.2s ease; }
+.admin-sidebar.collapsed { width: 76px; }
+.admin-sidebar.collapsed ~ .admin-main { margin-left: 76px; width: calc(100% - 76px); }
+.admin-sidebar.collapsed .aside-brand span,
+.admin-sidebar.collapsed .nav-label,
+.admin-sidebar.collapsed .gerente-user-text { display: none; }
+.admin-sidebar.collapsed .aside-brand { justify-content: center; padding: 14px 8px; }
+.admin-sidebar.collapsed nav a { justify-content: center; padding: 12px 8px; }
+.admin-sidebar.collapsed .gerente-bottom-bar { flex-direction: column; gap: 8px; padding: 10px 6px; }
+.sidebar-toggle-btn {
+    position: absolute; top: 24px; right: 10px;
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid #333; background: #1a1a1a; color: #ccc;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 5;
+}
+.admin-sidebar.collapsed .sidebar-toggle-btn { right: 50%; transform: translateX(50%); top: 64px; }
+.gerente-bottom-bar {
+    margin-top: auto; padding: 12px 14px;
+    border-top: 1px solid #242424; background: #111111;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+
+
+/* ===== MODAL AVISO / CONFIRMACION CENTRADO ===== */
+.aviso-modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 390px;
+    border-radius: 16px;
+    padding: 28px 26px 24px;
+    text-align: center;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.aviso-ico {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.aviso-ico.danger { background: #fee2e2; color: var(--red); }
+.aviso-ico.ok { background: #dcfce7; color: #16a34a; }
+.aviso-ico.warn { background: #fef3c7; color: #b45309; }
+.aviso-title {
+    margin: 0 0 8px;
+    font: 700 22px/1.15 "Oswald", sans-serif;
+    color: #111;
+}
+.aviso-msg {
+    margin: 0 0 20px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #555;
+}
+.aviso-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+.aviso-actions .btn {
+    min-width: 112px;
+    height: 40px;
+    border-radius: 9px;
 }

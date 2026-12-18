@@ -3,31 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <title>Bros Chicken | Productos y Categorias</title>
-    <link rel="stylesheet" href="css/estilos.css?v=15">
+    <link rel="stylesheet" href="css/estilos.css?v=22">
 </head>
 <body>
 <div class="admin-shell">
-    <aside class="admin-sidebar">
+    <aside class="admin-sidebar" id="adminSidebar">
+        <button type="button" class="sidebar-toggle-btn" id="btnToggleSidebar" onclick="toggleSidebar()" title="Contraer/Expandir">&lsaquo;</button>
         <div class="aside-brand">
             <img src="images/logo-bros-chicken.jpg" alt="Bros Chicken">
             <span>Bros Chicken</span>
         </div>
-        <nav>
-            <a href="productos.html" class="active">Productos y Categorias</a>
-            <a href="promociones.html">Promociones</a>
-            <a href="inventario.html">Inventario por Sede</a>
+        <nav style="margin-top:12px;">
+            <a href="productos.html" class="active" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <span class="nav-label">Productos y Categor&iacute;as</span>
+            </a>
+            <a href="promociones.html" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                <span class="nav-label">Promociones</span>
+            </a>
+            <a href="inventario.html" style="display:flex; align-items:center; gap:10px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/><path d="M6 18h12"/><path d="M6 14h12"/><rect width="12" height="12" x="6" y="10"/></svg>
+                <span class="nav-label">Inventario por Sede</span>
+            </a>
         </nav>
-        <div class="aside-bottom">
-            <a href="index.html">Ver Catalogo Cliente</a>
-            <a href="javascript:void(0)" onclick="cerrarSesion()" style="margin-top:6px; background:#2b1515; color:#fca5a5;">Cerrar sesion</a>
+        <div class="gerente-bottom-bar">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div style="width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font:700 12px 'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; flex-shrink:0;">AD</div>
+                <div class="gerente-user-text" style="min-width:0;">
+                    <b style="display:block; color:#fff; font-size:12px;">Administrador</b>
+                    <small style="color:#888; font-size:11px;">Todas las sedes</small>
+                </div>
+            </div>
+            <button type="button" onclick="cerrarSesion()" title="Cerrar sesion" style="border:none; background:transparent; color:#999; cursor:pointer; padding:4px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
         </div>
     </aside>
 
     <div class="admin-main">
         <header class="admin-header">
             <div>
-                <p>MODULO 2 · TODAS LAS SEDES</p>
-                <h1>Gestion de Productos y Categorias</h1>
+                <p>ADMINISTRADOR / TODAS LAS SEDES</p>
+                <h1>Gesti&oacute;n de Productos y Categor&iacute;as</h1>
             </div>
         </header>
 
@@ -45,7 +63,7 @@
                 </div>
             </div>
 
-            <!-- PESTAÑA PRODUCTOS (Captura 3) -->
+            <!-- PESTAÃ‘A PRODUCTOS (Captura 3) -->
             <div id="vistaProductos" class="panel">
                 <div class="panel-head" style="flex-wrap:wrap; gap:12px;">
                     <div>
@@ -75,7 +93,7 @@
                 </div>
             </div>
 
-            <!-- PESTAÑA CATEGORIAS (Captura 5) -->
+            <!-- PESTAÃ‘A CATEGORIAS (Captura 5) -->
             <div id="vistaCategorias" class="panel" style="display:none;">
                 <div class="panel-head" style="flex-wrap:wrap; gap:12px;">
                     <div>
@@ -384,6 +402,13 @@ async function iniciarAdmin() {
         return;
     }
     cargarTodo();
+}
+
+function toggleSidebar() {
+    const sb = document.getElementById('adminSidebar');
+    const btn = document.getElementById('btnToggleSidebar');
+    sb.classList.toggle('collapsed');
+    btn.innerHTML = sb.classList.contains('collapsed') ? '&rsaquo;' : '&lsaquo;';
 }
 
 async function cerrarSesion() {

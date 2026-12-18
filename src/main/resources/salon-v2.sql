@@ -1,3 +1,10 @@
+CREATE TABLE IF NOT EXISTS salon_reserva (
+ idMesa INT PRIMARY KEY,
+ cliente VARCHAR(80) NOT NULL,
+ personas INT NOT NULL,
+ llegada DATETIME NOT NULL,
+ FOREIGN KEY (idMesa) REFERENCES mesa(idMesa)
+);
 CREATE TABLE IF NOT EXISTS salon_pedido (
  idPedido INT PRIMARY KEY, origen INT NULL, descontado BOOLEAN NOT NULL DEFAULT FALSE,
  entregado DATETIME NULL,
