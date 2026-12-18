@@ -1,5 +1,6 @@
 package com.brasaschicken.salon;
 
+import com.brasaschicken.core.PasswordUtil;
 import com.brasaschicken.core.SesionHelper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -48,14 +49,15 @@ public class AccesoSalon {
         String clave=Objects.toString(datos.clave(),"");
         if (correo.isEmpty() || clave.isEmpty()) throw denegado();
         List<Map<String,Object>> filas = db.queryForList("""
-            SELECT e.idEmpleado,e.idSede,r.codigo AS rol,CONCAT(p.nombre,' ',p.apellido) AS nombre
+            SELECT e.idEmpleado,e.idSede,r.codigo AS rol,CONCAT(p.nombre,' ',p.apellido) AS nombre,p.contrasena
             FROM persona p JOIN rol r USING(idRol) JOIN empleado e USING(idPersona)
             JOIN sede s ON s.idSede=e.idSede
-            WHERE LOWER(p.correo)=? AND p.contrasena=? AND r.codigo IN ('MESERO','COCINA')
+            WHERE LOWER(p.correo)=? AND r.codigo IN ('MESERO','COCINA')
             AND p.estado=1 AND s.estado=1
-            """, correo, clave);
+            """, correo);
         if (filas.isEmpty()) throw denegado();
         Map<String,Object> fila = filas.get(0);
+        if (!PasswordUtil.matches(clave, Objects.toString(fila.get("contrasena"), ""))) throw denegado();
         Usuario usuario = new Usuario(
             ((Number) fila.get("idEmpleado")).intValue(),
             ((Number) fila.get("idSede")).intValue(),

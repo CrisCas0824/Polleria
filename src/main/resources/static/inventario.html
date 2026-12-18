@@ -1093,53 +1093,6 @@ async function toggleEstadoPromo(idPromocion, activa) {
     if (res.ok) { mostrarMsgInv('Estado de promocion actualizado.'); cargarPromociones(); }
 }
 
-/* ===== KARDEX (PARTE 4) ===== */
-async function cargarKardex() {
-    const idProd = document.getElementById('kardexFiltroProd').value;
-    const url = `/api/kardex?idSede=${sedeActivaId}` + (idProd ? `&idProducto=${idProd}` : '');
-    const res = await fetch(url);
-    if (!res.ok) return;
-    const rows = await res.json();
-    document.getElementById('tbKardex').innerHTML = rows.map(m => {
-        const cls = m.tipoMovimiento === 'INGRESO_TIENDA' ? 'in' : (m.tipoMovimiento === 'VENTA' ? 'sale' : 'out');
-        const sign = Number(m.cantidad) > 0 ? `+${m.cantidad}` : m.cantidad;
-        return `<tr>
-            <td class="nowrap">${m.fechaFmt}</td>
-            <td><b>${m.nombreProducto}</b></td>
-            <td><span class="badge-kardex ${cls}">${m.tipoMovimiento}</span></td>
-            <td class="nowrap"><b>${sign}</b></td>
-            <td class="nowrap">${m.stockResultante} unid.</td>
-            <td>${m.empleado}</td>
-            <td>${m.observacion || '-'}</td>
-        </tr>`;
-    }).join('') || `<tr><td colspan="7">No hay movimientos de kardex registrados en esta sede.</td></tr>`;
-}
-function abrirModalKardex() {
-    document.getElementById('alertaModalKardex').innerHTML = '';
-    document.getElementById('formKardex').reset();
-    document.getElementById('modalKardex').classList.add('open');
-}
-function cerrarModalKardex() { document.getElementById('modalKardex').classList.remove('open'); }
-document.getElementById('formKardex').addEventListener('submit', async e => {
-    e.preventDefault();
-    const res = await fetch('/api/kardex', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-            idSede: sedeActivaId,
-            idProducto: Number(document.getElementById('kxProd').value),
-            tipoMovimiento: document.getElementById('kxTipo').value,
-            cantidad: Number(document.getElementById('kxCant').value),
-            observacion: document.getElementById('kxObs').value.trim()
-        })
-    });
-    const data = await res.json();
-    if (!res.ok) { document.getElementById('alertaModalKardex').innerHTML = `<div class="alerta-error">${data.error}</div>`; return; }
-    cerrarModalKardex();
-    mostrarMsgInv(data.ok);
-    cargarStock();
-    cargarKardex();
-});
-
 /* ===== DESPACHOS DELIVERY (PARTE 4) ===== */
 async function cargarDespachos() {
     const [despRes, repRes] = await Promise.all([

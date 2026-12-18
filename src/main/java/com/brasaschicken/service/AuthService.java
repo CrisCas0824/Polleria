@@ -1,5 +1,6 @@
 package com.brasaschicken.service;
 
+import com.brasaschicken.core.PasswordUtil;
 import com.brasaschicken.model.Persona;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
@@ -42,7 +43,7 @@ public class AuthService {
         }
         Map<String, Object> r = rows.get(0);
         String claveBd = r.get("contrasena") != null ? r.get("contrasena").toString() : "";
-        if (!clave.equals(claveBd)) {
+        if (!PasswordUtil.matches(clave, claveBd)) {
             return null;
         }
         Object estObj = r.get("estado");
@@ -134,7 +135,7 @@ public class AuthService {
             ps.setString(3, apeLimpio);
             ps.setString(4, telLimpio);
             ps.setString(5, correoLimpio);
-            ps.setString(6, clave);
+            ps.setString(6, PasswordUtil.hash(clave));
             return ps;
         }, khPer);
         int idPersona = khPer.getKey().intValue();

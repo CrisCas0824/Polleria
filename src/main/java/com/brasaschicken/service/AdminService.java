@@ -1,5 +1,6 @@
 package com.brasaschicken.service;
 
+import com.brasaschicken.core.PasswordUtil;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -83,7 +84,7 @@ public class AdminService {
             ps.setString(3, apellido.trim());
             ps.setString(4, telefono != null ? telefono.trim() : "");
             ps.setString(5, correo.trim().toLowerCase());
-            ps.setString(6, clave);
+            ps.setString(6, PasswordUtil.hash(clave));
             return ps;
         }, kh);
         int idPersona = kh.getKey().intValue();
@@ -100,7 +101,7 @@ public class AdminService {
             String nombre, String apellido, String telefono, String correo, String nuevaClave) {
         if (nuevaClave != null && !nuevaClave.trim().isEmpty()) {
             jdbc.update("UPDATE persona SET idRol = ?, nombre = ?, apellido = ?, telefono = ?, correo = ?, contrasena = ? WHERE idPersona = ?",
-                    idRol, nombre.trim(), apellido.trim(), telefono != null ? telefono.trim() : "", correo.trim().toLowerCase(), nuevaClave.trim(), idPersona);
+                    idRol, nombre.trim(), apellido.trim(), telefono != null ? telefono.trim() : "", correo.trim().toLowerCase(), PasswordUtil.hash(nuevaClave.trim()), idPersona);
         } else {
             jdbc.update("UPDATE persona SET idRol = ?, nombre = ?, apellido = ?, telefono = ?, correo = ? WHERE idPersona = ?",
                     idRol, nombre.trim(), apellido.trim(), telefono != null ? telefono.trim() : "", correo.trim().toLowerCase(), idPersona);
@@ -123,7 +124,7 @@ public class AdminService {
 
     public String resetearClaveUsuario(int idPersona) {
         String nuevaClave = "bros1234";
-        jdbc.update("UPDATE persona SET contrasena = ?, requiereCambioClave = 1 WHERE idPersona = ?", nuevaClave, idPersona);
+        jdbc.update("UPDATE persona SET contrasena = ?, requiereCambioClave = 1 WHERE idPersona = ?", PasswordUtil.hash(nuevaClave), idPersona);
         return nuevaClave;
     }
 

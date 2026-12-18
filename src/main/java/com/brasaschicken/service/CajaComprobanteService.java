@@ -87,13 +87,17 @@ public class CajaComprobanteService {
     }
 
     @Transactional
+    private boolean esTrue(Object val) {
+        return Boolean.TRUE.equals(val) || (val instanceof Number n && n.intValue() == 1);
+    }
+
     public void cerrarCaja(int idSesionCaja, BigDecimal efectivoContado) {
         if (efectivoContado == null || efectivoContado.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Ingrese el efectivo contado valido.");
         }
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT fondoInicial, abierta FROM sesion_caja WHERE idSesionCaja = ?", idSesionCaja);
-        if (rows.isEmpty() || !Boolean.TRUE.equals(rows.get(0).get("abierta")) && ((Number) rows.get(0).get("abierta")).intValue() != 1) {
+        if (rows.isEmpty() || !esTrue(rows.get(0).get("abierta"))) {
             throw new IllegalArgumentException("La caja no esta abierta.");
         }
         BigDecimal fondo = new BigDecimal(rows.get(0).get("fondoInicial").toString());
@@ -135,7 +139,7 @@ public class CajaComprobanteService {
     @Transactional
     public void liquidarDeliveryEnCaja(int idOperacion, int idSesionCaja) {
         Map<String, Object> caja = jdbc.queryForMap("SELECT abierta FROM sesion_caja WHERE idSesionCaja = ?", idSesionCaja);
-        if (((Number) caja.get("abierta")).intValue() != 1) {
+        if (!esTrue(caja.get("abierta"))) {
             throw new IllegalArgumentException("La caja debe estar abierta para liquidar.");
         }
         jdbc.update("UPDATE pago SET idSesionCaja = ? WHERE idOperacion = ? AND estado = 'COBRADO'", idSesionCaja, idOperacion);
@@ -147,7 +151,7 @@ public class CajaComprobanteService {
             BigDecimal montoRecibido, String codigoTransaccion) {
         List<Map<String, Object>> cajaRows = jdbc.queryForList(
                 "SELECT idSede, abierta FROM sesion_caja WHERE idSesionCaja = ?", idSesionCaja);
-        if (cajaRows.isEmpty() || ((Number) cajaRows.get(0).get("abierta")).intValue() != 1) {
+        if (cajaRows.isEmpty() || !esTrue(cajaRows.get(0).get("abierta"))) {
             throw new IllegalArgumentException("Debe abrir una caja primero.");
         }
         int idSedeCaja = ((Number) cajaRows.get(0).get("idSede")).intValue();
