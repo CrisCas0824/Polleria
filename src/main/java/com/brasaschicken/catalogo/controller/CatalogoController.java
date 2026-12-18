@@ -33,6 +33,7 @@ public class CatalogoController {
     private static final String SESION_NOMBRE = "M2_NOMBRE";
     private static final String SESION_SEDE = "M2_ID_SEDE";
     private static final String SESION_CLIENTE = "M2_ID_CLIENTE";
+    private static final String SESION_EMPLEADO = "M2_ID_EMPLEADO";
 
     private final CatalogoService service;
 
@@ -57,7 +58,19 @@ public class CatalogoController {
             session.setAttribute(SESION_ROL, "GERENTE");
             session.setAttribute(SESION_NOMBRE, "Gerente de Sede");
             session.setAttribute(SESION_SEDE, idSede);
+            session.removeAttribute(SESION_EMPLEADO);
             return ResponseEntity.ok(Map.of("rol", "GERENTE", "nombre", "Gerente de Sede", "idSede", idSede, "destino", "inventario.html"));
+        }
+        if ("repartidor@brasas.pe".equals(usuario) && "repartidor123".equals(clave)) {
+            int idSede = body.get("idSede") != null ? ((Number) body.get("idSede")).intValue() : 1;
+            Map<String, Object> rep = service.obtenerPrimerRepartidorSede(idSede);
+            int idEmpleado = ((Number) rep.get("idEmpleado")).intValue();
+            String nombreRep = rep.get("nombreCompleto").toString();
+            session.setAttribute(SESION_ROL, "REPARTIDOR");
+            session.setAttribute(SESION_NOMBRE, nombreRep);
+            session.setAttribute(SESION_SEDE, idSede);
+            session.setAttribute(SESION_EMPLEADO, idEmpleado);
+            return ResponseEntity.ok(Map.of("rol", "REPARTIDOR", "nombre", nombreRep, "idSede", idSede, "idEmpleado", idEmpleado, "destino", "repartidor.html"));
         }
         if ("cliente@brasas.pe".equals(usuario) && "cliente123".equals(clave)) {
             session.setAttribute(SESION_ROL, "CLIENTE");
@@ -77,11 +90,13 @@ public class CatalogoController {
             return Map.of("autenticado", false, "rol", "CLIENTE");
         }
         Object sede = session.getAttribute(SESION_SEDE);
+        Object emp = session.getAttribute(SESION_EMPLEADO);
         return Map.of(
                 "autenticado", true,
                 "rol", rol.toString(),
                 "nombre", session.getAttribute(SESION_NOMBRE) != null ? session.getAttribute(SESION_NOMBRE).toString() : rol.toString(),
-                "idSede", sede != null ? sede : 0
+                "idSede", sede != null ? sede : 0,
+                "idEmpleado", emp != null ? emp : 0
         );
     }
 
@@ -214,20 +229,21 @@ public class CatalogoController {
 
     // ===== PROMOCIONES =====
     @GetMapping("/promociones")
-    public List<Map<String, Object>> promociones() {
-        return service.listarPromociones();
+    public List<Map<String, Object>> promociones(@RequestParam(required = false) Integer idSede) {
+        return service.listarPromociones(idSede);
     }
 
     @PostMapping("/promociones")
     public ResponseEntity<?> crearPromocion(@RequestBody Map<String, Object> body, HttpSession session) {
-        if (!esAdmin(session)) return denegado("Solo el Administrador puede crear promociones.");
+        if (!esAdminOGerente(session)) return denegado("Solo el Administrador o Gerente puede crear promociones.");
         try {
             service.crearPromocion(
                     ((Number) body.get("idProducto")).intValue(),
                     (String) body.get("nombre"),
                     new BigDecimal(body.get("descuentoPorcentaje").toString()),
                     (String) body.get("fechaInicio"),
-                    (String) body.get("fechaFin")
+                    (String) body.get("fechaFin"),
+                    (String) body.get("imagen")
             );
             return ResponseEntity.ok(Map.of("ok", "Promocion registrada correctamente."));
         } catch (Exception e) {
@@ -237,7 +253,7 @@ public class CatalogoController {
 
     @PutMapping("/promociones/{id}")
     public ResponseEntity<?> actualizarPromocion(@PathVariable int id, @RequestBody Map<String, Object> body, HttpSession session) {
-        if (!esAdmin(session)) return denegado("Solo el Administrador puede editar promociones.");
+        if (!esAdminOGerente(session)) return denegado("Solo el Administrador o Gerente puede editar promociones.");
         try {
             Boolean activa = body.get("activa") != null ? Boolean.valueOf(body.get("activa").toString()) : null;
             service.actualizarPromocion(
@@ -247,7 +263,8 @@ public class CatalogoController {
                     new BigDecimal(body.get("descuentoPorcentaje").toString()),
                     (String) body.get("fechaInicio"),
                     (String) body.get("fechaFin"),
-                    activa
+                    activa,
+                    (String) body.get("imagen")
             );
             return ResponseEntity.ok(Map.of("ok", "Promocion actualizada correctamente."));
         } catch (Exception e) {
@@ -257,7 +274,7 @@ public class CatalogoController {
 
     @PatchMapping("/promociones/{id}/estado")
     public ResponseEntity<?> estadoPromocion(@PathVariable int id, @RequestBody Map<String, Object> body, HttpSession session) {
-        if (!esAdmin(session)) return denegado("Solo el Administrador puede activar o desactivar promociones.");
+        if (!esAdminOGerente(session)) return denegado("Solo el Administrador o Gerente puede activar o desactivar promociones.");
         boolean activa = Boolean.TRUE.equals(body.get("activa"));
         service.cambiarEstadoPromocion(id, activa);
         return ResponseEntity.ok(Map.of("ok", "Estado de promocion actualizado."));
@@ -365,5 +382,124 @@ public class CatalogoController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
+    }
+
+    // ===== KARDEX (PARTE 4) =====
+    @GetMapping("/kardex")
+    public ResponseEntity<?> listarKardex(
+            @RequestParam(defaultValue = "1") int idSede,
+            @RequestParam(required = false) Integer idProducto,
+            HttpSession session) {
+        if (!esAdminOGerente(session)) return denegado("No autorizado.");
+        return ResponseEntity.ok(service.listarKardex(idSede, idProducto));
+    }
+
+    @PostMapping("/kardex")
+    public ResponseEntity<?> registrarKardex(@RequestBody Map<String, Object> body, HttpSession session) {
+        if (!esAdminOGerente(session)) return denegado("No autorizado.");
+        try {
+            service.registrarMovimientoKardex(
+                    ((Number) body.get("idSede")).intValue(),
+                    ((Number) body.get("idProducto")).intValue(),
+                    (String) body.get("tipoMovimiento"),
+                    ((Number) body.get("cantidad")).intValue(),
+                    (String) body.get("observacion")
+            );
+            return ResponseEntity.ok(Map.of("ok", "Movimiento de kardex registrado."));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // ===== DESPACHOS DELIVERY (PARTE 4) =====
+    @GetMapping("/despachos")
+    public ResponseEntity<?> listarDespachos(@RequestParam(defaultValue = "1") int idSede, HttpSession session) {
+        if (!esAdminOGerente(session)) return denegado("No autorizado.");
+        return ResponseEntity.ok(service.listarDespachos(idSede));
+    }
+
+    @GetMapping("/repartidores")
+    public ResponseEntity<?> listarRepartidores(@RequestParam(defaultValue = "1") int idSede, HttpSession session) {
+        if (!esAdminOGerente(session)) return denegado("No autorizado.");
+        return ResponseEntity.ok(service.listarRepartidores(idSede));
+    }
+
+    @PostMapping("/despachos/{idDelivery}/asignar")
+    public ResponseEntity<?> asignarRepartidor(@PathVariable int idDelivery, @RequestBody Map<String, Object> body, HttpSession session) {
+        if (!esAdminOGerente(session)) return denegado("No autorizado.");
+        try {
+            service.asignarRepartidor(idDelivery, ((Number) body.get("idEmpleado")).intValue());
+            return ResponseEntity.ok(Map.of("ok", "Repartidor asignado correctamente."));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PatchMapping("/despachos/{idDelivery}/estado")
+    public ResponseEntity<?> cambiarEstadoDelivery(@PathVariable int idDelivery, @RequestBody Map<String, Object> body, HttpSession session) {
+        Object rol = session.getAttribute(SESION_ROL);
+        if (!"ADMINISTRADOR".equals(rol) && !"GERENTE".equals(rol) && !"REPARTIDOR".equals(rol)) {
+            return denegado("No autorizado.");
+        }
+        try {
+            BigDecimal montoRecibido = body.get("montoRecibido") != null && !body.get("montoRecibido").toString().isEmpty()
+                    ? new BigDecimal(body.get("montoRecibido").toString()) : null;
+            service.cambiarEstadoDelivery(idDelivery, (String) body.get("estado"), montoRecibido);
+            return ResponseEntity.ok(Map.of("ok", "Estado de despacho actualizado."));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/repartidor/entregas")
+    public ResponseEntity<?> entregasRepartidor(HttpSession session) {
+        Object rol = session.getAttribute(SESION_ROL);
+        if (!"REPARTIDOR".equals(rol) && !"ADMINISTRADOR".equals(rol) && !"GERENTE".equals(rol)) {
+            return denegado("Inicia sesion como Repartidor.");
+        }
+        int idEmpleado = session.getAttribute(SESION_EMPLEADO) != null
+                ? ((Number) session.getAttribute(SESION_EMPLEADO)).intValue() : 6;
+        return ResponseEntity.ok(service.listarEntregasRepartidor(idEmpleado));
+    }
+
+    // ===== AUDITORIA (PARTE 4) =====
+    @GetMapping("/auditoria")
+    public ResponseEntity<?> listarAuditoria(@RequestParam(defaultValue = "1") int idSede, HttpSession session) {
+        if (!esAdminOGerente(session)) return denegado("No autorizado.");
+        return ResponseEntity.ok(service.listarAuditoria(idSede));
+    }
+
+    // ===== PEDIDOS REALES (CHECKOUT + MIS PEDIDOS) =====
+    @SuppressWarnings("unchecked")
+    @PostMapping("/pedidos")
+    public ResponseEntity<?> registrarPedido(@RequestBody Map<String, Object> body, HttpSession session) {
+        if (session.getAttribute(SESION_ROL) == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Inicia sesion para confirmar tu pedido."));
+        }
+        try {
+            int idCliente = session.getAttribute(SESION_CLIENTE) != null
+                    ? ((Number) session.getAttribute(SESION_CLIENTE)).intValue() : 1;
+            int idSede = ((Number) body.get("idSede")).intValue();
+            String modalidad = (String) body.get("modalidad");
+            String metodo = (String) body.get("metodoPago");
+            String dir = (String) body.get("direccion");
+            String ref = (String) body.get("referencia");
+            String tel = (String) body.get("telefono");
+            String codOp = body.get("codigoOperacion") != null ? body.get("codigoOperacion").toString() : null;
+            List<Map<String, Object>> items = (List<Map<String, Object>>) body.get("items");
+            return ResponseEntity.ok(service.registrarPedidoWeb(idCliente, idSede, modalidad, metodo, dir, ref, tel, codOp, items));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/pedidos/mios")
+    public ResponseEntity<?> misPedidos(HttpSession session) {
+        if (session.getAttribute(SESION_ROL) == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Inicia sesion."));
+        }
+        int idCliente = session.getAttribute(SESION_CLIENTE) != null
+                ? ((Number) session.getAttribute(SESION_CLIENTE)).intValue() : 1;
+        return ResponseEntity.ok(service.listarPedidosCliente(idCliente));
     }
 }

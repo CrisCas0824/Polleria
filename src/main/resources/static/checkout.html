@@ -454,7 +454,36 @@ async function confirmarPago() {
         }
     }
 
-    const codigo = 'BC-' + Math.floor(100000 + Math.random() * 900000);
+    const carrito = window.getCarrito ? window.getCarrito() : [];
+    const dirObj = direcciones.find(d => d.id === dirElegidaId) || direcciones[0] || {};
+    let codigo = 'BC-' + Math.floor(100000 + Math.random() * 900000);
+    try {
+        const resPed = await fetch('/api/pedidos', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                idSede: sede.idSede,
+                modalidad,
+                metodoPago,
+                direccion: dirObj.dir || '',
+                referencia: dirObj.ref || '',
+                telefono: telefonoCliente || '999999999',
+                codigoOperacion: mpId ? String(mpId) : '',
+                items: carrito.map(i => ({
+                    idProducto: i.idProducto,
+                    cantidad: i.cantidad,
+                    precio: i.precio,
+                    cremas: (i.cremas || []).join(', '),
+                    bebida: i.bebida || ''
+                }))
+            })
+        });
+        if (resPed.ok) {
+            const pedData = await resPed.json();
+            if (pedData.codigo) codigo = pedData.codigo;
+        }
+    } catch (_) {}
+
     const hist = JSON.parse(localStorage.getItem('historialPedidosBros') || '[]');
     hist.unshift({ codigo, sede: sede.nombre, modalidad: modalidad === 'DELIVERY' ? 'Delivery' : 'Para llevar', metodo: metodoPago, total: total.toFixed(2), fecha: new Date().toLocaleString('es-PE') });
     localStorage.setItem('historialPedidosBros', JSON.stringify(hist));

@@ -148,6 +148,7 @@
                 <div style="background:#f7f7f7; padding:10px 12px; border-radius:8px; font-size:12px; color:#555; line-height:1.5;">
                     <b>Accesos de prueba:</b><br>
                     <a href="javascript:void(0)" onclick="rellenarLogin('gerente@brasas.pe','gerente123',true)" style="color:#E50914; font-weight:600;">Gerente</a> (gerente@brasas.pe / gerente123)<br>
+                    <a href="javascript:void(0)" onclick="rellenarLogin('repartidor@brasas.pe','repartidor123',true)" style="color:#E50914; font-weight:600;">Repartidor</a> (repartidor@brasas.pe / repartidor123)<br>
                     <a href="javascript:void(0)" onclick="rellenarLogin('cliente@brasas.pe','cliente123',false)" style="color:#E50914; font-weight:600;">Cliente</a> (cliente@brasas.pe / cliente123)
                 </div>
             </div>
@@ -363,7 +364,7 @@ async function filtrarCat(id) {
 }
 
 async function cargarCatalogo() {
-    const idSede = document.getElementById('selectSede').value || 1;
+    const idSede = localStorage.getItem('sedeSeleccionada') || 0;
     let url = `/api/productos?idSede=${idSede}`;
     if (categoriaActiva) url += `&idCategoria=${categoriaActiva}`;
 
@@ -528,7 +529,9 @@ function agregarDesdeDetalle() {
 
 async function cargarPromoDestacada() {
     try {
-        const promos = await fetch('/api/promociones').then(r => r.json());
+        const idSede = Number(localStorage.getItem('sedeSeleccionada') || 0);
+        const urlPromo = idSede > 0 ? `/api/promociones?idSede=${idSede}` : '/api/promociones';
+        const promos = await fetch(urlPromo).then(r => r.json());
         const vigentes = promos.filter(p => p.vigente);
         const grid = document.getElementById('gridPromociones');
         if (grid) {

@@ -10,10 +10,11 @@
                         <div id="alertaLogin"></div>
                         <div class="campo"><label>Correo</label><input type="email" id="loginUsuario" required placeholder="Ej: admin@brasas.pe"></div>
                         <div class="campo"><label>Contrase&ntilde;a</label><input type="password" id="loginClave" required placeholder="••••••••"></div>
-                        <div class="campo" id="wrapLoginSede" style="display:none;"><label>Sede asignada (Gerente)</label><select id="loginSede"></select></div>
+                        <div class="campo" id="wrapLoginSede" style="display:none;"><label>Sede asignada</label><select id="loginSede"></select></div>
                         <div style="background:#f7f7f7; padding:10px 12px; border-radius:8px; font-size:12px; color:#555; line-height:1.5;">
                             <b>Accesos de prueba:</b><br>
                             <a href="javascript:void(0)" onclick="rellenarLogin('gerente@brasas.pe','gerente123',true)" style="color:#E50914; font-weight:600;">Gerente</a> (gerente@brasas.pe / gerente123)<br>
+                            <a href="javascript:void(0)" onclick="rellenarLogin('repartidor@brasas.pe','repartidor123',true)" style="color:#E50914; font-weight:600;">Repartidor</a> (repartidor@brasas.pe / repartidor123)<br>
                             <a href="javascript:void(0)" onclick="rellenarLogin('cliente@brasas.pe','cliente123',false)" style="color:#E50914; font-weight:600;">Cliente</a> (cliente@brasas.pe / cliente123)
                         </div>
                     </div>
@@ -337,8 +338,9 @@
     const loginUser = document.getElementById('loginUsuario');
     if (loginUser) {
         loginUser.addEventListener('input', e => {
-            const esGerente = e.target.value.trim().toLowerCase().includes('gerente');
-            document.getElementById('wrapLoginSede').style.display = esGerente ? '' : 'none';
+            const v = e.target.value.trim().toLowerCase();
+            const requiereSede = v.includes('gerente') || v.includes('repartidor');
+            document.getElementById('wrapLoginSede').style.display = requiereSede ? '' : 'none';
         });
     }
 

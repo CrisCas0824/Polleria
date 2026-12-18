@@ -198,7 +198,20 @@ async function cargarCuenta() {
             </div>`).join('')
         : `<p style="margin:0; color:#777; font-size:13px;">No tienes direcciones registradas.</p>`;
 
-    const pedidos = JSON.parse(localStorage.getItem('historialPedidosBros') || '[]');
+    let pedidos = [];
+    try {
+        const resPed = await fetch('/api/pedidos/mios');
+        if (resPed.ok) pedidos = await resPed.json();
+    } catch (_) {}
+    if (!pedidos.length) {
+        pedidos = JSON.parse(localStorage.getItem('historialPedidosBros') || '[]');
+    }
+    const badgeEstado = est => {
+        const e = (est || 'Confirmado').toUpperCase();
+        if (e === 'ENTREGADO' || e === 'CONFIRMADO') return `<span class="pill pill-verde">${est || 'Confirmado'}</span>`;
+        if (e === 'EN_RUTA' || e === 'ASIGNADO') return `<span class="pill" style="background:#fef3c7; color:#92400e;">${est}</span>`;
+        return `<span class="pill" style="background:#f3f4f6; color:#374151;">${est || 'PENDIENTE'}</span>`;
+    };
     document.getElementById('tbPedidosCuenta').innerHTML = pedidos.length
         ? pedidos.map(p => `<tr>
             <td><b>${p.codigo}</b></td>
@@ -207,7 +220,7 @@ async function cargarCuenta() {
             <td>${p.modalidad}</td>
             <td>${p.metodo}</td>
             <td><b style="color:var(--red);">S/ ${Number(p.total).toFixed(2)}</b></td>
-            <td><span class="pill pill-verde">Confirmado</span></td>
+            <td>${badgeEstado(p.estado)}</td>
         </tr>`).join('')
         : `<tr><td colspan="7" style="text-align:center; padding:24px; color:#777;">A&uacute;n no has confirmado pedidos.</td></tr>`;
 }
