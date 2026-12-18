@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>Bros Chicken | Mis Entregas</title>
-    <link rel="stylesheet" href="css/estilos.css?v=15">
+    <link rel="stylesheet" href="css/estilos.css?v=21">
     <style>
         .admin-sidebar { transition: width 0.2s ease; }
         .admin-main { transition: margin-left 0.2s ease, width 0.2s ease; }
@@ -216,7 +216,7 @@ async function cargarEntregas() {
             : (e.estadoDelivery === 'EN_RUTA' ? 'En camino' : 'Entregado');
         const cobroTxt = e.metodoPago === 'EFECTIVO'
             ? `<span style="color:var(--red); font-weight:700;">Cobrar en efectivo: S/ ${Number(e.total).toFixed(2)}</span>`
-            : `<span style="color:#166534; font-weight:600;">Pagado (${e.metodoPago}) · S/ ${Number(e.total).toFixed(2)}</span>`;
+            : `<span style="color:#166534; font-weight:600;">Pagado (${e.metodoPago}) Â· S/ ${Number(e.total).toFixed(2)}</span>`;
 
         let btnHtml = '';
         if (e.estadoDelivery === 'ASIGNADO') {

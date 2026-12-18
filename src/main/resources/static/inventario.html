@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Bros Chicken | Panel de Sede</title>
-    <link rel="stylesheet" href="css/estilos.css?v=15">
+    <link rel="stylesheet" href="css/estilos.css?v=23">
     <style>
         .admin-sidebar { transition: width 0.2s ease; }
         .admin-main { transition: margin-left 0.2s ease, width 0.2s ease; }
@@ -131,14 +131,6 @@
             <a href="javascript:void(0)" id="navInventario" class="active" onclick="mostrarSeccion('inventario')" style="display:flex; align-items:center; gap:10px;">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/><path d="M6 18h12"/><path d="M6 14h12"/><rect width="12" height="12" x="6" y="10"/></svg>
                 <span class="nav-label">Inventario en Tienda</span>
-            </a>
-            <a href="javascript:void(0)" id="navPromociones" onclick="mostrarSeccion('promociones')" style="display:flex; align-items:center; gap:10px;">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-                <span class="nav-label">Promociones</span>
-            </a>
-            <a href="javascript:void(0)" id="navKardex" onclick="mostrarSeccion('kardex')" style="display:flex; align-items:center; gap:10px;">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                <span class="nav-label">Kardex</span>
             </a>
             <a href="javascript:void(0)" id="navDespachos" onclick="mostrarSeccion('despachos')" style="display:flex; align-items:center; gap:10px;">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
@@ -284,34 +276,6 @@
                                 </tr>
                             </thead>
                             <tbody id="tbPromociones"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ==================== SECCION 3: KARDEX (PARTE 4) ==================== -->
-            <div id="seccionKardex" style="display:none;">
-                <div class="panel">
-                    <div class="pc-toolbar">
-                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                            <select id="kardexFiltroProd" class="pc-select" onchange="cargarKardex()" style="height:40px; padding:0 12px; border:1px solid #dcdcdc; border-radius:8px;"></select>
-                        </div>
-                        <button type="button" class="btn btn-primary" onclick="abrirModalKardex()" style="height:40px;">+ Registrar movimiento</button>
-                    </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Producto</th>
-                                    <th>Tipo</th>
-                                    <th>Cantidad</th>
-                                    <th>Stock resultante</th>
-                                    <th>Responsable</th>
-                                    <th>Observaci&oacute;n</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbKardex"></tbody>
                         </table>
                     </div>
                 </div>
@@ -505,6 +469,15 @@
 <!-- Menu contextual 3 puntos (Inventario) -->
 <div class="row-menu-pop" id="rowMenuPop"></div>
 
+<div class="modal-backdrop" id="modalAvisoInv" style="z-index:2600;" onclick="if(event.target===this)cerrarAvisoInv()">
+    <div class="aviso-modal-card">
+        <div class="aviso-ico ok" id="avisoInvIco"></div>
+        <h3 class="aviso-title" id="avisoInvTitle">Aviso</h3>
+        <p class="aviso-msg" id="avisoInvMsg"></p>
+        <div class="aviso-actions" id="avisoInvBtns"></div>
+    </div>
+</div>
+
 <!-- Modal Nuevo Producto -->
 <div class="modal-backdrop" id="modalProd" onclick="if(event.target===this)cerrarModalProd()">
     <div class="modal-card">
@@ -631,37 +604,6 @@
     </div>
 </div>
 
-<!-- Modal Registrar Movimiento Kardex -->
-<div class="modal-backdrop" id="modalKardex" onclick="if(event.target===this)cerrarModalKardex()">
-    <div class="modal-card">
-        <div class="modal-head">
-            <h3>Registrar movimiento de Kardex</h3>
-            <button type="button" class="modal-close" onclick="cerrarModalKardex()">&times;</button>
-        </div>
-        <form id="formKardex">
-            <div class="modal-body" style="display:grid; gap:14px;">
-                <div id="alertaModalKardex"></div>
-                <div class="campo"><label>Producto</label><select id="kxProd" required></select></div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                    <div class="campo">
-                        <label>Tipo de movimiento</label>
-                        <select id="kxTipo" required>
-                            <option value="INGRESO_TIENDA">Ingreso a tienda (+)</option>
-                            <option value="AJUSTE_ENCARGADO">Ajuste / merma (-)</option>
-                        </select>
-                    </div>
-                    <div class="campo"><label>Cantidad</label><input type="number" min="1" value="1" id="kxCant" required></div>
-                </div>
-                <div class="campo"><label>Observaci&oacute;n</label><input type="text" id="kxObs" required minlength="4" placeholder="Ej: Reposicion de almacen central"></div>
-            </div>
-            <div class="modal-foot">
-                <button type="button" class="btn btn-outline" onclick="cerrarModalKardex()">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Registrar movimiento</button>
-            </div>
-        </form>
-    </div>
-</div>
-
 <!-- Modal Cobrar en Caja -->
 <div class="modal-backdrop" id="modalCobrarCaja" onclick="if(event.target===this)cerrarModalCobrarCaja()">
     <div class="modal-card">
@@ -743,6 +685,7 @@ let sedesLista = [];
 let repartidoresLista = [];
 let cajaActivaObj = null;
 let sedeActivaId = 1;
+let empleadoActualId = 0;
 let rolActual = 'GERENTE';
 
 function toggleSidebar() {
@@ -752,16 +695,40 @@ function toggleSidebar() {
     btn.innerHTML = sb.classList.contains('collapsed') ? '&rsaquo;' : '&lsaquo;';
 }
 
-function mostrarMsgInv(txt, err = false) {
-    document.getElementById('alertaInv').innerHTML = `<div class="${err ? 'alerta-error' : 'alerta-ok'}">${txt}</div>`;
-    setTimeout(() => { document.getElementById('alertaInv').innerHTML = ''; }, 3000);
+function mostrarMsgInv(txt, err = false, titulo = null) {
+    const ico = document.getElementById('avisoInvIco');
+    ico.className = 'aviso-ico ' + (err ? 'danger' : 'ok');
+    ico.innerHTML = err
+        ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+        : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>';
+    document.getElementById('avisoInvTitle').textContent = titulo || (err ? 'Error' : 'Operaci\u00f3n exitosa');
+    document.getElementById('avisoInvMsg').textContent = txt;
+    document.getElementById('avisoInvBtns').innerHTML = `<button type="button" class="btn btn-primary" onclick="cerrarAvisoInv()">Aceptar</button>`;
+    document.getElementById('modalAvisoInv').classList.add('open');
 }
+
+function confirmarAccionInv({ titulo, msg, btnTxt = 'Confirmar', tipo = 'danger', onConfirm }) {
+    const ico = document.getElementById('avisoInvIco');
+    ico.className = 'aviso-ico ' + tipo;
+    ico.innerHTML = tipo === 'ok'
+        ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>'
+        : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>';
+    document.getElementById('avisoInvTitle').textContent = titulo;
+    document.getElementById('avisoInvMsg').textContent = msg;
+    document.getElementById('avisoInvBtns').innerHTML = `
+        <button type="button" class="btn btn-outline" onclick="cerrarAvisoInv()">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmarAvisoInv">${btnTxt}</button>`;
+    document.getElementById('btnConfirmarAvisoInv').onclick = async () => {
+        cerrarAvisoInv();
+        await onConfirm();
+    };
+    document.getElementById('modalAvisoInv').classList.add('open');
+}
+function cerrarAvisoInv() { document.getElementById('modalAvisoInv').classList.remove('open'); }
 
 function mostrarSeccion(sec) {
     const map = {
         inventario: { el: 'seccionInventario', nav: 'navInventario', titulo: 'INVENTARIO EN TIENDA' },
-        promociones: { el: 'seccionPromociones', nav: 'navPromociones', titulo: 'GESTI\u00d3N DE PROMOCIONES' },
-        kardex: { el: 'seccionKardex', nav: 'navKardex', titulo: 'KARDEX DE MOVIMIENTOS' },
         despachos: { el: 'seccionDespachos', nav: 'navDespachos', titulo: 'DESPACHOS DELIVERY' },
         caja: { el: 'seccionCaja', nav: 'navCaja', titulo: 'CAJA Y PAGOS' },
         comprobantes: { el: 'seccionComprobantes', nav: 'navComprobantes', titulo: 'COMPROBANTES DE PAGO' },
@@ -775,8 +742,6 @@ function mostrarSeccion(sec) {
     document.getElementById('headerBreadcrumb').textContent = `${prefijo} / ${map[sec].titulo}`;
     document.getElementById('headerTitulo').textContent = map[sec].titulo;
 
-    if (sec === 'promociones') cargarPromociones();
-    if (sec === 'kardex') cargarKardex();
     if (sec === 'despachos') cargarDespachos();
     if (sec === 'caja') cargarCaja();
     if (sec === 'comprobantes') cargarComprobantes();
@@ -785,14 +750,17 @@ function mostrarSeccion(sec) {
 
 async function init() {
     const sesion = await fetch('/api/sesion/actual').then(r => r.json());
-    if (!sesion.autenticado || (sesion.rol !== 'GERENTE' && sesion.rol !== 'ADMINISTRADOR')) {
+    if (!sesion.autenticado || (sesion.rol !== 'GERENTE' && sesion.rol !== 'ADMINISTRADOR' && sesion.rol !== 'CAJERO')) {
         window.location.href = 'index.html';
         return;
     }
     rolActual = sesion.rol;
+    empleadoActualId = sesion.idEmpleado || 0;
     if (sesion.rol === 'ADMINISTRADOR') {
         document.getElementById('selectorAdminWrap').style.display = '';
         document.getElementById('bottomRolNombre').textContent = 'Administrador';
+    } else if (sesion.rol === 'CAJERO') {
+        document.getElementById('bottomRolNombre').textContent = 'Cajero';
     }
 
     const [sedes, cats] = await Promise.all([
@@ -809,8 +777,6 @@ async function init() {
     sel.addEventListener('change', () => {
         sedeActivaId = Number(sel.value);
         cargarStock();
-        cargarPromociones();
-        cargarKardex();
         cargarDespachos();
         cargarAuditoria();
     });
@@ -822,6 +788,9 @@ async function init() {
     document.getElementById('editProdCat').innerHTML = optCats;
 
     await cargarStock();
+    if (window.location.hash === '#caja' || rolActual === 'CAJERO') {
+        mostrarSeccion('caja');
+    }
 }
 
 async function cargarStock() {
@@ -847,8 +816,6 @@ async function cargarStock() {
 
     const optProds = stockActualLista.map(s => `<option value="${s.idProducto}">${s.nombreProducto}</option>`).join('');
     document.getElementById('promoProd').innerHTML = optProds;
-    document.getElementById('kxProd').innerHTML = optProds;
-    document.getElementById('kardexFiltroProd').innerHTML = `<option value="">Todos los productos</option>` + optProds;
 
     renderStock();
 }
@@ -901,11 +868,7 @@ function abrirMenuFila(e, idProducto) {
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             Editar
         </button>
-        <button type="button" class="row-menu-item" onclick="cerrarMenuFila(); verKardexProducto(${s.idProducto})">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Ver Kardex
-        </button>
-        <button type="button" class="row-menu-item ${s.disponible ? 'danger' : 'ok'}" onclick="cerrarMenuFila(); toggleDisponible(${s.idProducto}, ${!s.disponible})">
+        <button type="button" class="row-menu-item ${s.disponible ? 'danger' : 'ok'}" onclick="cerrarMenuFila(); confirmarDisponible(${s.idProducto}, ${!s.disponible}, '${nomEsc}')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
             ${s.disponible ? 'Desactivar' : 'Activar'}
         </button>
@@ -930,11 +893,24 @@ function verKardexProducto(idProducto) {
     mostrarSeccion('kardex');
 }
 
+function confirmarDisponible(idProducto, disponible, nombre) {
+    confirmarAccionInv({
+        titulo: disponible ? 'Activar producto' : 'Inactivar producto',
+        msg: `\u00bfConfirmas ${disponible ? 'activar' : 'inactivar'} "${nombre}"?`,
+        btnTxt: disponible ? 'Activar' : 'Inactivar',
+        tipo: disponible ? 'ok' : 'danger',
+        onConfirm: () => toggleDisponible(idProducto, disponible)
+    });
+}
+
 async function toggleDisponible(idProducto, disponible) {
     const res = await fetch(`/api/stock/${sedeActivaId}/${idProducto}/disponible`, {
         method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ disponible })
     });
-    if (res.ok) cargarStock();
+    if (res.ok) {
+        mostrarMsgInv(disponible ? 'Producto activado en sede.' : 'Producto inactivado en sede.');
+        cargarStock();
+    }
 }
 
 function abrirModalProd() {
@@ -1010,12 +986,19 @@ document.getElementById('formEditStock').addEventListener('submit', async e => {
     cargarStock();
 });
 
-async function eliminarProducto(idProducto, nombre) {
-    if (!confirm(`¿Eliminar "${nombre}"? Solo es posible porque aun no tiene ventas.`)) return;
-    const res = await fetch(`/api/productos/${idProducto}`, { method: 'DELETE' });
-    const data = await res.json();
-    mostrarMsgInv(data.ok || data.error, !res.ok);
-    if (res.ok) cargarStock();
+function eliminarProducto(idProducto, nombre) {
+    confirmarAccionInv({
+        titulo: 'Eliminar producto',
+        msg: `\u00bfConfirmas eliminar "${nombre}"? Solo es posible porque a\u00fan no tiene ventas.`,
+        btnTxt: 'Eliminar',
+        tipo: 'danger',
+        onConfirm: async () => {
+            const res = await fetch(`/api/productos/${idProducto}`, { method: 'DELETE' });
+            const data = await res.json();
+            mostrarMsgInv(data.ok || data.error, !res.ok);
+            if (res.ok) cargarStock();
+        }
+    });
 }
 
 /* ===== PROMOCIONES ===== */
@@ -1213,22 +1196,30 @@ async function cargarCaja() {
     cajaActivaObj = data.cajaActiva;
     const box = document.getElementById('cajaEstadoBox');
 
+    const esCajero = rolActual === 'CAJERO';
     if (!cajaActivaObj) {
-        const opts = (data.cajeros || []).map(c => `<option value="${c.idEmpleado}">${c.nombreCompleto}</option>`).join('');
-        box.innerHTML = `
-            <div class="panel" style="padding:20px;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
-                    <div>
-                        <b style="font-size:15px;">Caja cerrada en esta sede</b>
-                        <p style="margin:4px 0 0; font-size:13px; color:#666;">Abre una sesi&oacute;n de caja para registrar cobros y liquidar entregas.</p>
+        if (esCajero) {
+            box.innerHTML = `
+                <div class="panel" style="padding:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px;">
+                        <div>
+                            <b style="font-size:15px;">Caja cerrada en esta sede</b>
+                            <p style="margin:4px 0 0; font-size:13px; color:#666;">Abre tu sesi&oacute;n de caja para registrar cobros y liquidar entregas.</p>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+                            <input type="hidden" id="abrirCajero" value="${empleadoActualId}">
+                            <div class="campo" style="margin:0;"><label>Fondo inicial (S/)</label><input type="number" step="0.01" min="0" value="100.00" id="abrirFondo" style="height:38px; width:130px;"></div>
+                            <button type="button" class="btn btn-primary" style="height:38px;" onclick="abrirCajaSede()">Abrir caja</button>
+                        </div>
                     </div>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
-                        <div class="campo" style="margin:0;"><label>Cajero</label><select id="abrirCajero" style="height:38px;">${opts}</select></div>
-                        <div class="campo" style="margin:0;"><label>Fondo inicial (S/)</label><input type="number" step="0.01" min="0" value="100.00" id="abrirFondo" style="height:38px; width:130px;"></div>
-                        <button type="button" class="btn btn-primary" style="height:38px;" onclick="abrirCajaSede()">Abrir caja</button>
-                    </div>
-                </div>
-            </div>`;
+                </div>`;
+        } else {
+            box.innerHTML = `
+                <div class="panel" style="padding:20px;">
+                    <b style="font-size:15px;">Caja cerrada en esta sede</b>
+                    <p style="margin:4px 0 0; font-size:13px; color:#666;">Solo el Cajero asignado puede abrir y operar la caja de esta sede.</p>
+                </div>`;
+        }
     } else {
         box.innerHTML = `
             <div class="inv-kpi-grid" style="margin-bottom:12px;">
@@ -1240,7 +1231,7 @@ async function cargarCaja() {
                 </div>
                 <div class="inv-kpi" style="justify-content:space-between;">
                     <div><strong>S/ ${Number(cajaActivaObj.efectivoEsperado).toFixed(2)}</strong> <span>efectivo esperado</span></div>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="cerrarCajaSede()">Cerrar caja</button>
+                    ${esCajero ? `<button type="button" class="btn btn-outline btn-sm" onclick="cerrarCajaSede()">Cerrar caja</button>` : ''}
                 </div>
             </div>`;
     }
@@ -1252,7 +1243,7 @@ async function cargarCaja() {
             <td>${o.cliente}</td>
             <td class="nowrap">${o.fechaFmt}</td>
             <td class="nowrap"><b>S/ ${Number(o.total).toFixed(2)}</b></td>
-            <td><button type="button" class="btn btn-primary btn-sm" onclick="abrirModalCobrarCaja(${o.idOperacion}, '${o.codigo}', ${Number(o.total)})">Cobrar</button></td>
+            <td>${esCajero ? `<button type="button" class="btn btn-primary btn-sm" onclick="abrirModalCobrarCaja(${o.idOperacion}, '${o.codigo}', ${Number(o.total)})">Cobrar</button>` : '<span style="color:#888; font-size:12px;">Solo Cajero</span>'}</td>
         </tr>`).join('') || `<tr><td colspan="6">No hay operaciones pendientes de cobro.</td></tr>`;
 
     document.getElementById('tbCajaLiquidar').innerHTML = (data.porLiquidar || []).map(d => `
@@ -1262,7 +1253,7 @@ async function cargarCaja() {
             <td>${d.cliente}</td>
             <td class="nowrap">${d.horaEntregaFmt || '-'}</td>
             <td class="nowrap"><b style="color:var(--red);">S/ ${Number(d.total).toFixed(2)}</b></td>
-            <td><button type="button" class="btn btn-primary btn-sm" onclick="liquidarEntregaCaja(${d.idOperacion})">Liquidar en caja</button></td>
+            <td>${esCajero ? `<button type="button" class="btn btn-primary btn-sm" onclick="liquidarEntregaCaja(${d.idOperacion})">Liquidar en caja</button>` : '<span style="color:#888; font-size:12px;">Solo Cajero</span>'}</td>
         </tr>`).join('') || `<tr><td colspan="6">No hay entregas en efectivo pendientes de liquidar.</td></tr>`;
 
     document.getElementById('tbCajaPagos').innerHTML = (data.pagos || []).map(p => `
@@ -1384,7 +1375,7 @@ async function cargarComprobantes() {
 
 function abrirModalEmitirComp(idPago, codigoOp) {
     document.getElementById('alertaEmitirComp').innerHTML = '';
-    document.getElementById('emitirCompTitulo').textContent = `Emitir comprobante · ${codigoOp}`;
+    document.getElementById('emitirCompTitulo').textContent = `Emitir comprobante Â· ${codigoOp}`;
     document.getElementById('ecPagoId').value = idPago;
     document.getElementById('ecTipo').value = 'BOLETA';
     document.getElementById('ecDoc').value = '';
@@ -1414,12 +1405,19 @@ document.getElementById('formEmitirComp').addEventListener('submit', async e => 
     cargarComprobantes();
 });
 
-async function anularComprobante(idComprobante) {
-    if (!confirm('¿Deseas anular este comprobante?')) return;
-    const res = await fetch(`/api/comprobantes/${idComprobante}/anular`, { method: 'PATCH' });
-    const d = await res.json();
-    mostrarMsgInv(d.ok || d.error, !res.ok);
-    if (res.ok) cargarComprobantes();
+function anularComprobante(idComprobante) {
+    confirmarAccionInv({
+        titulo: 'Anular comprobante',
+        msg: '\u00bfConfirmas anular este comprobante?',
+        btnTxt: 'Anular',
+        tipo: 'danger',
+        onConfirm: async () => {
+            const res = await fetch(`/api/comprobantes/${idComprobante}/anular`, { method: 'PATCH' });
+            const d = await res.json();
+            mostrarMsgInv(d.ok || d.error, !res.ok);
+            if (res.ok) cargarComprobantes();
+        }
+    });
 }
 
 /* ===== AUDITORIA (PARTE 4) ===== */

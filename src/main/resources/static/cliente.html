@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>BROS Chicken | Mi Cuenta</title>
-    <link rel="stylesheet" href="css/estilos.css?v=15">
+    <link rel="stylesheet" href="css/estilos.css?v=21">
     <style>
         .cuenta-grid { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; }
         .cuenta-nav { background: #fff; border: 1px solid #eaeaea; border-radius: 12px; padding: 14px; display: grid; gap: 6px; }
@@ -121,8 +121,8 @@
                 <div class="panel-body">
                     <div id="msgSeg"></div>
                     <form onsubmit="event.preventDefault(); document.getElementById('msgSeg').innerHTML='<div class=alerta-ok>Contrasena actualizada correctamente.</div>'; this.reset();" style="display:grid; gap:14px; max-width:420px;">
-                        <div class="campo"><label>Contrase&ntilde;a actual</label><input type="password" required placeholder="••••••••"></div>
-                        <div class="campo"><label>Nueva contrase&ntilde;a</label><input type="password" required minlength="6" placeholder="••••••••"></div>
+                        <div class="campo"><label>Contrase&ntilde;a actual</label><input type="password" required placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"></div>
+                        <div class="campo"><label>Nueva contrase&ntilde;a</label><input type="password" required minlength="6" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"></div>
                         <button type="submit" class="btn btn-primary" style="justify-self:start;">Actualizar contrase&ntilde;a</button>
                     </form>
                 </div>
@@ -160,7 +160,7 @@
     <small>&copy; 2025 BROS Chicken. Todos los derechos reservados.</small>
 </footer>
 
-<script src="js/portal-header.js?v=14"></script>
+<script src="js/portal-header.js?v=24"></script>
 <script>
 function verTabCuenta(tab) {
     document.getElementById('vistaPedidos').style.display = tab === 'pedidos' ? '' : 'none';

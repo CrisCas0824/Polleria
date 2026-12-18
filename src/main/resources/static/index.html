@@ -1,15 +1,15 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
-    <!-- Mantener los precios y la paleta visual alineados con el catálogo aprobado. -->
+    <!-- Mantener los precios y la paleta visual alineados con el catÃ¡logo aprobado. -->
     <meta charset="UTF-8">
     <title>BROS Chicken | Catalogo y Promociones</title>
-    <link rel="stylesheet" href="css/estilos.css?v=15">
+    <link rel="stylesheet" href="css/estilos.css?v=21">
 </head>
 <body>
 <div class="top-strip">
     <span>Delivery: (01) 680-2025</span>
-    <span>Abierto hoy · 12:00 a 23:00</span>
+    <span>Abierto hoy &middot; 12:00 a 23:00</span>
 </div>
 
 <header class="public-header">
@@ -140,7 +140,7 @@
                 </div>
                 <div class="campo">
                     <label>Contrasena</label>
-                    <input type="password" id="loginClave" required placeholder="••••••••">
+                    <input type="password" id="loginClave" required placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢">
                 </div>
                 <div class="campo" id="wrapLoginSede" style="display:none;">
                     <label>Sede asignada (Gerente)</label>
@@ -278,8 +278,7 @@ async function verificarSesionHeader() {
 }
 
 function abrirLogin() {
-    document.getElementById('alertaLogin').innerHTML = '';
-    document.getElementById('modalLogin').classList.add('open');
+    if (window.abrirLoginSplit) window.abrirLoginSplit();
 }
 function cerrarLogin() { document.getElementById('modalLogin').classList.remove('open'); }
 
@@ -475,7 +474,7 @@ function mostrarDetalleModal(idProducto) {
 
     const disp = document.getElementById('detDisp');
     disp.className = `detail-status-pill ${agotado ? 'agotado' : ''}`;
-    disp.textContent = agotado ? '● Agotado en esta sede' : '● Disponible';
+    disp.textContent = agotado ? 'â— Agotado en esta sede' : 'â— Disponible';
 
     document.querySelectorAll('#detCremas input').forEach(cb => {
         cb.checked = false;
@@ -523,8 +522,8 @@ function agregarDesdeDetalle() {
     if (window.agregarAlCarrito) {
         window.agregarAlCarrito({ nombre: productoDetalle.nombre, categoria: productoDetalle.nombreCategoria, descripcion: productoDetalle.descripcion, imagen: productoDetalle.imagen, precio: totalFinal, cremas, bebida });
     }
-    const extras = [cremas.length ? `Cremas: ${cremas.join(', ')}` : '', bebida !== 'Sin bebida adicional' ? bebida : ''].filter(Boolean).join(' · ');
-    toast(`Agregado: ${productoDetalle.nombre} (S/ ${totalFinal.toFixed(2)})${extras ? ' · ' + extras : ''}`);
+    const extras = [cremas.length ? `Cremas: ${cremas.join(', ')}` : '', bebida !== 'Sin bebida adicional' ? bebida : ''].filter(Boolean).join(' Â· ');
+    toast(`Agregado: ${productoDetalle.nombre} (S/ ${totalFinal.toFixed(2)})${extras ? ' Â· ' + extras : ''}`);
     cerrarDetalle();
 }
 
@@ -573,6 +572,6 @@ async function cargarPromoDestacada() {
 
 init();
 </script>
-<script src="js/portal-header.js?v=14"></script>
+<script src="js/portal-header.js?v=24"></script>
 </body>
 </html>

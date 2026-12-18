@@ -1,4 +1,224 @@
 (function () {
+    if (!document.getElementById('modalLoginSplit')) {
+        const div = document.createElement('div');
+        div.innerHTML = `
+        <div class="modal-backdrop" id="modalLoginSplit" onclick="if(event.target===this)cerrarLoginSplit()">
+            <div class="login-split-card">
+                <div class="login-split-left">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <img src="images/logo-bros-chicken.jpg" alt="BROS Chicken">
+                        <span style="font:700 20px 'Oswald',sans-serif; letter-spacing:0.04em;">BROS CHICKEN</span>
+                    </div>
+                    <div>
+                        <h2>SABOR A LA BRASA<br>EN CADA SEDE</h2>
+                        <p>Accede a tu cuenta para gestionar pedidos, guardar direcciones y disfrutar de nuestras promociones.</p>
+                    </div>
+                </div>
+                <div class="login-split-right" style="max-height:90vh; overflow-y:auto;">
+                    <button type="button" class="login-split-close" onclick="cerrarLoginSplit()" title="Cerrar">&times;</button>
+
+                    <!-- VISTA LOGIN -->
+                    <div id="vistaSplitLogin">
+                        <h2 style="margin:0 0 4px; font:700 28px/1.05 'Oswald',sans-serif; color:var(--red); text-align:center;">BRO'S CHICKEN</h2>
+                        <p style="margin:0 0 42px; font-size:13px; color:#666; text-align:center;">Inicia sesi&oacute;n en tu cuenta</p>
+                        <div id="alertaLoginSplit" style="margin-bottom:12px;"></div>
+                        <form id="formLoginSplit">
+                            <div class="login-ico-field" style="margin-bottom:14px;">
+                                <svg class="ico-l" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                <input type="email" id="splitCorreo" required placeholder="Correo electr&oacute;nico" style="height:42px;">
+                            </div>
+
+                            <div class="login-ico-field" style="margin-bottom:14px;">
+                                <svg class="ico-l" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <input type="password" id="splitClave" required placeholder="Contrase&ntilde;a" style="height:42px;">
+                                <button type="button" class="ico-r" id="btnOjoSplit" onclick="toggleClaveSplit()" title="Mostrar / Ocultar">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 24px; font-size:12.5px;">
+                                <label style="display:flex; align-items:center; gap:6px; color:#555; cursor:pointer;">
+                                    <input type="checkbox" id="splitRecordar" checked style="accent-color:var(--red);">
+                                    <span>Recordarme</span>
+                                </label>
+                                <a href="javascript:void(0)" onclick="mostrarRecuperarSplit()" style="color:var(--red); font-weight:700; text-decoration:none;">&iquest;Olvidaste tu contrase&ntilde;a?</a>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width:100%; height:42px; font:700 14px 'Oswald',sans-serif; letter-spacing:0.06em;">INICIAR SESI&Oacute;N &rarr;</button>
+
+                            <div style="display:flex; align-items:center; gap:10px; margin:14px 0; color:#999; font-size:12px;">
+                                <span style="flex:1; height:1px; background:#eaeaea;"></span>
+                                <span>o</span>
+                                <span style="flex:1; height:1px; background:#eaeaea;"></span>
+                            </div>
+
+                            <button type="button" class="btn btn-outline" onclick="cambiarVistaAuth('registro')" style="width:100%; height:42px; font-weight:700; font-size:13px;">Crear cuenta de cliente</button>
+                        </form>
+                    </div>
+
+                    <!-- VISTA REGISTRO (NUEVO CLIENTE) -->
+                    <div id="vistaSplitRegistro" style="display:none;">
+                        <small style="display:block; font-size:10px; font-weight:700; letter-spacing:0.12em; color:var(--red);">NUEVO CLIENTE</small>
+                        <h2 style="margin:2px 0 4px; font:700 26px/1.05 'Oswald',sans-serif; color:#111;">CREA TU CUENTA</h2>
+                        <p style="margin:0 0 14px; font-size:12px; color:#666;">Reg&iacute;strate para guardar direcciones y realizar pedidos.</p>
+                        <div id="alertaRegSplit" style="margin-bottom:10px;"></div>
+                        <form id="formRegSplit" style="display:grid; gap:10px;">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                <div class="campo"><label style="font-size:11px;">Nombres</label><input type="text" id="regNombres" required placeholder="Tus nombres" style="height:36px;"></div>
+                                <div class="campo"><label style="font-size:11px;">Apellidos</label><input type="text" id="regApellidos" required placeholder="Tus apellidos" style="height:36px;"></div>
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                <div class="campo"><label style="font-size:11px;">DNI</label><input type="text" id="regDni" maxlength="8" inputmode="numeric" required placeholder="8 d&iacute;gitos" oninput="this.value=this.value.replace(/\\D/g,'')" style="height:36px;"></div>
+                                <div class="campo"><label style="font-size:11px;">Tel&eacute;fono</label><input type="tel" id="regTel" maxlength="9" inputmode="numeric" required placeholder="999 999 999" oninput="this.value=this.value.replace(/\\D/g,'')" style="height:36px;"></div>
+                            </div>
+                            <div class="campo">
+                                <label style="font-size:11px;">Correo electr&oacute;nico</label>
+                                <div class="login-ico-field" style="margin-bottom:0;">
+                                    <svg class="ico-l" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                    <input type="email" id="regCorreo" required placeholder="correo@ejemplo.com" style="height:36px;">
+                                </div>
+                            </div>
+                            <div class="campo">
+                                <label style="font-size:11px;">Contrase&ntilde;a</label>
+                                <div class="login-ico-field" style="margin-bottom:0;">
+                                    <svg class="ico-l" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                    <input type="password" id="regClave" minlength="6" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" style="height:36px;">
+                                    <button type="button" class="ico-r" id="btnOjoReg1" onclick="toggleClaveCampo('regClave','btnOjoReg1')" title="Mostrar / Ocultar">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="campo">
+                                <label style="font-size:11px;">Confirmar contrase&ntilde;a</label>
+                                <div class="login-ico-field" style="margin-bottom:0;">
+                                    <svg class="ico-l" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                    <input type="password" id="regClave2" minlength="6" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" style="height:36px;">
+                                    <button type="button" class="ico-r" id="btnOjoReg2" onclick="toggleClaveCampo('regClave2','btnOjoReg2')" title="Mostrar / Ocultar">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width:100%; height:40px; font:700 14px 'Oswald',sans-serif; letter-spacing:0.06em; margin-top:4px;">CREAR CUENTA &rarr;</button>
+
+                            <div style="display:flex; align-items:center; gap:10px; margin:4px 0; color:#999; font-size:12px;">
+                                <span style="flex:1; height:1px; background:#eaeaea;"></span>
+                                <span>o</span>
+                                <span style="flex:1; height:1px; background:#eaeaea;"></span>
+                            </div>
+
+                            <button type="button" class="btn btn-outline" onclick="cambiarVistaAuth('login')" style="width:100%; height:38px; font-weight:700; font-size:12.5px;">Ya tengo una cuenta</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+        document.body.appendChild(div.firstElementChild);
+
+        const correoGuardado = localStorage.getItem('correoRecordadoBros');
+        if (correoGuardado) document.getElementById('splitCorreo').value = correoGuardado;
+
+        window.toggleClaveCampo = function (inpId, btnId) {
+            const inp = document.getElementById(inpId);
+            const btn = document.getElementById(btnId);
+            if (!inp) return;
+            const mostrar = inp.type === 'password';
+            inp.type = mostrar ? 'text' : 'password';
+            if (btn) {
+                btn.style.color = '#666';
+                btn.innerHTML = mostrar
+                    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+                    : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+            }
+        };
+        window.toggleClaveSplit = function () {
+            window.toggleClaveCampo('splitClave', 'btnOjoSplit');
+        };
+        window.cambiarVistaAuth = function (vista) {
+            document.getElementById('alertaLoginSplit').innerHTML = '';
+            document.getElementById('alertaRegSplit').innerHTML = '';
+            document.getElementById('vistaSplitLogin').style.display = vista === 'login' ? '' : 'none';
+            document.getElementById('vistaSplitRegistro').style.display = vista === 'registro' ? '' : 'none';
+        };
+        window.mostrarRecuperarSplit = function () {
+            document.getElementById('alertaLoginSplit').innerHTML = `<div class="alerta-ok" style="margin-bottom:0;">Para restablecer tu contrase&ntilde;a comun&iacute;cate con administraci&oacute;n o usa tu correo registrado.</div>`;
+        };
+        window.abrirLoginSplit = function (msg) {
+            window.cambiarVistaAuth('login');
+            const al = document.getElementById('alertaLoginSplit');
+            al.innerHTML = msg ? `<div class="alerta-error" style="margin-bottom:0;">${msg}</div>` : '';
+            document.getElementById('modalLoginSplit').classList.add('open');
+        };
+        window.cerrarLoginSplit = function () {
+            document.getElementById('modalLoginSplit').classList.remove('open');
+        };
+        window.abrirLogin = window.abrirLoginSplit;
+        window.cerrarLogin = window.cerrarLoginSplit;
+
+        document.getElementById('formLoginSplit').addEventListener('submit', async e => {
+            e.preventDefault();
+            const al = document.getElementById('alertaLoginSplit');
+            al.innerHTML = '';
+            const correoVal = document.getElementById('splitCorreo').value.trim();
+            if (document.getElementById('splitRecordar').checked) {
+                localStorage.setItem('correoRecordadoBros', correoVal);
+            } else {
+                localStorage.removeItem('correoRecordadoBros');
+            }
+            const res = await fetch('/api/sesion/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    usuario: correoVal,
+                    clave: document.getElementById('splitClave').value
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                al.innerHTML = `<div class="alerta-error" style="margin-bottom:0;">${data.error || 'Credenciales incorrectas.'}</div>`;
+                return;
+            }
+            const redir = sessionStorage.getItem('postLoginRedirect');
+            if (redir && data.rol === 'CLIENTE') {
+                sessionStorage.removeItem('postLoginRedirect');
+                window.location.href = redir;
+                return;
+            }
+            window.location.href = data.destino || 'index.html';
+        });
+
+        document.getElementById('formRegSplit').addEventListener('submit', async e => {
+            e.preventDefault();
+            const al = document.getElementById('alertaRegSplit');
+            al.innerHTML = '';
+            const res = await fetch('/api/sesion/registro', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    dni: document.getElementById('regDni').value.trim(),
+                    telefono: document.getElementById('regTel').value.trim(),
+                    nombres: document.getElementById('regNombres').value.trim(),
+                    apellidos: document.getElementById('regApellidos').value.trim(),
+                    correo: document.getElementById('regCorreo').value.trim(),
+                    clave: document.getElementById('regClave').value,
+                    confirmarClave: document.getElementById('regClave2').value
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                al.innerHTML = `<div class="alerta-error" style="margin-bottom:0;">${data.error || 'No se pudo crear la cuenta.'}</div>`;
+                return;
+            }
+            const redir = sessionStorage.getItem('postLoginRedirect');
+            if (redir) {
+                sessionStorage.removeItem('postLoginRedirect');
+                window.location.href = redir;
+                return;
+            }
+            window.location.reload();
+        });
+    }
+
     if (!document.getElementById('modalLogin')) {
         const div = document.createElement('div');
         div.innerHTML = `
@@ -324,8 +544,7 @@
 
     if (!window.abrirLogin) {
         window.abrirLogin = function () {
-            document.getElementById('alertaLogin').innerHTML = '';
-            document.getElementById('modalLogin').classList.add('open');
+            window.location.href = 'login.html';
         };
         window.cerrarLogin = function () { document.getElementById('modalLogin').classList.remove('open'); };
         window.rellenarLogin = function (u, c, s) {

@@ -38,6 +38,10 @@ public final class SesionHelper {
         return "ADMINISTRADOR".equals(rol) || "GERENTE".equals(rol) || "CAJERO".equals(rol);
     }
 
+    public static boolean esCajero(HttpSession session) {
+        return "CAJERO".equals(getRol(session));
+    }
+
     public static ResponseEntity<?> denegado(String msg) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", msg));
     }

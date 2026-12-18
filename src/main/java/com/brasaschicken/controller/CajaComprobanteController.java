@@ -40,6 +40,14 @@ public class CajaComprobanteController {
         return SesionHelper.denegado("No autorizado.");
     }
 
+    private boolean esCajero(HttpSession session) {
+        return SesionHelper.esCajero(session);
+    }
+
+    private ResponseEntity<?> soloCajero() {
+        return SesionHelper.denegado("Solo el Cajero puede abrir, cerrar o cobrar en caja.");
+    }
+
     @GetMapping("/caja/estado")
     public ResponseEntity<?> estadoCaja(@RequestParam(defaultValue = "1") int idSede, HttpSession session) {
         if (!autorizado(session)) return denegado();
@@ -54,7 +62,7 @@ public class CajaComprobanteController {
 
     @PostMapping("/caja/abrir")
     public ResponseEntity<?> abrirCaja(@RequestBody Map<String, Object> body, HttpSession session) {
-        if (!autorizado(session)) return denegado();
+        if (!esCajero(session)) return soloCajero();
         try {
             service.abrirCaja(
                     ((Number) body.get("idSede")).intValue(),
@@ -69,7 +77,7 @@ public class CajaComprobanteController {
 
     @PostMapping("/caja/cerrar")
     public ResponseEntity<?> cerrarCaja(@RequestBody Map<String, Object> body, HttpSession session) {
-        if (!autorizado(session)) return denegado();
+        if (!esCajero(session)) return soloCajero();
         try {
             service.cerrarCaja(
                     ((Number) body.get("idSesionCaja")).intValue(),
@@ -83,7 +91,7 @@ public class CajaComprobanteController {
 
     @PostMapping("/caja/cobrar")
     public ResponseEntity<?> cobrar(@RequestBody Map<String, Object> body, HttpSession session) {
-        if (!autorizado(session)) return denegado();
+        if (!esCajero(session)) return soloCajero();
         try {
             BigDecimal montoRec = body.get("montoRecibido") != null && !body.get("montoRecibido").toString().isEmpty()
                     ? new BigDecimal(body.get("montoRecibido").toString()) : null;
@@ -102,7 +110,7 @@ public class CajaComprobanteController {
 
     @PostMapping("/caja/liquidar/{idOperacion}")
     public ResponseEntity<?> liquidarDelivery(@PathVariable int idOperacion, @RequestBody Map<String, Object> body, HttpSession session) {
-        if (!autorizado(session)) return denegado();
+        if (!esCajero(session)) return soloCajero();
         try {
             service.liquidarDeliveryEnCaja(idOperacion, ((Number) body.get("idSesionCaja")).intValue());
             return ResponseEntity.ok(Map.of("ok", "Entrega liquidada en caja correctamente."));
