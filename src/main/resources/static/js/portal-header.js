@@ -184,6 +184,8 @@
                 window.location.href = redir;
                 return;
             }
+            if (data.salonToken) sessionStorage.setItem("salon.token", data.salonToken);
+            else sessionStorage.removeItem("salon.token");
             window.location.href = data.destino || 'index.html';
         });
 
@@ -268,6 +270,8 @@
                     window.location.href = nextUrl;
                     return;
                 }
+                if (data.salonToken) sessionStorage.setItem("salon.token", data.salonToken);
+                else sessionStorage.removeItem("salon.token");
                 window.location.href = data.destino || 'index.html';
             });
         }

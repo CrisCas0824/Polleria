@@ -262,6 +262,8 @@ document.getElementById('formLogin').addEventListener('submit', async e => {
     const res = await fetch('/api/sesion/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ usuario: document.getElementById('loginUsuario').value.trim(), clave: document.getElementById('loginClave').value, idSede: Number(document.getElementById('loginSede').value || 1) }) });
     const data = await res.json();
     if (!res.ok) { document.getElementById('alertaLogin').innerHTML = `<div class="alerta-error">${data.error}</div>`; return; }
+    if (data.salonToken) sessionStorage.setItem("salon.token", data.salonToken);
+    else sessionStorage.removeItem("salon.token");
     window.location.href = data.destino || 'index.html';
 });
 init();

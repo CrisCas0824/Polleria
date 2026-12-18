@@ -311,6 +311,8 @@ document.getElementById('formLogin').addEventListener('submit', async e => {
     }
     cerrarLogin();
     if (data.destino && data.destino !== 'index.html') {
+        if (data.salonToken) sessionStorage.setItem("salon.token", data.salonToken);
+        else sessionStorage.removeItem("salon.token");
         window.location.href = data.destino;
     } else {
         verificarSesionHeader();

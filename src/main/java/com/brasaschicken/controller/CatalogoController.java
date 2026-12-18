@@ -3,6 +3,7 @@ package com.brasaschicken.controller;
 import com.brasaschicken.core.SesionHelper;
 import com.brasaschicken.model.Persona;
 import com.brasaschicken.service.AuthService;
+import com.brasaschicken.salon.AccesoSalon;
 import com.brasaschicken.service.CatalogoService;
 import jakarta.servlet.http.HttpSession;
 import java.math.BigDecimal;
@@ -48,7 +49,10 @@ public class CatalogoController {
     private final CatalogoService service;
     private final AuthService authService;
 
-    public CatalogoController(CatalogoService service, AuthService authService) {
+    private final AccesoSalon salon;
+
+    public CatalogoController(CatalogoService service, AuthService authService, AccesoSalon salon) {
+        this.salon = salon;
         this.service = service;
         this.authService = authService;
     }
@@ -59,6 +63,22 @@ public class CatalogoController {
         String usuario = body.get("usuario") != null ? body.get("usuario").toString().trim().toLowerCase() : "";
         String clave = body.get("clave") != null ? body.get("clave").toString() : "";
         String rolSel = body.get("rol") != null ? body.get("rol").toString().trim().toUpperCase() : "";
+
+        if (salon.esDemo(usuario)) {
+            String rol = usuario.equals("mesero@prueba.com") ? "MESERO" : "COCINA";
+            if (!rolSel.isEmpty() && !rol.equals(authService.normalizarRol(rolSel)))
+                return ResponseEntity.status(403).body(Map.of("error", "Selecciona el rol correspondiente a la cuenta."));
+            try {
+                var acceso = salon.entrar(new AccesoSalon.Credenciales(usuario, clave)).getBody();
+                var empleado = (AccesoSalon.Usuario) acceso.get("usuario");
+                return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                        .body(Map.of("rol", empleado.rol(), "idSede", empleado.sede(), "correo", usuario,
+                                "nombre", rol, "salonToken", acceso.get("token"), "destino", "salon/index.html"));
+            } catch (org.springframework.web.server.ResponseStatusException ex) {
+                return ResponseEntity.status(ex.getStatusCode()).body(Map.of("error",
+                        ex.getStatusCode().value() == 401 ? "Correo o contraseña incorrectos." : "Acceso de prueba no disponible."));
+            }
+        }
 
         // 1. Autenticacion real contra MySQL (tabla persona + rol, Modulo 1)
         Persona per;

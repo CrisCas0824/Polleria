@@ -70,10 +70,13 @@ public class AccesoSalon {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(cuentas);
     }
 
+    public boolean esDemo(String correo) {
+        return env.matchesProfiles("salon-demo") && Set.of("mesero@prueba.com","cocina@prueba.com").contains(correo);
+    }
+
     @PostMapping
     public ResponseEntity<Map<String,Object>> entrar(@RequestBody Credenciales datos) {
-        if(!env.matchesProfiles("salon-demo") || !Set.of("mesero@prueba.com","cocina@prueba.com")
-                .contains(Objects.toString(datos.correo(),"").strip().toLowerCase(Locale.ROOT))) {
+        if(!esDemo(Objects.toString(datos.correo(),"").strip().toLowerCase(Locale.ROOT))) {
             var persona=auth.autenticarDesdeBD(datos.correo(),datos.clave());
             if(persona==null || persona.getIdEmpleado()==null || persona.getIdSede()==null) throw denegado();
             var u=activo(persona.getIdEmpleado(),persona.getRolCodigo(),persona.getIdSede());

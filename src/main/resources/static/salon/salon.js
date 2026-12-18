@@ -135,7 +135,7 @@ function ticket(p,kds){
     ${!kds && i<3 && !mesa.cuentaSolicitada?boton('anular:'+p.idPedido,'Anular pedido','link'):''}
     ${p.notaCocina?'<div class="note"><b>Nota:</b> '+esc(p.notaCocina)+'</div>':''}
     ${!kds?'<span class="badge">'+['Nuevo','En preparación','Listo','Entregado'][i]+'</span>':''}
-    ${(kds?i<2:i===2)?boton('paso:'+p.idPedido+':'+estados[i+1],['Iniciar preparación →','Marcar como listo →','Marcar entregado'][i],kds?'':'primary'):kds?'<div class="recoger">Listo para entregar</div>':''}`;
+    ${(kds?i<2:i===2)?boton('paso:'+p.idPedido+':'+estados[i+1],['Iniciar preparación →','Marcar como listo →','Confirmar entrega'][i],kds?'':'primary'):kds?'<p class="recoger">✓ Listo · El mesero confirma la entrega en Salón</p>':''}`;
 }
 function tiempo(inicio){
     const minutos=Math.max(0,Math.floor((Date.now()/1000-inicio)/60));
@@ -165,14 +165,17 @@ function comanda(){
     ${importe?'<div class="row">Por enviar <b>'+money(importe)+'</b></div>':''}
     <div class="row">${mesa.recojo?'Total del recojo':'Total de la mesa'} <b class="total">${money((mesa.total||0)+importe)}</b></div></div>`;
     if(mesa.cuentaSolicitada) return titulo+total+boton('imprimir','Ver precuenta')+'<p>Cuenta enviada a caja</p>'+historial.map(p=>ticket(p,false)).join('');
-    return titulo+opcionesCuenta(b)+items.map(p=>`<div class="line">${imagen(p)}<b>${esc(p.nombre)}</b></div>
+    const listos=historial.filter(p=>p.estadoPedido==='LISTO');
+    const otros=historial.filter(p=>p.estadoPedido!=='LISTO');
+    const entrega=listos.map(p=>'<section class="entrega"><strong>Listo para entregar</strong>'+ticket(p,false)+'</section>').join('');
+    return titulo+entrega+opcionesCuenta(b)+items.map(p=>`<div class="line">${imagen(p)}<b>${esc(p.nombre)}</b></div>
         <div class="row qty"><div>${boton('menos:'+p.idProducto,'−')} ${b.productos[p.idProducto]} ${boton('mas:'+p.idProducto,'+')}</div>
         ${money(p.precio*b.productos[p.idProducto])}</div>`).join('')+
         (items.length!==Object.keys(b.productos).length?boton('limpiar','Descartar borrador con productos agotados'):'')+
         (vista!=='carta'?boton('carta','＋ Agregar productos'):'')+selectorCremas(items,b)+
         `<label>Notas de cocina<textarea id="nota" maxlength="200" placeholder="Ej. Sin ensalada">${esc(b.nota)}</textarea></label>${total}
         <button data-act="enviar" class="primary" ${importe && items.length===Object.keys(b.productos).length?'':'disabled'}>Enviar a cocina · ${money(importe)}</button>`+
-        (historial.length?'<h3>Pedidos enviados</h3>':'')+historial.map(p=>'<div class="history">'+ticket(p,false)+'</div>').join('')+
+        (otros.length?'<h3>Pedidos enviados</h3>':'')+otros.map(p=>'<div class="history">'+ticket(p,false)+'</div>').join('')+
         (!mesa.recojo && !items.length && !mesa.idOperacion?boton('reservar','Reservar mesa'):'')+
         (!items.length && mesa.idOperacion && historial.every(p=>p.estadoPedido==='ENTREGADO')?boton('cuenta','Solicitar cuenta a caja'):'');
 }
@@ -287,6 +290,7 @@ document.onclick=async e=>{
         if(['recibir','LIBRE','enviar','paso'].includes(accion)) estadoMesas=-1;
         await cargar(true);
         if(accion==='recibir') ir('carta');
+        if(paso==='ENTREGADO') aviso('Entrega confirmada · Pedido #'+id);
     }catch(err){await cargar(true);fallo(err)}
     finally{ocupado=false;btn.disabled=false}
 };

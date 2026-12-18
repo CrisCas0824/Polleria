@@ -259,11 +259,20 @@ document.querySelectorAll('.rol-card').forEach(card => {
     });
 });
 
-function rellenarDemo() {
+async function rellenarDemo() {
     const rol = rolSeleccionado || 'CLIENTE';
     const card = document.querySelector(`.rol-card[data-rol="${rol}"]`);
     if (card) card.click();
-    const d = DEMOS[rol];
+    let d = DEMOS[rol];
+    if (rol === 'MESERO' || rol === 'COCINA') {
+        try {
+            const res = await fetch('/api/salon/sesion/demostracion', {cache:'no-store'});
+            const cuentas = res.ok ? await res.json() : [];
+            const acceso = cuentas.find(c => c.correo === rol.toLowerCase() + '@prueba.com');
+            if (acceso) d = {u: acceso.correo, c: acceso.clave};
+        } catch { /* Mantener el acceso general si no hay demostración local. */ }
+        if (rolSeleccionado !== rol) return;
+    }
     if (d) {
         document.getElementById('correo').value = d.u;
         document.getElementById('clave').value = d.c;
@@ -304,6 +313,8 @@ document.getElementById('formLoginPage').addEventListener('submit', async e => {
         window.location.href = redir;
         return;
     }
+    if (data.salonToken) sessionStorage.setItem("salon.token", data.salonToken);
+    else sessionStorage.removeItem("salon.token");
     window.location.href = data.destino || 'index.html';
 });
 </script>

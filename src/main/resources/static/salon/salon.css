@@ -93,9 +93,11 @@ dialog input,dialog select{display:block;width:100%;padding:12px;border-radius:7
 .kds li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:#222;margin:8px 0}
 .kds li b{color:#111;font-weight:800;font-size:15px;min-width:26px}
 .kds .note{border-left:3px solid #E10600;background:#f7f7f9;color:#333;font-size:13px;padding:9px 11px;border-radius:4px;margin:10px 0}
-.kds article button,.recoger{background:#fff;border:1px solid #d8d8df;color:#111;padding:10px 12px;border-radius:8px;margin:10px 0 0;text-align:center;font-weight:700;font-size:13px;transition:background .15s,color .15s,border-color .15s}
+.kds article button{background:#fff;border:1px solid #d8d8df;color:#111;padding:10px 12px;border-radius:8px;margin:10px 0 0;text-align:center;font-weight:700;font-size:13px;transition:background .15s,color .15s,border-color .15s}
 .kds article button:hover{background:#111;color:#fff;border-color:#111}
-.recoger{color:#111;background:#f3f3f6;border-color:#e2e2e7}
+.recoger{color:#166534;font-size:14px;font-weight:600;margin:14px 0 0}
+.entrega{border:1px solid #86d5aa;background:#effcf4;border-radius:12px;padding:14px;margin:12px 0}
+.entrega>strong{color:#166534}
 .kds .empty{display:grid;justify-items:center;gap:10px;padding:48px 8px;color:#777}
 .empty svg{width:42px;background:#fff;padding:10px;border-radius:50%;color:#555;border:1px solid #e5e5ea}
 @media(max-width:760px){.kds .lane{min-height:0}.kds .empty{padding:18px}header nav{order:3}#salir{margin-left:auto}}
